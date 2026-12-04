@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <style>
     @font-face {
@@ -426,6 +427,15 @@
     // 업데이트 내역: 신규 배포 시 version을 변경하고 새 항목을 맨 앞에 추가하세요.
     // 확인 정보는 기기/브라우저별로 localStorage에 저장됩니다. Firebase 변경 불필요.
     const TEACHER_UPDATES = [
+      {
+        version: 'v1.2.0',
+        title: '지도 일지 엑셀 및 학생 상세 정보 팝업 추가',
+        items: [
+          '배정 통계에서 학생 이름을 클릭하면 신청 대학·학과·짝 교사를 확인할 수 있습니다.',
+          '교사별 지도 일지 엑셀과 전체 교사별 시트 엑셀을 내려받을 수 있습니다.',
+          '지도 일지는 예약 기준이며 실제 실시일·시각·지도 내용은 확인 후 수정해야 합니다.'
+        ]
+      },
       {
         version: 'v1.1.0',
         title: '교사 직접 수동 예약 배정 기능 추가',
@@ -2987,6 +2997,115 @@
       window.print();
     }
 
+    // 교사별 통계: 클릭한 개별 예약의 상세 정보 (동일 학생의 여러 예약 구분)
+    function openTeacherStatsStudentDetail(regIndex, teacherNameEncoded) {
+      const reg = state.regs[Number(regIndex)];
+      if (!reg) { alert('예약 정보를 찾을 수 없습니다. 목록을 다시 확인해 주세요.'); return; }
+      const teacher = decodeURIComponent(teacherNameEncoded || '');
+      if (reg.teacher1 !== teacher && reg.teacher2 !== teacher) {
+        alert('선택한 교사의 담당 예약이 아닙니다.'); return;
+      }
+      const partner = reg.teacher1 === teacher ? reg.teacher2 : reg.teacher1;
+      document.getElementById('teacherStatsStudentOverlay')?.remove();
+      const overlay = document.createElement('div');
+      overlay.id = 'teacherStatsStudentOverlay';
+      overlay.className = 'fixed inset-0 z-[130] bg-slate-900/60 flex items-center justify-center p-4 no-print';
+      overlay.setAttribute('role', 'presentation');
+      overlay.innerHTML = `
+        <div class="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="teacherStudentDetailTitle">
+          <div class="flex items-center justify-between gap-3 border-b pb-3">
+            <h3 id="teacherStudentDetailTitle" class="font-extrabold text-lg text-slate-900">학생 면접 배정 상세 정보</h3>
+            <button type="button" onclick="closeTeacherStatsStudentDetail()" aria-label="닫기" class="text-slate-500 hover:text-slate-900 text-xl">✕</button>
+          </div>
+          <div class="rounded-xl bg-violet-50 p-3 text-violet-900 font-bold">${escapeManualText(reg.name)} (${escapeManualText(reg.num)})</div>
+          <dl class="grid grid-cols-[125px_minmax(0,1fr)] gap-x-3 gap-y-3 text-sm">
+            <dt class="text-slate-500">신청 대학교</dt><dd class="font-semibold break-words">${escapeManualText(reg.univ || '미입력')}</dd>
+            <dt class="text-slate-500">신청 학과</dt><dd class="font-semibold break-words">${escapeManualText(reg.dept || '미입력')}</dd>
+            <dt class="text-slate-500">모의면접 일정</dt><dd>${escapeManualText(reg.date || '-')} · ${escapeManualText(reg.period || '-')}교시</dd>
+            <dt class="text-slate-500">대학 실제 면접일</dt><dd>${escapeManualText(reg.actualInterviewDate || '미입력')}</dd>
+            <dt class="text-slate-500">담당 교사</dt><dd>${escapeManualText(teacher)}</dd>
+            <dt class="text-slate-500">짝 교사</dt><dd class="font-bold text-violet-700">${escapeManualText(partner || '미배정')}</dd>
+            <dt class="text-slate-500">예약 상태</dt><dd>${escapeManualText(reg.status || '대기')}</dd>
+          </dl>
+          <div class="flex justify-end pt-2 border-t"><button type="button" onclick="closeTeacherStatsStudentDetail()" class="bg-slate-800 text-white px-5 py-2 rounded-xl text-sm font-bold">닫기</button></div>
+        </div>`;
+      overlay.addEventListener('click', e => { if (e.target === overlay) closeTeacherStatsStudentDetail(); });
+      document.body.appendChild(overlay);
+      overlay.querySelector('button[aria-label="닫기"]')?.focus();
+      const onKeydown = event => {
+        if (event.key === 'Escape') closeTeacherStatsStudentDetail();
+      };
+      overlay._keydownListener = onKeydown;
+      document.addEventListener('keydown', onKeydown);
+    }
+
+    function closeTeacherStatsStudentDetail() {
+      const overlay = document.getElementById('teacherStatsStudentOverlay');
+      if (overlay?._keydownListener) document.removeEventListener('keydown', overlay._keydownListener);
+      overlay?.remove();
+    }
+
+    // 행정상 예약 교시와 실제 실시 시각은 다를 수 있으므로 시간은 '8/9교시'로만 기재한다.
+    // 지도 일지 출력은 실시 확인 자료가 아닌 배정 기록에 기반하므로 교사가 검토한 후 제출해야 한다.
+    function buildTeacherLogRows(teacher) {
+      const assigned = state.regs.filter(r => r.teacher1 === teacher || r.teacher2 === teacher)
+        .slice().sort((a,b) => String(a.date || '').localeCompare(String(b.date || '')) || Number(a.period || 0)-Number(b.period || 0));
+      const days = ['일','월','화','수','목','금','토'];
+      return assigned.map((r,i) => {
+        const raw = String(r.date || '');
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+        let dateLabel = raw;
+        if (match) {
+          const dt = new Date(Number(match[1]), Number(match[2])-1, Number(match[3]));
+          dateLabel = `${match[2]}.${match[3]}.(${days[dt.getDay()]})`;
+        }
+        const school = [r.univ, r.dept].filter(Boolean).join(' ');
+        const content = `* ${school || '지원 대학/학과 미입력'} 모의면접 지도\n* 지도 내용: (직접 작성)\n* 보완할 점: (직접 작성)`;
+        return [i+1, dateLabel, r.period ? `${r.period}교시` : '', `${r.num || ''}\n${r.name || ''}`, content];
+      });
+    }
+
+    function addTeacherLogSheet(wb, teacher, used) {
+      const rows = buildTeacherLogRows(teacher);
+      const sheet = XLSX.utils.aoa_to_sheet([['차시','실시일(요일)','시간','대상','지도 내용'], ...rows]);
+      sheet['!cols'] = [{wch:7},{wch:18},{wch:15},{wch:21},{wch:75}];
+      sheet['!rows'] = [{hpt:25}, ...rows.map(()=>({hpt:49}))];
+      const safeName = String(teacher).replace(/[\\/?*\[\]:]/g,'_').trim() || '미지정';
+      let name = safeName.slice(0,31), seq = 2;
+      while (used.has(name)) {
+        const suffix = `_${seq++}`;
+        name = safeName.slice(0,31-suffix.length) + suffix;
+      }
+      used.add(name);
+      XLSX.utils.book_append_sheet(wb, sheet, name);
+    }
+
+    function exportTeacherGuidanceLog(teacherEncoded) {
+      if (typeof XLSX === 'undefined') {
+        alert('엑셀 생성 도구를 불러오지 못했습니다. 인터넷 연결 후 다시 시도해 주세요.');
+        return;
+      }
+      const teacher = teacherEncoded ? decodeURIComponent(teacherEncoded) : null;
+      const teacherNames = teacher ? [teacher] : [...new Set(state.regs.flatMap(r => [r.teacher1,r.teacher2].filter(Boolean)))].sort((a,b)=>a.localeCompare(b,'ko'));
+      if (!teacherNames.length || !teacherNames.some(t => buildTeacherLogRows(t).length)) {
+        alert('지도 일지로 정리할 배정 내역이 없습니다.'); return;
+      }
+      const wb = XLSX.utils.book_new();
+      const used = new Set();
+      teacherNames.forEach(t => addTeacherLogSheet(wb,t,used));
+      const guidance = XLSX.utils.aoa_to_sheet([
+        ['지도 일지 작성 안내'],
+        ['각 교사 시트의 A2:E열 데이터를 학교 지도 일지의 차시~지도 내용 표에 복사하여 붙여넣으세요.'],
+        ['실시일과 시간은 프로그램 예약일 및 8·9교시 배정 기준입니다. 실제 면접 운영 일시와 다를 수 있으니 반드시 확인 후 수정하세요.'],
+        ['예약만 있고 실시하지 않은 학생도 포함될 수 있으므로 실제 지도 여부를 확인한 후 사용하세요.'],
+        ['지도 내용 중 실제 질문·피드백은 확인되지 않았으므로 (직접 작성) 항목을 실제 지도 내용으로 교체하세요.']
+      ]);
+      guidance['!cols'] = [{wch:115}];
+      XLSX.utils.book_append_sheet(wb,guidance,'작성 안내');
+      const prefix = teacher ? `${teacher}_` : '전체교사_';
+      XLSX.writeFile(wb, `강일여고_${prefix}모의면접_지도일지_복사용.xlsx`);
+    }
+
     function renderTeacherStatsView() {
       const main = document.getElementById('mainContent');
       if (!main) return;
@@ -3008,9 +3127,9 @@
       
       const cardsHtml = teacherNames.map(t => {
         const studentList = teacherMap[t].map(r => `
-          <div class="flex justify-between items-center text-xs py-1 border-b border-slate-100 last:border-0 whitespace-nowrap">
-            <span class="font-semibold text-slate-800">${r.name} (${r.num})</span>
-            <span class="text-slate-500">${r.date} ${r.period}교시</span>
+          <div class="flex justify-between items-center text-xs py-1 border-b border-slate-100 last:border-0 gap-2">
+            <button type="button" onclick="openTeacherStatsStudentDetail(${state.regs.indexOf(r)}, '${encodeURIComponent(t)}')" class="font-semibold text-violet-700 hover:text-violet-900 hover:underline text-left truncate" title="대학·학과·짝 교사 확인">${escapeManualText(r.name)} (${escapeManualText(r.num)})</button>
+            <span class="text-slate-500 whitespace-nowrap">${escapeManualText(r.date)} ${escapeManualText(r.period)}교시</span>
           </div>
         `).join('');
 
@@ -3036,6 +3155,9 @@
               </div>
               ${studentList}
             </div>
+            <div class="pt-2 border-t border-slate-100">
+              <button type="button" onclick="exportTeacherGuidanceLog('${encodeURIComponent(t)}')" class="w-full flex justify-center items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200"><i class="fa-solid fa-file-excel"></i> 지도 일지 엑셀 다운로드</button>
+            </div>
           </div>
         `;
       }).join('');
@@ -3048,6 +3170,7 @@
               <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 whitespace-nowrap">전체 면접 운영 성과 및 교사별 담당 실적 요약</p>
             </div>
             <div class="flex items-center space-x-2">
+              <button onclick="exportTeacherGuidanceLog(null)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-sm transition-all whitespace-nowrap"><i class="fa-solid fa-file-excel mr-1"></i> 전체 교사 지도 일지 엑셀</button>
               <button onclick="printTeacherStatsReport()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-sm transition-all whitespace-nowrap">
                 📄 종합 결과 보고서 인쇄
               </button>
