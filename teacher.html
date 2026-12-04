@@ -433,7 +433,7 @@
         items: [
           '배정 통계에서 학생 이름을 클릭하면 신청 대학·학과·짝 교사를 확인할 수 있습니다.',
           '교사별 지도 일지 엑셀과 전체 교사별 시트 엑셀을 내려받을 수 있습니다.',
-          '지도 일지는 예약 기준이며 실제 실시일·시각·지도 내용은 확인 후 수정해야 합니다.'
+          '지도 일지의 시간은 교시별 시각으로 표기되며 실제 실시일·시각·지도 내용은 확인 후 수정해야 합니다.'
         ]
       },
       {
@@ -3045,8 +3045,19 @@
       overlay?.remove();
     }
 
-    // 행정상 예약 교시와 실제 실시 시각은 다를 수 있으므로 시간은 '8/9교시'로만 기재한다.
-    // 지도 일지 출력은 실시 확인 자료가 아닌 배정 기록에 기반하므로 교사가 검토한 후 제출해야 한다.
+    // 지도 일지의 시간 열은 학교의 교시별 시각으로 변환한다.
+    // 9교시는 제공된 6~8교시의 50분 수업 + 10분 간격을 연장한 값이다.
+    // 실제 면접 운영 시각은 행정상 배정과 다를 수 있으므로 제출 전 확인한다.
+    const GUIDANCE_LOG_PERIOD_TIMES = {
+      '6': '15:40~16:30',
+      '7': '16:40~17:30',
+      '8': '17:40~18:30',
+      '9': '18:40~19:30'
+    };
+    function guidanceLogTime(period) {
+      const value = String(period ?? '').trim().replace(/교시$/, '').trim();
+      return GUIDANCE_LOG_PERIOD_TIMES[value] || (value ? `${value}교시 (시간 확인)` : '시간 확인');
+    }
     function buildTeacherLogRows(teacher) {
       const assigned = state.regs.filter(r => r.teacher1 === teacher || r.teacher2 === teacher)
         .slice().sort((a,b) => String(a.date || '').localeCompare(String(b.date || '')) || Number(a.period || 0)-Number(b.period || 0));
@@ -3061,7 +3072,7 @@
         }
         const school = [r.univ, r.dept].filter(Boolean).join(' ');
         const content = `* ${school || '지원 대학/학과 미입력'} 모의면접 지도\n* 지도 내용: (직접 작성)\n* 보완할 점: (직접 작성)`;
-        return [i+1, dateLabel, r.period ? `${r.period}교시` : '', `${r.num || ''}\n${r.name || ''}`, content];
+        return [i+1, dateLabel, guidanceLogTime(r.period), `${r.num || ''}\n${r.name || ''}`, content];
       });
     }
 
@@ -3096,7 +3107,7 @@
       const guidance = XLSX.utils.aoa_to_sheet([
         ['지도 일지 작성 안내'],
         ['각 교사 시트의 A2:E열 데이터를 학교 지도 일지의 차시~지도 내용 표에 복사하여 붙여넣으세요.'],
-        ['실시일과 시간은 프로그램 예약일 및 8·9교시 배정 기준입니다. 실제 면접 운영 일시와 다를 수 있으니 반드시 확인 후 수정하세요.'],
+        ['실시일과 시간은 프로그램 예약일과 교시별 시각 변환 기준입니다. 6교시 15:40~16:30, 7교시 16:40~17:30, 8교시 17:40~18:30, 9교시 18:40~19:30(간격 기준 추정)입니다. 실제 면접 운영 일시와 다를 수 있으니 반드시 확인 후 수정하세요.'],
         ['예약만 있고 실시하지 않은 학생도 포함될 수 있으므로 실제 지도 여부를 확인한 후 사용하세요.'],
         ['지도 내용 중 실제 질문·피드백은 확인되지 않았으므로 (직접 작성) 항목을 실제 지도 내용으로 교체하세요.']
       ]);
