@@ -168,7 +168,8 @@ details.rules summary{cursor:pointer;font-weight:700;font-size:18px;min-height:4
     <li>하루 단위 연수·출장·휴가: 하루 전체 불가</li>
     <li>지도교사 이름은 일지의 지도교사 칸, 비어 있으면 파일명 끝의 이름으로 찾습니다</li></ul></div>
   <div><h4>일정 겹침·일지 자체</h4><ul>
-    <li>같은 교사 또는 같은 학생이 다른 방과후(또는 다른 일지)와 <b>시간이 조금이라도 겹치면</b> 불가</li>
+    <li>같은 교사 또는 같은 학생이 ③ 다른 방과후와 <b>시간이 조금이라도 겹치면</b> 불가</li>
+    <li>① 검증할 일지(모의면접)끼리 겹치는 것은 허용 — 여러 학생·여러 선생님이 함께 면접하는 경우</li>
     <li>주말·공휴일, 날짜와 요일 불일치, 출결부에 없는 학번, 학번과 이름 불일치</li>
     <li>운영 기간 밖, 기준일 이후 날짜는 확인 필요</li>
     <li>대체 일시: 같은 시간대 또는 8·9·10교시 중 모든 조건을 통과하는 가까운 날짜</li></ul></div>
@@ -940,6 +941,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const issues = [];
       all.forEach((o) => {
         if (o === selfItem || o.s.date !== key || !overlap([o.s.start, o.s.end], [s, e])) return;
+        if (o.role === 'log') return; // 검증 대상 일지(모의면접)끼리 겹치는 것은 허용
         const where = `${o.prog} ${o.s.no}차시 ${fmtMin(o.s.start)}~${fmtMin(o.s.end)}`;
         if (teacher && o.teacher === teacher) issues.push(['err', `교사 시간 중복: ${where}`]);
         const sh = hakbuns.filter((h) => o.students.includes(h));
@@ -998,7 +1000,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       for (const k of cand) {
         for (const [a, b] of slots) {
           const iss = checkSlot(self, doc.teacher, hakbuns, k, a, b).filter((i) => i[0] !== 'info');
-          const taken = reserved.some((r) => r.key === k && overlap([r.s, r.e], [a, b]) && (r.teacher === doc.teacher || r.hakbuns.some((h) => hakbuns.includes(h))));
+          const taken = false && reserved.some((r) => r.key === k && overlap([r.s, r.e], [a, b]) && (r.teacher === doc.teacher || r.hakbuns.some((h) => hakbuns.includes(h))));
           if (!iss.length && !taken) { out.push({ key: k, s: a, e: b }); break; }
         }
         if (out.length >= 3) break;
@@ -1070,7 +1072,10 @@ function rowsOfSheet(ws) { return XLSX.utils.sheet_to_json(ws, { header: 1, raw:
 async function addFiles(zone, files) {
   if (!libsOk()) { note('파일 읽기 도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'); return; }
   for (const f of files) {
-    const item = { id: ++uid, name: f.name, sum: '읽는 중…', bad: false };
+    if (zone !== 'att' && ['log', 'other'].some((z) => S[z].some((x) => x.name === f.name && x.size === f.size))) {
+      S[zone].push({ id: ++uid, name: f.name, size: f.size, sum: '이미 넣은 파일과 같아서 제외했습니다', bad: true }); renderFiles(zone); continue;
+    }
+    const item = { id: ++uid, name: f.name, size: f.size, sum: '읽는 중…', bad: false };
     if (zone === 'att') S.att = [item]; else S[zone].push(item);
     renderFiles(zone);
     try {
