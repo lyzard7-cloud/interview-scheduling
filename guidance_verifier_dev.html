@@ -29,6 +29,12 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.partner-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:10px 0 16px;padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.partner-line label{display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:14px}
+.partner-line input{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;min-height:40px;width:160px;padding:0 10px;font:inherit}
+.partner-line input:focus{outline:2px solid var(--red);outline-offset:1px}
+</style>
 </head>
 <body>
 
@@ -1044,6 +1050,8 @@ $('#gsbox').hidden = true; $('#gshint').textContent = '구글 시트에서 파�
 $('#ptab').innerHTML = C.PERIODS.map((p) => `<tr><td>${p[0]}교시</td><td>${p[1]}~${p[2]}</td></tr>`).join('');
 
 const S = { log: [], work: [], other: [], att: [] };
+// 지도 일지 파일별 공동 지도교사. 브라우저 메모리에만 보관합니다.
+const partnerByFile = new Map();
 let uid = 0, last = null;
 const year = () => +$('#year').value || now.getFullYear();
 const libsOk = () => window.XLSX && window.pako && window.JSZip && window.pdfjsLib;
@@ -1112,6 +1120,13 @@ $('#year').addEventListener('change', () => {
 });
 $('#today').addEventListener('change', run);
 $('#onlyBad').addEventListener('change', () => last && render(last));
+$('#results').addEventListener('change', (ev) => {
+  const input = ev.target.closest('[data-partner-file]');
+  if (!input) return;
+  const file = input.dataset.partnerFile;
+  if (input.value.trim()) partnerByFile.set(file,input.value.trim()); else partnerByFile.delete(file);
+  run();
+});
 
 // ── 구글 시트 불러오기 ──
 const GS = 'Google Sheets';
@@ -1171,14 +1186,40 @@ function run() {
   const att = S.att[0] && S.att[0].data && S.att[0].data.students.size ? S.att[0].data : null;
   const works = S.work.filter((x) => x.data).map((x) => x.data);
   const checked = C.verify({ logs, others: S.other.filter((x) => x.data).map((x) => x.data), works, att, today: $('#today').value || localKey });
+  // 공동 지도교사 근무상황 및 중복 검사: 기존 판정에 추가하며 원래 기록은 변경하지 않습니다.
+  const allSessions = [...logs, ...S.other.filter(x => x.data).map(x => x.data)]
+    .flatMap(d => d.sessions.map(s => ({teacher:d.teacher, partner:partnerByFile.get(d.fileName)||'', session:s, file:d.fileName})));
+  function partnerIssues(doc, s) {
+    const result = [];
+    const partner = String(partnerByFile.get(doc.fileName) || '').trim();
+    if (!partner) return [['warn','공동 지도교사를 지정하지 않아 두 교사 동시 검증을 완료하지 못했습니다.']];
+    if (partner === String(doc.teacher||'').trim()) return [['warn','공동 지도교사가 주 지도교사와 같습니다. 배정을 확인해 주세요.']];
+    const related = works.filter(w => String(w.teacher || '').trim() === partner);
+    if (!related.length) return [['warn',`${partner} 선생님의 근무상황부가 없어 공동 지도교사 일정을 확인하지 못했습니다.`]];
+    if (!s.date || s.start == null || s.end == null) return [['warn','면접 일시를 인식하지 못해 공동 지도교사 시간을 비교할 수 없습니다.']];
+    for (const w of related) for (const e of w.entries) for (const b of C.workBlocks(e)) {
+      if (b.key === s.date && s.start < b.e && b.s < s.end)
+        result.push([b.warn ? 'warn' : 'err', `공동 지도교사 ${partner} 근무상황: ${b.why}`]);
+    }
+    for (const o of allSessions) {
+      if (o.session === s || o.session.date !== s.date || o.session.start == null || o.session.end == null) continue;
+      if (!(s.start < o.session.end && o.session.start < s.end)) continue;
+      if (o.teacher === partner || o.partner === partner)
+        result.push(['err', `공동 지도교사 ${partner} 일정 중복: ${o.file} ${o.session.no}차시`]);
+    }
+    return result;
+  }
+
   for (const doc of checked.results) {
     const teacher = String(doc.doc.teacher || '').trim();
     const teacherCovered = teacher && works.some(w => String(w.teacher || '').trim() === teacher);
     for (const item of doc.rows) {
+      item.issues.push(...partnerIssues(doc.doc, item.s));
       if (!att) item.issues.push(['warn', '학생 출결 자료가 없어 출결을 확인하지 못했습니다.']);
       if (!teacherCovered) item.issues.push(['warn', '지도교사의 근무상황부가 없어 근무 여부를 확인하지 못했습니다.']);
       // 대상 일지에 동료 교사 식별정보가 없으면 2인 근무 검증은 별도 증빙이 필요합니다.
-      if (!item.issues.some(i => i[0] === 'err') && item.issues.some(i => i[0] === 'warn')) item.level = 'warn';
+      item.level = item.issues.some(i => i[0] === 'err') ? 'err' : item.issues.some(i => i[0] === 'warn') ? 'warn' : 'ok';
+      if (item.issues.some(i => i[1].startsWith('공동 지도교사'))) item.suggestions = [];
       if (!att || !teacherCovered) item.suggestions = [];
     }
   }
@@ -1204,6 +1245,7 @@ function render(st) {
     const rows = r.rows.filter((x) => !only || x.level !== 'ok');
     const meta = [d.period && '운영 기간 ' + d.period, d.assigned && `배정 ${d.assigned}시수 · 기록 ${d.sessions.length}차시`].filter(Boolean).join(' · ');
     return `<article class="doc"><div class="dochead"><h2>${esc(d.teacher || '지도교사 미확인')} · ${esc(C.progName(d))}</h2><span class="meta">${esc(d.fileName)}${meta ? ' · ' + esc(meta) : ''}</span></div>
+    <div class="partner-line"><label>공동 지도교사 <input type="text" data-partner-file="${esc(d.fileName)}" value="${esc(partnerByFile.get(d.fileName)||'')}" placeholder="이름 입력 (예: 홍길동)" autocomplete="off" maxlength="20"></label><span class="muted small">두 교사의 근무상황부를 모두 추가해야 검증됩니다. 입력한 이름은 서버에 저장되지 않습니다.</span></div>
     ${r.docIssues.length ? `<ul class="docnotes">${r.docIssues.map((i) => `<li class="${i[0]}">${esc(i[1])}</li>`).join('')}</ul>` : ''}
     ${rows.length ? `<div class="scroll"><table class="t stack"><thead><tr><th>차시</th><th>일시</th><th>대상</th><th>판정</th><th>사유</th><th>참고 후보일(실시 사실 확인 필수)</th></tr></thead><tbody>
     ${rows.map((x) => {
