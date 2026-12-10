@@ -342,7 +342,7 @@
           <i class="fa-solid fa-school text-brand-orange"></i> 강일여고 3학년부
         </span>
         <span>|</span>
-        <span class="truncate whitespace-nowrap">2026 수시 맞춤형 면접 (통합 개발 1차 · 테스트)</span>
+        <span class="truncate whitespace-nowrap">2026 수시 맞춤형 면접 (통합 개발 2차 · 테스트)</span>
       </div>
     </div>
     
@@ -706,7 +706,7 @@
     }
 
     function switchTeacherTab(tabName) {
-      if (tabName !== 'guidance') { alert('통합 개발 1차 검증본입니다. 실제 학생 자료가 포함된 기존 메뉴는 운영 보안 전환 전까지 비활성화했습니다.'); return; }
+      if (tabName !== 'guidance') { alert('통합 개발 2차 검증본입니다. 실제 학생 자료가 포함된 기존 메뉴는 운영 보안 전환 전까지 비활성화했습니다.'); return; }
       if (tabName === 'admin' && window.teacherAccessRole !== 'admin') {
         alert('관리자 승인을 받은 계정만 접근할 수 있습니다.');
         return;
@@ -3752,12 +3752,14 @@ function root(){return el('guidanceShell')}
 function modalMarkup(){return `<div id="gEditDialog" class="g-dialog" hidden><div class="g-modal" role="dialog" aria-modal="true"><h3 style="font-size:20px;font-weight:700">지도 일지 수정</h3><p id="gEditTitle" style="font-size:13px;color:#64748b;margin-top:8px"></p><form id="gEditForm"><label>실제 실시일<input id="gEditDate" type="date" required></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label>시작 시간<input id="gEditStart" type="time"></label><label>종료 시간<input id="gEditEnd" type="time"></label></div><label>실제 지도 내용<textarea id="gEditContent" rows="4" maxlength="1000"></textarea></label><label>수정 사유 (5자 이상)<textarea id="gEditReason" rows="2" maxlength="300" required></textarea></label><p style="font-size:12px;color:#64748b;margin-bottom:14px">배정 일시 및 학생 정보는 유지하며, 실제 확인된 사실만 기입합니다. 수정 후 검증 상태는 미검증으로 돌아갑니다.</p><div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="g-button outline" id="gEditCancel">취소</button><button type="submit" class="g-button" id="gEditSave">변경 내용과 이력 저장</button></div></form></div></div><div id="gHistoryDialog" class="g-dialog" hidden><div class="g-modal" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:19px;font-weight:700">수정 이력</h3><button class="g-button outline" id="gHistoryClose">닫기</button></div><p id="gHistoryStatus" style="font-size:13px;color:#64748b;margin:10px 0"></p><div id="gHistoryItems"></div></div></div>`}
 window.renderGuidanceIntegrated=()=>{
  const main=el('mainContent');if(!main)return;
- main.innerHTML=`<div id="guidanceShell"><section class="g-card"><div class="g-row"><div><h2 style="font-size:20px;font-weight:750">교사별 지도 일지 · 통합 개발 1차</h2><p class="g-muted">기존 모의면접 교사용 인터페이스 + Firebase 교사별 지도 일지</p></div><span style="font-size:12px;color:#4338ca;background:#eef2ff;border-radius:20px;padding:6px 11px">테스트 전용 · gangil-interview-test</span></div><div class="g-notice">실제 운영 학생 정보와 연결되지 않은 가상 데이터용입니다. 기존 면접 메뉴는 보안 전환 전까지 잠겨 있으며, 실제 지도 사실의 검증·확정을 수행하지 않습니다.</div><div id="gNotice" class="g-notice">관리자 승인 확인 및 지도 일지 로딩 준비 중...</div></section><section class="g-card" id="gAdminSection" hidden><div class="g-row"><h3 style="font-weight:700">승인 교사 선택 · 관리자 전용</h3><button id="gRefreshTeachers" class="g-button outline">교사 목록 새로고침</button></div><div id="gTeacherButtons" class="g-teachers"></div></section><section class="g-card"><div class="g-row" style="margin-bottom:12px"><div><h3 id="gLogTitle" style="font-weight:700;font-size:18px">나의 지도 일지</h3><p id="gLogMeta" class="g-muted">로딩 중...</p></div><button id="gRefresh" class="g-button outline">새로고침</button></div><div style="width:100%;overflow:hidden"><table><colgroup><col style="width:15%"><col style="width:17%"><col style="width:22%"><col style="width:15%"><col style="width:13%"><col style="width:18%"></colgroup><thead><tr><th>배정일</th><th>교시 / 시간</th><th>학생(가상)</th><th>실제 실시일</th><th>검증 상태</th><th>기록 관리</th></tr></thead><tbody id="gLogBody"><tr><td colspan="6">지도 일지 조회 중...</td></tr></tbody></table></div><p class="g-muted" style="margin-top:10px">※ 모든 날짜는 배정 또는 사용자 입력 초안입니다. 실제 실시 확인과 교사·학생 출결 검증은 아직 연결되지 않았습니다.</p></section></div>${modalMarkup()}`;
+ main.innerHTML=`<div id="guidanceShell"><section class="g-card"><div class="g-row"><div><h2 style="font-size:20px;font-weight:750">교사별 지도 일지 · 통합 개발 2차</h2><p class="g-muted">기존 모의면접 교사용 인터페이스 + Firebase 교사별 지도 일지</p></div><span style="font-size:12px;color:#4338ca;background:#eef2ff;border-radius:20px;padding:6px 11px">테스트 전용 · gangil-interview-test</span></div><div class="g-notice">실제 운영 학생 정보와 연결되지 않은 가상 데이터용입니다. 기존 면접 메뉴는 보안 전환 전까지 잠겨 있으며, 실제 지도 사실의 검증·확정을 수행하지 않습니다.</div><div id="gNotice" class="g-notice">관리자 승인 확인 및 지도 일지 로딩 준비 중...</div></section><section class="g-card" id="gAdminSection" hidden><div class="g-row"><h3 style="font-weight:700">승인 교사 선택 · 관리자 전용</h3><button id="gRefreshTeachers" class="g-button outline">교사 목록 새로고침</button></div><div id="gTeacherButtons" class="g-teachers"></div></section><section class="g-card" id="gDraftSection"><div class="g-row"><div><h3 style="font-weight:750;font-size:17px">면접 배정 → 지도 일지 초안 자동 생성</h3><p class="g-muted">기존 면접 신청 데이터와 동일한 필드 형식의 가상 자료로 초안 생성 흐름을 확인합니다.</p></div><div class="g-actions"><button type="button" id="gBuildDrafts" class="g-button">가상 배정으로 초안 만들기</button><button type="button" id="gExportDrafts" class="g-button outline" disabled>초안 JSON 저장</button></div></div><div class="g-notice" style="background:#fff7ed;color:#9a3412">읽기 전용 미리보기입니다. Firebase에 새 지도 일지를 생성하지 않으며 실제 학생 자료를 불러오지도 않습니다. 기존 예약정보는 배정 사실일 뿐 실제 지도 실시를 증명하지 않습니다.</div><div id="gDraftSummary" class="g-muted" style="margin:12px 0">교사를 선택한 뒤 초안 만들기를 눌러 주세요.</div><div style="width:100%;overflow:hidden"><table><thead><tr><th>예약 ID / 배정일</th><th>배정 교시</th><th>학생(가상)</th><th>지원 정보</th><th>짝 교사</th><th>초안 판정</th></tr></thead><tbody id="gDraftBody"><tr><td colspan="6" style="text-align:center;color:#64748b">아직 생성한 초안이 없습니다.</td></tr></tbody></table></div></section><section class="g-card"><div class="g-row" style="margin-bottom:12px"><div><h3 id="gLogTitle" style="font-weight:700;font-size:18px">나의 지도 일지</h3><p id="gLogMeta" class="g-muted">로딩 중...</p></div><button id="gRefresh" class="g-button outline">새로고침</button></div><div style="width:100%;overflow:hidden"><table><colgroup><col style="width:15%"><col style="width:17%"><col style="width:22%"><col style="width:15%"><col style="width:13%"><col style="width:18%"></colgroup><thead><tr><th>배정일</th><th>교시 / 시간</th><th>학생(가상)</th><th>실제 실시일</th><th>검증 상태</th><th>기록 관리</th></tr></thead><tbody id="gLogBody"><tr><td colspan="6">지도 일지 조회 중...</td></tr></tbody></table></div><p class="g-muted" style="margin-top:10px">※ 모든 날짜는 배정 또는 사용자 입력 초안입니다. 실제 실시 확인과 교사·학생 출결 검증은 아직 연결되지 않았습니다.</p></section></div>${modalMarkup()}`;
  el('gRefresh').onclick=()=>loadOwner(selectedUid||currentUid,selectedName||'나');
  el('gRefreshTeachers').onclick=loadTeachers;
  el('gEditCancel').onclick=()=>el('gEditDialog').hidden=true;
  el('gHistoryClose').onclick=()=>el('gHistoryDialog').hidden=true;
  el('gEditForm').onsubmit=submitEdit;
+ el('gBuildDrafts').onclick=buildAssignmentDraftPreview;
+ el('gExportDrafts').onclick=exportAssignmentDraftJSON;
  // Reuse the same authenticated Firebase app as the original teacher shell.
  try{db=getFirestore(getApp());auth=getAuth(getApp());}catch(e){notify('Firebase 연결을 확인할 수 없습니다: '+e.message,true);return;}
  if(!check()){notify('승인된 gw1.kr 계정 로그인 후 이용할 수 있습니다.',true);return;}
@@ -3775,6 +3777,7 @@ async function loadTeachers(){if(!check()||window.teacherAccessRole!=='admin')re
 async function loadOwner(uid,name){if(!check())return;
  if(window.teacherAccessRole!=='admin'&&uid!==currentUid){notify('본인 지도 일지만 조회할 수 있습니다.',true);return;}
  const serial=++selectionSerial;selectedUid=uid;selectedName=name;selectedRows=new Map();
+ draftCandidates=[]; draftOwnerUid=''; if(el('gDraftBody'))el('gDraftBody').innerHTML='<tr><td colspan="6" style="text-align:center;color:#64748b">교사가 변경되었습니다. 초안을 다시 생성하세요.</td></tr>';if(el('gExportDrafts'))el('gExportDrafts').disabled=true; if(el('gDraftSummary'))el('gDraftSummary').textContent='현재 선택한 교사의 가상 예약으로 초안을 생성할 수 있습니다.';
  const body=el('gLogBody');if(!body)return;body.innerHTML='<tr><td colspan="6">불러오는 중...</td></tr>';el('gLogTitle').textContent=(uid===currentUid?'나의':name+' ·')+' 지도 일지';el('gLogMeta').textContent='조회 중...';
  try{const parent=await getDoc(doc(db,'teacher_guidance_logs',uid));const snapshot=await getDocs(collection(db,'teacher_guidance_logs',uid,'entries'));
  if(serial!==selectionSerial||!check()||!el('gLogBody'))return;
@@ -3787,6 +3790,51 @@ async function loadOwner(uid,name){if(!check())return;
  notify('지도 기록 '+logs.length+'건을 불러왔습니다.');
  }catch(e){if(serial!==selectionSerial)return;body.innerHTML='<tr><td colspan="6">읽기 실패 — 접근 권한 또는 연결 상태를 확인하세요.</td></tr>';notify('조회 실패: '+(e.code||e.message),true)}
 }
+
+// 2차 단계: 기존 배정 데이터 필드와 동일한 형태의 가상 자료만 사용.
+// 운영 Firestore, state.regs, 브라우저 localStorage에 저장된 실명 자료는 읽지 않는다.
+const MOCK_INTERVIEW_ASSIGNMENTS=Object.freeze([
+ {id:'test-interview-001',date:'2026-12-01',period:8,num:'TEST001',name:'가상학생A',univ:'가상대학교',dept:'간호학과',teacher1:'테스트관리자',teacher2:'가상교사B',status:'완료'},
+ {id:'test-interview-002',date:'2026-12-03',period:7,num:'TEST002',name:'가상학생B',univ:'가상과학대학교',dept:'생명과학과',teacher1:'테스트관리자',teacher2:'가상교사B',status:'대기'},
+ {id:'test-interview-003',date:'2026-12-04',period:9,num:'TEST003',name:'가상학생C',univ:'가상교육대학교',dept:'교육학과',teacher1:'가상교사B',teacher2:'가상교사C',status:'완료'},
+]);
+let draftCandidates=[],draftOwnerUid='';
+function normalizeAssignmentDraft(r,teacher){
+ const p=Number(r.period),assignedTeacher=[r.teacher1,r.teacher2].find(t=>t===teacher);
+ if(!assignedTeacher||!r.id||!/^TEST\d{3}$/.test(String(r.num||''))||!/^가상학생/.test(String(r.name||'')))return null;
+ const partnerTeacher=r.teacher1===teacher?r.teacher2:r.teacher1;
+ return {
+  id:String(r.id),sourceRegistrationId:String(r.id),source:'mock_interview_assignment_preview',
+  date:String(r.date),period:p,studentNum:String(r.num),studentName:String(r.name),
+  university:String(r.univ||''),department:String(r.dept||''),partnerTeacher:String(partnerTeacher||''),
+  assignedTeacher:teacher,bookingStatus:String(r.status||'대기'),
+  actualDate:'',startTime:'',endTime:'',guidanceContent:'',verificationStatus:'unverified',
+  note:'예약 배정 자료 기반 초안. 실제 지도 실시 사실 및 교사·학생 출결을 별도로 검증해야 함.'
+ };
+}
+function buildAssignmentDraftPreview(){
+ if(!check()||!selectedUid)return;
+ const target=selectedUid,teacher=(target===currentUid?'테스트관리자':selectedName);
+ const rows=MOCK_INTERVIEW_ASSIGNMENTS.map(r=>normalizeAssignmentDraft(r,teacher)).filter(Boolean);
+ draftOwnerUid=target;
+ draftCandidates=rows.map(r=>({...r,alreadyExists:selectedRows.has(r.id)}));
+ const tbody=el('gDraftBody');tbody.replaceChildren();
+ const cols=[r=>r.sourceRegistrationId+' / '+r.date,r=>r.period+'교시 · '+periodTime(r.period),r=>r.studentName+' ('+r.studentNum+')',r=>r.university+' '+r.department,r=>r.partnerTeacher||'미배정',r=>r.alreadyExists?'기존 기록 존재 · 생성 제외':r.bookingStatus==='완료'?'신규 초안 · 사실 확인 필요':'신규 초안 · 예약 상태 확인 필요'];
+ for(const r of draftCandidates){const tr=document.createElement('tr');for(const col of cols){const td=document.createElement('td');td.textContent=col(r);tr.append(td)}tbody.append(tr)}
+ if(!rows.length)tbody.innerHTML='<tr><td colspan="6" style="padding:22px;text-align:center">이 가상 교사에게 배정된 면접이 없습니다.</td></tr>';
+ const count=draftCandidates.filter(x=>!x.alreadyExists).length;
+ el('gDraftSummary').textContent=`선택 교사: ${teacher} · 가상 배정 ${rows.length}건 · 기존 기록 중복 ${rows.length-count}건 · 신규 초안 후보 ${count}건 (실제 실시 검증 전)`;
+ el('gExportDrafts').disabled=count===0;
+}
+function exportAssignmentDraftJSON(){
+ if(!check()||draftOwnerUid!==selectedUid||!draftCandidates.length)return;
+ const entries=draftCandidates.filter(r=>!r.alreadyExists).map(({alreadyExists,...item})=>item);
+ if(!entries.length)return;
+ const content={kind:'gangil_guidance_draft_preview',testProject:'gangil-interview-test',ownerUid:draftOwnerUid,generatedAt:new Date().toISOString(),isVerified:false,entries};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(content,null,2)],{type:'application/json;charset=utf-8'}));
+ const anchor=document.createElement('a');anchor.href=url;anchor.download='gangil_mock_guidance_drafts.json';document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
 let editingId=null;
 function openEditor(uid,item){if(!check()||uid!==currentUid)return;editingId=item.id;
  el('gEditTitle').textContent=`${item.studentName||'-'} · 배정 ${item.date||'-'} ${item.period||'-'}교시 · 짝 교사 ${item.partnerTeacher||'-'}`;
