@@ -1,7 +1,19 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>지도 일지 검증기 · 개발 11차</title><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>지도 일지 검증기 · 개발 12차</title><style>
 :root{font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;color:#172338;background:#f5f7fb}*{box-sizing:border-box}body{margin:0;padding:22px}h1{font-size:23px;margin:0}h2{font-size:16px;margin:0 0 12px}p{line-height:1.6}.wrap{max-width:1340px;margin:auto}.card{background:white;border:1px solid #e2e8f0;border-radius:15px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px #22304708}.muted{font-size:12px;color:#64748b}.notice{background:#eff4ff;padding:12px 14px;border-radius:10px;font-size:13px;color:#334569;margin:12px 0}.warn{background:#fff7ed;color:#9a3412}.header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.btns{display:flex;gap:8px;flex-wrap:wrap}button{border:1px solid #cbd5e1;background:white;border-radius:9px;padding:10px 13px;font-size:13px;font-weight:700;cursor:pointer;color:#1e293b}button.primary{background:#643bf1;border-color:#643bf1;color:white}button:hover{filter:brightness(.97)}button:disabled{opacity:.55;cursor:not-allowed}.uploads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.upload{border:1px solid #e2e8f0;border-radius:11px;padding:14px;min-width:0}.upload label{font-size:14px;font-weight:750;display:block;margin-bottom:7px}input[type=file]{width:100%;font-size:12px}.preview{font-size:12px;color:#475569;margin-top:6px}.stats{display:flex;flex-wrap:wrap;gap:9px;margin:13px 0}.stat{border:1px solid #e2e8f0;border-radius:10px;padding:10px 16px;min-width:125px}.stat strong{font-size:22px;display:block}.stat small{color:#64748b}.tablewrap{width:100%;overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;min-width:790px}th{color:#475569;text-align:left;background:#f8fafc}th,td{padding:11px 9px;border-bottom:1px solid #e2e8f0;vertical-align:top}td{overflow-wrap:anywhere}tr:last-child td{border-bottom:0}.pill{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700}.bad{background:#fee2e2;color:#991b1b}.pending{background:#fef3c7;color:#92400e}.good{background:#e0f2fe;color:#075985}.reason{margin:5px 0;font-size:12px}.reason::before{content:'• ';color:#64748b}.empty{text-align:center;padding:25px!important;color:#64748b}.foot{font-size:12px;color:#64748b;line-height:1.7}@media(max-width:820px){body{padding:10px}.uploads{grid-template-columns:1fr}.card{padding:13px}}
-</style></head><body><div class="wrap"><section class="card"><div class="header"><div><h1>지도 일지 검증기 <span class="muted">개발 11차</span></h1><div class="muted">교사 2명 근무상황 × 학생 출결 × 지도 시간 비교 · 브라우저 로컬 처리</div></div><div class="btns"><button id="sample">가상 예시 불러오기</button><button id="clear">자료 지우기</button></div></div><div class="notice warn">이 검증기는 기록 간 충돌·자료 누락을 찾기 위한 도구입니다. 출결이 정상이어도 실제 지도 실시를 증명하지 않으며, 예산 지급 또는 지도 일지 확정을 자동 승인하지 않습니다. 실제 자료는 학교가 허용한 보안 환경에서만 사용하세요.</div></section>
+
+.pdf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pdfpanel{border:1px solid #dae1ec;border-radius:12px;padding:12px;min-width:0;background:#fbfcff}.pdfpanel h3{font-size:14px;margin:0 0 8px}.pdfpanel textarea{width:100%;height:140px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;line-height:1.55}.pdfpanel .preview{min-height:32px;line-height:1.5}.pdfpanel .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.pdfpanel button{font-size:12px;padding:8px 9px}.howto{padding-left:20px;color:#526176;font-size:13px;line-height:1.8}.small{font-size:12px;color:#64748b}.pdfhint{background:#f1f5f9;padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.6;margin-top:10px}@media(max-width:900px){.pdf-grid{grid-template-columns:1fr}}
+</style></head><body><div class="wrap"><section class="card"><div class="header"><div><h1>지도 일지 검증기 <span class="muted">개발 12차</span></h1><div class="muted">교사 2명 근무상황 × 학생 출결 × 지도 시간 비교 · 브라우저 로컬 처리</div></div><div class="btns"><button id="sample">가상 예시 불러오기</button><button id="clear">자료 지우기</button></div></div><div class="notice warn">이 검증기는 기록 간 충돌·자료 누락을 찾기 위한 도구입니다. 출결이 정상이어도 실제 지도 실시를 증명하지 않으며, 예산 지급 또는 지도 일지 확정을 자동 승인하지 않습니다. 실제 자료는 학교가 허용한 보안 환경에서만 사용하세요.</div></section>
 <section class="card"><h2>CSV 파일 3종 불러오기</h2><div class="uploads"><div class="upload"><label for="logs">① 지도 일지 초안</label><input id="logs" type="file" accept=".csv,text/csv"><div id="logState" class="preview">미선택 · 예약ID, 날짜, 시작, 종료, 학번, 학생명, 교사1, 교사2</div></div><div class="upload"><label for="teachers">② 교사 근무상황</label><input id="teachers" type="file" accept=".csv,text/csv"><div id="teacherState" class="preview">미선택 · 교사명, 날짜, 시작, 종료, 상태(조퇴/출장/휴가 등)</div></div><div class="upload"><label for="students">③ 학생 출결</label><input id="students" type="file" accept=".csv,text/csv"><div id="studentState" class="preview">미선택 · 학번, 날짜, 시작, 종료, 상태(결석/조퇴/지각 등)</div></div></div><div class="header" style="margin-top:13px"><div class="muted">UTF-8 CSV 지원. 시간은 HH:MM, 날짜는 YYYY-MM-DD. 하루 전체 부재는 시작·종료를 비워 두세요. 부분 부재는 정확한 시작·종료를 입력하세요.</div><div class="btns"><button id="template">양식 CSV 받기</button><button id="run" class="primary">충돌 검증 실행</button></div></div><div id="error" class="notice warn" role="alert" hidden></div></section>
+<section class="card" id="pdfSection"><div class="header"><h2>PDF 자료 불러오기 · 추출 내용 확인</h2><span class="muted">개발 12차 · 로컬 추출</span></div>
+<div class="notice">PDF는 브라우저 안에서 텍스트를 추출합니다. PDF 원본과 추출 결과를 Firebase로 전송하지 않습니다. 다만 처음 PDF 읽기 도구를 불러올 때 외부 CDN에서 프로그램 코드를 내려받습니다. <b>추출 내용은 사람이 원본과 대조한 후에만 검증 자료로 반영</b>하세요.</div>
+<div class="pdf-grid">
+<div class="pdfpanel"><h3>① 지도 일지 PDF</h3><input type="file" id="pdfLogs" accept="application/pdf,.pdf" aria-label="지도 일지 PDF"><div id="pdfLogsState" class="preview">선택 전</div><textarea id="pdfLogsText" placeholder="PDF 추출 텍스트가 여기 표시됩니다. 확인 후 수정할 수 있습니다."></textarea><div class="actions"><button type="button" data-target="logs" class="pdfCopy">텍스트 복사</button><button type="button" data-target="logs" class="pdfLoad">CSV 형식 확인 후 반영</button></div></div>
+<div class="pdfpanel"><h3>② 교사 근무상황 PDF</h3><input type="file" id="pdfTeachers" accept="application/pdf,.pdf" aria-label="교사 근무상황 PDF"><div id="pdfTeachersState" class="preview">선택 전</div><textarea id="pdfTeachersText" placeholder="PDF 추출 텍스트가 여기 표시됩니다. 확인 후 수정할 수 있습니다."></textarea><div class="actions"><button type="button" data-target="teachers" class="pdfCopy">텍스트 복사</button><button type="button" data-target="teachers" class="pdfLoad">CSV 형식 확인 후 반영</button></div></div>
+<div class="pdfpanel"><h3>③ 학생 출결 PDF</h3><input type="file" id="pdfStudents" accept="application/pdf,.pdf" aria-label="학생 출결 PDF"><div id="pdfStudentsState" class="preview">선택 전</div><textarea id="pdfStudentsText" placeholder="PDF 추출 텍스트가 여기 표시됩니다. 확인 후 수정할 수 있습니다."></textarea><div class="actions"><button type="button" data-target="students" class="pdfCopy">텍스트 복사</button><button type="button" data-target="students" class="pdfLoad">CSV 형식 확인 후 반영</button></div></div>
+</div>
+<div class="pdfhint"><b>반영 방법</b>: PDF 추출 텍스트는 원본에 따라 줄과 표가 흐트러질 수 있습니다. 원본과 대조해 아래 형식으로 각 텍스트 영역을 직접 편집하고 <b>CSV 형식 확인 후 반영</b>을 누르세요. 첫 줄은 반드시 열 이름입니다. PDF를 읽었다는 것만으로 자동 검증되지는 않습니다.<div style="margin-top:6px"><code>지도 일지: 예약ID,날짜,시작,종료,학번,학생명,교사1,교사2</code></div><div><code>근무상황: 교사명,날짜,시작,종료,상태</code></div><div><code>학생 출결: 학번,날짜,시작,종료,상태</code></div></div>
+<div id="pdfNotice" class="notice warn" role="status" aria-live="polite" hidden></div>
+</section>
 <section class="card"><div class="header"><h2>검증 결과</h2><button id="export" disabled>식별정보 제외 결과 CSV</button></div><div class="stats" id="stats"><div class="stat"><strong>—</strong><small>검증 전</small></div></div><div class="tablewrap"><table><thead><tr><th>예약 ID / 일시</th><th>지도 대상</th><th>담당 교사 2명</th><th>판정</th><th>확인할 내용</th></tr></thead><tbody id="results"><tr><td class="empty" colspan="5">가상 예시를 불러오거나 CSV 파일을 선택해 주세요.</td></tr></tbody></table></div><p class="foot">판정 기준: <b>충돌</b> = 부재 시간과 지도 시간이 중첩되거나 전일 결석; <b>자료 확인 필요</b> = 해당 날짜의 출결·근무상황 확인 기록이 없거나 식별정보·시간이 부족함; <b>문서상 충돌 없음</b> = 양쪽 교사와 학생에 대해 해당 날짜의 확인 기록이 있고 시간 충돌이 없음. 어느 경우에도 실제 면접 실시를 확증하지 않습니다.</p></section></div>
 <script>
 'use strict';
@@ -28,4 +40,78 @@ $('sample').onclick=()=>{data=structuredClone(samples);for(const [k,id] of [['lo
 function save(name,csv){const b=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),300)}
 $('template').onclick=()=>{const head=['예약ID,날짜,시작,종료,학번,학생명,교사1,교사2','TEST-A,2026-12-01,16:40,17:30,TEST001,가상학생A,가상교사A,가상교사B'];save('지도일지_양식.csv',head.join('\r\n'));const t='교사명,날짜,시작,종료,상태\r\n가상교사B,2026-12-01,15:00,18:30,조퇴';save('교사근무상황_양식.csv',t);const s='학번,날짜,시작,종료,상태\r\nTEST001,2026-12-01,,,출석';save('학생출결_양식.csv',s)};
 $('export').onclick=()=>{const lines=['일련번호,판정,충돌건수,확인필요건수,안내'];results.forEach(r=>lines.push([r.index,{bad:'충돌',pending:'확인필요',good:'문서상충돌없음'}[r.kind],r.issues.filter(x=>x.kind==='bad').length,r.issues.filter(x=>x.kind==='pending').length,'실제 실시 사실은 별도 확인'].map(csvEscape).join(',')));save('지도일지_익명_검증요약.csv',lines.join('\r\n'))};
+
+// PDF viewer: text extraction only. Structured import requires confirmed CSV header and rows.
+const pdfNames={logs:'Logs',teachers:'Teachers',students:'Students'};
+const pdfHeader={logs:['예약id','날짜','시작','종료','학번','학생명','교사1','교사2'],teachers:['교사명','날짜','시작','종료','상태'],students:['학번','날짜','시작','종료','상태']};
+function pdfMsg(s){const el=$('pdfNotice');el.hidden=!s;el.textContent=s||''}
+let pdfLibrary=null;
+async function pdfReader(){if(pdfLibrary)return pdfLibrary;
+  const lib=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
+  lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+  pdfLibrary=lib;return lib;
+}
+async function extractPdf(file){
+  if(file.size>12*1024*1024)throw Error('PDF 파일은 12MB 이하만 지원합니다.');
+  if(!file.name.toLowerCase().endsWith('.pdf'))throw Error('PDF 파일을 선택해 주세요.');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  if(String.fromCharCode(...bytes.slice(0,5))!=='%PDF-')throw Error('올바른 PDF 파일이 아닙니다.');
+  const lib=await pdfReader();
+  const task=lib.getDocument({data:bytes});
+  let doc;
+  try{doc=await task.promise;if(doc.numPages>100)throw Error('최대 100페이지까지만 지원합니다.');
+    const out=[];
+    for(let n=1;n<=doc.numPages;n++){
+      const page=await doc.getPage(n),content=await page.getTextContent();
+      let parts=[],line='';
+      for(const item of content.items){if(typeof item.str!=='string')continue;line+=item.str;
+        if(item.hasEOL){parts.push(line);line='';}else{line+=' ';}}
+      if(line.trim())parts.push(line.trim());
+      out.push(`[${n}쪽]`,...parts);
+    }
+    return out.join('\n').trim();
+  }finally{if(doc)await doc.destroy().catch(()=>{});else await task.destroy().catch(()=>{});}
+}
+for(const [type,suffix] of Object.entries(pdfNames)){
+  const input=$('pdf'+suffix),status=$('pdf'+suffix+'State'),textarea=$('pdf'+suffix+'Text');
+  input.addEventListener('change',async()=>{
+    const file=input.files?.[0];if(!file)return;
+    pdfMsg('');status.textContent='PDF 텍스트를 읽는 중…';textarea.value='';
+    try{const content=await extractPdf(file);textarea.value=content;
+      status.textContent=content.replace(/\[\d+쪽\]/g,'').trim()?`${file.name} · 텍스트 추출 완료 · 원본과 반드시 대조`:`${file.name} · 추출 가능한 텍스트 없음`;
+      if(!content.replace(/\[\d+쪽\]/g,'').trim())pdfMsg('이 PDF는 스캔본이거나 텍스트 정보가 없습니다. 자동 OCR은 지원하지 않습니다. 읽을 수 있는 CSV를 별도로 준비하세요.');
+    }catch(e){status.textContent='추출 실패';pdfMsg('PDF 처리 실패: '+e.message)}
+  });
+}
+for(const b of document.querySelectorAll('.pdfCopy'))b.addEventListener('click',async()=>{
+  const value=$('pdf'+pdfNames[b.dataset.target]+'Text').value;
+  if(!value.trim()){pdfMsg('먼저 PDF 텍스트를 추출해 주세요.');return;}
+  try{await navigator.clipboard.writeText(value);pdfMsg('텍스트를 복사했습니다. 표가 정확히 추출되었는지 원본과 대조해 주세요.');}
+  catch{pdfMsg('브라우저에서 복사 권한을 허용하지 않았습니다. 텍스트 영역에서 직접 선택해 복사해 주세요.')}
+});
+for(const b of document.querySelectorAll('.pdfLoad'))b.addEventListener('click',()=>{
+  const type=b.dataset.target,value=$('pdf'+pdfNames[type]+'Text').value.trim();
+  try{
+    const rows=parseCsv(value.replace(/^\[\d+쪽\]\s*$/gm,''));
+    const first=value.replace(/^\[\d+쪽\]\s*$/gm,'').trim().split(/\r?\n/)[0]||'';
+    const headers=first.split(',').map(x=>x.replaceAll('"','').replace(/\s+/g,'').toLowerCase());
+    if(!pdfHeader[type].every(h=>headers.includes(h)))throw Error('필수 CSV 열 이름이 없습니다. 추출 텍스트를 화면의 CSV 예시 형식으로 정리한 뒤 다시 시도하세요.');
+    if(!rows.length)throw Error('자료 행이 없습니다.');
+    if(rows.length>2000)throw Error('최대 2,000행만 지원합니다.');
+    const normalized=rows.map(r=>normalize(type,r));
+    if(normalized.some(r=>!r.day))throw Error('날짜를 읽지 못한 행이 있습니다. YYYY-MM-DD 형식을 확인하세요.');
+    if(type==='logs'&&normalized.some(r=>!r.t1||!r.t2||!r.studentId||minute(r.start)===null||minute(r.end)===null))throw Error('지도 일지의 교사 2명, 학번 또는 시작·종료 시간이 누락되었습니다.');
+    if(type!=='logs'&&normalized.some(r=>!r.who||!r.status))throw Error('근무상황·출결 자료에 식별정보 또는 상태가 없는 행이 있습니다.');
+    data[type]=normalized;results=[];$('export').disabled=true;
+    $('results').innerHTML='<tr><td colspan="5" class="empty">PDF에서 정리한 CSV를 반영했습니다. 검증을 다시 실행하세요.</td></tr>';
+    const statusId={logs:'logState',teachers:'teacherState',students:'studentState'}[type];
+    $(statusId).textContent=`PDF 추출 후 수동 확인한 CSV ${rows.length}건 · 서버 전송 없음`;
+    pdfMsg(`${rows.length}건을 반영했습니다. 원본 PDF와 표의 일치 여부 및 부재 시간의 의미를 확인한 뒤 검증하세요.`);
+  }catch(e){pdfMsg('CSV 반영 불가: '+e.message)}
+});
+const originalClear=$('clear').onclick;
+$('clear').onclick=()=>{originalClear();for(const suffix of Object.values(pdfNames)){
+  $('pdf'+suffix).value='';$('pdf'+suffix+'Text').value='';$('pdf'+suffix+'State').textContent='선택 전';
+}pdfMsg('')};
+
 </script></body></html>
