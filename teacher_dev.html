@@ -706,7 +706,7 @@
     }
 
     function switchTeacherTab(tabName) {
-      if (tabName !== 'guidance') { alert('통합 개발 3차 검증본입니다. 실제 학생 자료가 포함된 기존 메뉴는 운영 보안 전환 전까지 비활성화했습니다.'); return; }
+      if (!['guidance', 'logVerifier'].includes(tabName)) { alert('현재 개발본에서는 실제 학생 자료가 포함된 기존 운영 메뉴를 보안 전환 전까지 잠가 두었습니다.'); return; }
       if (tabName === 'admin' && window.teacherAccessRole !== 'admin') {
         alert('관리자 승인을 받은 계정만 접근할 수 있습니다.');
         return;
@@ -1964,14 +1964,14 @@
         <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
             <div>
-              <h2 class="font-bold text-slate-900 text-base sm:text-lg"><i class="fa-solid fa-clipboard-check text-brand-purple mr-2"></i>지도 일지 검증기</h2>
-              <p class="text-xs sm:text-sm text-slate-500 mt-1">지도 일지, 교사 근무상황부, 학생 출결 및 타 프로그램 일정을 비교합니다.</p>
+              <h2 class="font-bold text-slate-900 text-base sm:text-lg"><i class="fa-solid fa-clipboard-check text-brand-purple mr-2"></i>지도 일지 검증기 · 개발 11차</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">로컬 CSV 3종으로 교사 2명과 학생의 출결·시간 충돌을 검증합니다. 자료는 서버로 업로드하지 않습니다.</p>
             </div>
             <a href="./guidance_verifier_dev.html" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg border border-indigo-200 text-indigo-700 text-sm font-semibold hover:bg-indigo-50">간편 CSV 교차 검증 · 개발 11차</a>
           </div>
           <iframe
             title="지도 일지 검증기"
-            src="./지도일지_검증기.html"
+            src="./guidance_verifier_dev.html"
             style="display:block;width:100%;height:min(78vh,1000px);min-height:620px;border:0;background:white"
             loading="eager"
             referrerpolicy="no-referrer"
