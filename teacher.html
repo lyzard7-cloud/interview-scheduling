@@ -71,7 +71,7 @@
 }
 #sidebarNav .g-school-nav-item:focus-visible{outline:3px solid #81204b;outline-offset:-3px;position:relative;z-index:1}
 #sidebarNav .g-school-nav-external{margin-top:12px;border-top:1px solid #d4d4d4}
-#mainDashboardContainer aside>div:first-child{padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+#mainDashboardContainer aside>div:first-child{padding:12px;border-color:#e8e8e8}
 #mainDashboardContainer aside>div:first-child>div:first-child{
   background:#fff!important;color:#222!important;border-radius:0!important;
   border-bottom:1px solid #d4d4d4;font-size:15px!important;
@@ -321,32 +321,38 @@ body.g-locked{background:#f7f5f4}
 }
 @media print{.g-blossom-header{display:none!important}}
 </style>
-<style>
-/* 2026-12-14: booking list, all 13 columns fit available workspace without horizontal scrolling */
-.booking-table-wrapper{overflow-x:visible!important;max-width:100%;}
-.guidance-booking-table{width:100%!important;min-width:0!important;table-layout:fixed;font-size:clamp(11px,.76vw,13px)!important;line-height:1.35;}
-.guidance-booking-table th,.guidance-booking-table td{padding:9px 3px!important;min-width:0!important;max-width:none!important;overflow-wrap:anywhere;vertical-align:middle;}
-.guidance-booking-table thead{font-size:clamp(10px,.74vw,12px)!important;}
-.guidance-booking-table th:nth-child(1){width:3%}.guidance-booking-table th:nth-child(2){width:6%}.guidance-booking-table th:nth-child(3){width:4%}.guidance-booking-table th:nth-child(4){width:5%}.guidance-booking-table th:nth-child(5){width:5%}.guidance-booking-table th:nth-child(6){width:8%}.guidance-booking-table th:nth-child(7){width:8%}.guidance-booking-table th:nth-child(8){width:7%}.guidance-booking-table th:nth-child(9){width:5%}.guidance-booking-table th:nth-child(10){width:8%}.guidance-booking-table th:nth-child(11){width:16%}.guidance-booking-table th:nth-child(12){width:15%}.guidance-booking-table th:nth-child(13){width:10%}
-.guidance-booking-table .booking-two-line{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.42;word-break:keep-all;}
-.guidance-booking-table .booking-note{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;}
-.guidance-booking-table .booking-teachers>div,.guidance-booking-table .booking-actions>div,.guidance-booking-table td:nth-child(10)>div{display:flex;flex-wrap:wrap;gap:3px!important;align-items:center;justify-content:center;white-space:normal!important;}
-.guidance-booking-table .booking-teachers select{width:42%!important;min-width:0!important;max-width:85px;padding-left:1px;padding-right:1px;font-size:11px!important;}
-.guidance-booking-table .booking-location input{min-width:0!important;width:100%!important;padding:5px 2px!important;font-size:12px!important;}
-.guidance-booking-table button{min-height:26px!important;padding:4px 5px!important;font-size:11px!important;max-width:100%;}
-.guidance-booking-table .booking-actions>div button{white-space:nowrap;}
-.guidance-booking-table td:nth-child(2),.guidance-booking-table td:nth-child(3),.guidance-booking-table td:nth-child(4),.guidance-booking-table td:nth-child(5){white-space:nowrap;}
-@media(max-width:1100px){
- .guidance-booking-table,.guidance-booking-table tbody,.guidance-booking-table tr{display:block;width:100%;}
- .guidance-booking-table thead{display:none;}
- .guidance-booking-table tbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;padding:10px;background:#faf9fa;}
- .guidance-booking-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:auto!important;gap:0;background:white!important;border:1px solid #ece5ea;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.04);padding:6px;}
- .guidance-booking-table tbody td{display:flex;align-items:center;justify-content:flex-start;text-align:left!important;gap:5px;white-space:normal!important;padding:9px 5px!important;border-bottom:1px solid #f5f1f3;}
- .guidance-booking-table tbody td::before{content:attr(data-booking-label);font-size:10px;min-width:52px;flex:none;color:#777;font-weight:700;}
- .guidance-booking-table tbody td:nth-child(11),.guidance-booking-table tbody td:nth-child(12),.guidance-booking-table tbody td:nth-child(13){grid-column:span 2;}
- .guidance-booking-table .booking-location input{width:100%!important;}
- .guidance-booking-table .booking-two-line{display:block;}
-}
+<style id="gangil-booking-original-table-2026">
+/* 원래 13열 표를 유지하고 좁은 셀에만 최소한의 타이포 조정 적용. */
+.booking-table-wrapper{width:100%;max-width:100%;overflow-x:hidden!important;}
+.guidance-booking-table{width:100%!important;min-width:0!important;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:11.5px!important;line-height:1.38;}
+.guidance-booking-table th,.guidance-booking-table td{box-sizing:border-box;min-width:0!important;max-width:none!important;padding:9px 3px!important;vertical-align:middle!important;white-space:nowrap;overflow:hidden;text-overflow:clip;word-break:normal!important;overflow-wrap:normal!important;}
+.guidance-booking-table th{font-size:11px!important;line-height:1.3;white-space:nowrap;}
+.guidance-booking-table tbody tr{height:62px!important;}
+.guidance-booking-table th:nth-child(1){width:2.5%}
+.guidance-booking-table th:nth-child(2){width:5.5%}
+.guidance-booking-table th:nth-child(3){width:4%}
+.guidance-booking-table th:nth-child(4){width:5.5%}
+.guidance-booking-table th:nth-child(5){width:5%}
+.guidance-booking-table th:nth-child(6){width:9%}
+.guidance-booking-table th:nth-child(7){width:9%}
+.guidance-booking-table th:nth-child(8){width:5%}
+.guidance-booking-table th:nth-child(9){width:5%}
+.guidance-booking-table th:nth-child(10){width:8%}
+.guidance-booking-table th:nth-child(11){width:15%}
+.guidance-booking-table th:nth-child(12){width:17%}
+.guidance-booking-table th:nth-child(13){width:9.5%}
+/* 대학과 학과만 두 줄 허용. 셀 자체는 table-cell 유지 */
+.guidance-booking-table td.booking-two-line{display:table-cell!important;white-space:normal!important;overflow:hidden;line-height:1.4;word-break:keep-all!important;}
+.guidance-booking-table td.booking-two-line .booking-lines{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:2.8em;}
+.guidance-booking-table td.booking-note{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis!important;}
+.guidance-booking-table td.booking-teachers>div,.guidance-booking-table td.booking-actions>div,.guidance-booking-table td:nth-child(10)>div{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:center;gap:2px!important;white-space:nowrap!important;}
+.guidance-booking-table td.booking-teachers span{font-size:10.5px!important;padding:3px 2px!important;white-space:nowrap;}
+.guidance-booking-table td.booking-teachers select{width:37%!important;min-width:0!important;max-width:none!important;padding:3px 1px!important;font-size:10.5px!important;}
+.guidance-booking-table td.booking-teachers button{font-size:10.5px!important;padding:3px 2px!important;white-space:nowrap;}
+.guidance-booking-table td.booking-location input{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;padding:5px 3px!important;font-size:11.5px!important;text-overflow:ellipsis;}
+.guidance-booking-table td.booking-actions button{min-height:26px!important;padding:5px 4px!important;font-size:10.5px!important;white-space:nowrap;}
+.guidance-booking-table td:nth-child(9) button,.guidance-booking-table td:nth-child(10) button{font-size:10.5px!important;min-height:26px!important;padding:4px 2px!important;white-space:nowrap;}
+/* 테이블을 카드로 바꾸지 않고 모든 행을 동일한 표 형태로 표시합니다. */
 </style>
 </head>
 <body class="g-locked bg-white text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-brand-purple/20">
@@ -411,8 +417,8 @@ body.g-locked{background:#f7f5f4}
 
   <div id="mainDashboardContainer" class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-8 flex-1 flex flex-col md:flex-row gap-6 md:gap-8 no-print">
     <aside class="w-full md:w-64 shrink-0 space-y-4">
-      <div class="bg-white p-0 border-0 shadow-none rounded-none space-y-0">
-        <nav class="space-y-0 text-xs sm:text-sm font-medium pt-0" id="sidebarNav"></nav>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2">
+        <nav class="space-y-1 text-xs sm:text-sm font-medium pt-2" id="sidebarNav"></nav>
       </div>
 
       <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 text-xs space-y-1.5 hidden md:block">
@@ -2601,8 +2607,8 @@ body.g-locked{background:#f7f5f4}
             <td data-booking-label="교시" class="py-2.5 px-2 font-bold text-brand-purple text-center whitespace-nowrap">${r.period}교시</td>
             <td data-booking-label="학번" class="py-2.5 px-2 font-semibold text-center whitespace-nowrap">${r.num}</td>
             <td data-booking-label="이름" class="py-2.5 px-2 font-bold text-slate-900 text-center whitespace-nowrap">${r.name}</td>
-            <td data-booking-label="대학교" class="py-2.5 px-2 text-center booking-two-line" title="${r.univ}">${r.univ}</td>
-            <td data-booking-label="학과" class="py-2.5 px-2 text-center booking-two-line" title="${r.dept}">${r.dept}</td>
+            <td data-booking-label="대학교" class="py-2.5 px-2 text-center booking-two-line" title="${r.univ}"><span class="booking-lines">${r.univ}</span></td>
+            <td data-booking-label="학과" class="py-2.5 px-2 text-center booking-two-line" title="${r.dept}"><span class="booking-lines">${r.dept}</span></td>
             <td data-booking-label="요청" class="py-2.5 px-2 text-center booking-note text-slate-500" title="${r.note || '-'}">${r.note || '-'}</td>
             <td data-booking-label="상태" class="py-2.5 px-2 text-center whitespace-nowrap">
               <button onclick="toggleStudentStatus('${r.id}')" class="px-2 py-0.5 rounded-full font-bold text-[12px] border transition-all ${statusStyle} whitespace-nowrap">
@@ -2695,7 +2701,7 @@ body.g-locked{background:#f7f5f4}
             </div>
           </div>
 
-          <!-- 테이블에 가로 스크롤(overflow-x-auto & min-w-max) 적용하여 잘림 차단 -->
+          <!-- 원래 13열 표 유지: 글자 및 칸 너비만 미세 조정 -->
           <div class="w-full rounded-xl border border-slate-200 booking-table-wrapper">
             <table class="w-full text-left border-collapse guidance-booking-table">
               <thead>
