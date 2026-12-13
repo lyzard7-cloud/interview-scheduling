@@ -132,6 +132,20 @@
   .gs-file-state[aria-live],.gs-upload-feedback[aria-live]{overflow-wrap:anywhere}
   @media(max-width:900px){#mainDashboardContainer{padding-left:12px;padding-right:12px}.gw-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
+<style>
+/* 2026-12-13: precise aligned teacher identity / logout controls */
+.g-auth-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:nowrap;min-height:44px;margin-left:auto;flex-shrink:0}
+.g-logout-identity{display:inline-flex;align-items:center;gap:9px;min-height:38px;padding:7px 12px;border:1px solid rgba(255,255,255,.20);border-radius:10px;background:rgba(255,255,255,.07);font-size:13px;font-weight:600;color:#f4f5fb;white-space:nowrap;line-height:1.2}
+.g-logout-identity::before{content:'';width:8px;height:8px;border-radius:50%;background:#39d59b;box-shadow:0 0 0 3px rgba(57,213,155,.15);flex-shrink:0}
+.g-logout-identity.is-logged-out::before{background:#c1c4cb;box-shadow:none}
+.g-logout-control{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:38px;padding:0 16px;border:1px solid rgba(255,255,255,.34);border-radius:10px;background:#fff;color:#8f2736;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;transition:background .15s,transform .15s,box-shadow .15s}
+.g-logout-control:hover{background:#fff0f2;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.g-logout-control:focus-visible{outline:3px solid #f5b4c1;outline-offset:2px}
+.gw-head{min-height:112px;align-items:center}
+.gw-head>div:first-child{min-width:0}
+.gw-head>div:first-child p{margin-top:7px}
+@media (max-width:820px){.g-auth-actions{width:100%;justify-content:flex-start;margin-left:0;flex-wrap:wrap}.g-logout-identity{font-size:12px}.g-logout-control{font-size:12px}.gw-head{min-height:0}}
+</style>
 </head>
 <body class="bg-white text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-brand-purple/20">
 
@@ -1528,13 +1542,12 @@
     function guidanceWorkflowShell(content){
       const admin=opCloudIdentity?.role==='admin';
       const tabs=[['자료 제출','교사'],['제출 현황','관리자'],['일정 검토','관리자'],['기록 수정','교사'],['인쇄 승인','관리자'],['지도 일지 인쇄','교사']];
-      const me=opCloudIdentity?.name||'로그인 필요';
       const steps=tabs.map(([label,role],i)=>{
         const num=i+1, active=num===guidanceWorkflowStep;
         return `<button type="button" class="gw-step ${active?'active':''}" onclick="setGuidanceStep(${num})" aria-current="${active?'step':'false'}"><span class="gw-stepnum">${num}</span><span class="gw-steptext">${label}<small>${role}</small></span></button>`;
       }).join('');
       const stepNote={1:'교사 근무상황표와 겹칠 수 있는 다른 지도 일지를 제출합니다. 면접 지도 기록은 4단계에서 직접 확인합니다.',2:'관리자는 승인된 교사들의 제출 여부를 확인합니다. 파일 제출과 일정 검증은 서로 다른 절차입니다.',3:'제출 자료와 실제 지도 기록의 시간 중복을 확인합니다. 전체 자동 검토 및 결과 배부는 아직 연동 전입니다.',4:'면접 예약을 실제 실시 여부와 비교하고 지도 내용을 작성·수정합니다. 수정 이력은 서버에 누적됩니다.',5:'관리자 전체 재검증과 인쇄 승인 기능은 서버 연동 전이므로 비활성화되어 있습니다.',6:'학교 지도 일지 서식의 인쇄 미리보기입니다. 최종 승인 인쇄 기능은 아직 잠겨 있습니다.'}[guidanceWorkflowStep];
-      return `<div class="gw-page"><header class="gw-head"><div><h1>지도 일지</h1><p>자료 제출부터 검토 · 수정 · 인쇄까지 한 곳에서 관리합니다.</p></div><span class="gw-identity">${opSafe(me)}${admin?' · 관리자':''}</span></header><nav class="gw-steps" aria-label="지도 일지 6단계">${steps}</nav><section class="gw-stage-intro"><strong>${guidanceWorkflowStep}단계 · ${tabs[guidanceWorkflowStep-1][0]}</strong><p>${stepNote}</p></section>${content}</div>`;
+      return `<div class="gw-page"><header class="gw-head"><div><h1>지도 일지</h1><p>자료 제출부터 검토 · 수정 · 인쇄까지 한 곳에서 관리합니다.</p></div></header><nav class="gw-steps" aria-label="지도 일지 6단계">${steps}</nav><section class="gw-stage-intro"><strong>${guidanceWorkflowStep}단계 · ${tabs[guidanceWorkflowStep-1][0]}</strong><p>${stepNote}</p></section>${content}</div>`;
     }
     function renderGuidanceWorkflow(){
       const main=document.getElementById('mainContent');if(!main)return;
@@ -1572,7 +1585,8 @@
       const logout=document.getElementById('guidanceHeaderLogout');
       if(!name||!login||!logout)return;
       const signedIn=!!(opCloudReady&&opCloudIdentity);
-      name.textContent=signedIn ? opCloudIdentity.name+' 선생님 · 인증됨' : '교사 계정 미로그인';
+      name.textContent=signedIn ? opCloudIdentity.name+' 선생님 · 교사 인증 완료' : '교사 계정 미로그인';
+      name.classList.toggle('is-logged-out',!signedIn);
       login.style.display=signedIn?'none':'inline-flex';
       logout.style.display=signedIn?'inline-flex':'none';
     }
