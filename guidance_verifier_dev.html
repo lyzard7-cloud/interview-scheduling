@@ -127,7 +127,7 @@ pre,.scroll{overflow-x:auto}
 .booking-mark{font-size:13px;border:1px solid var(--line);padding:3px 8px;border-radius:6px;display:inline-block;margin:2px 0}
 </style>
 <section class="band" style="padding-top:0;padding-bottom:12px"><div class="wrap">
-<div class="booking-import" id="bookingImport">
+<div class="booking-import" id="bookingImport"><p id="directGuidanceStatus" class="small muted">서버 작성 기록은 「나의 지도 일지 통합」 탭에서 전송할 수 있습니다.</p>
  <div class="booking-import-head"><div><h3>⑤ 면접 배정 기록 연결</h3><p>기존 면접 예약 내역으로 학생·날짜·시간·담당 교사 2명을 대조합니다.</p></div>
  <div class="booking-import-actions"><label class="btn pri">예약 내역 선택<input id="bookingFile" type="file" accept=".json,.xlsx,.xls,.csv"></label><button id="bookingClear" class="btn" type="button">연결 해제</button></div></div>
  <div id="bookingState" class="booking-state">예약 자료 미연결 · 교사 2명은 일지별로 직접 지정할 수 있습니다.</div>
@@ -1073,6 +1073,30 @@ $('#ptab').innerHTML = C.PERIODS.map((p) => `<tr><td>${p[0]}교시</td><td>${p[1
 const S = { log: [], work: [], other: [], att: [] };
 // 지도 일지 파일별 공동 지도교사. 브라우저 메모리에만 보관합니다.
 const partnerByFile = new Map();
+let directLogFiles = [];
+function directMinute(hm){ const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(hm||''));return m?Number(m[1])*60+Number(m[2]):null; }
+function setDirectGuidance(rows, source){
+  if(!Array.isArray(rows)||rows.length>2000)throw Error('서버 지도 기록 형식 또는 건수 오류');
+  const grouped=new Map();
+  for(const r of rows){
+    if(!r||!/^\d{4}-\d{2}-\d{2}$/.test(r.actualDate)||!/^[0-9]{5}$/.test(String(r.num))||
+       !/^[가-힣]{2,5}$/.test(String(r.name))||!r.teacherName||!r.teacher1||!r.teacher2)continue;
+    const start=directMinute(r.startTime),end=directMinute(r.endTime);
+    if(start==null||end==null||start>=end||String(r.content||'').length>1000)continue;
+    const t=String(r.teacherName).trim(), key='서버 지도 기록 · '+t;
+    if(!grouped.has(key))grouped.set(key,{fileName:key,title:'모의면접 지도 일지',teacher:t,period:'',assigned:'',sessions:[],warnings:['서버 기록은 실제 실시 사실을 입증하지 않습니다. 출결·근무상황과 별도 대조해야 합니다.']});
+    const doc=grouped.get(key);
+    doc.sessions.push({no:doc.sessions.length+1,date:r.actualDate,dateTxt:r.actualDate,timeTxt:r.startTime+'~'+r.endTime,
+      start,end,targetTxt:r.num+' '+r.name,students:[{hakbun:String(r.num),name:String(r.name)}],
+      content:String(r.content||''),issues:[],directBooking:{date:r.bookingDate,num:String(r.num),name:r.name,t1:r.teacher1,t2:r.teacher2,period:r.period}});
+  }
+  directLogFiles=[...grouped.values()].map((data,i)=>({id:'cloud-'+i,name:data.fileName,bad:false,sum:data.sessions.length+'건 · '+source,data}));
+  const line=document.getElementById('directGuidanceStatus');if(line)line.textContent=directLogFiles.length
+    ?'서버 기록 '+directLogFiles.reduce((n,x)=>n+x.data.sessions.length,0)+'건 연결 · 원본 이력 변경 없음'
+    :'서버에서 확인 가능한 일반 지도 기록이 없습니다.';
+  run();
+}
+
 
 // 18차: 예약 내역의 로컬 연동. 운영용 Firestore/브라우저 저장소는 읽지 않습니다.
 const bookingsState = { rows: [], source: '' };
@@ -1124,6 +1148,11 @@ function importBookingRows(rows, source) {
 window.addEventListener('message', (event) => {
   if (event.origin !== window.location.origin || event.source !== window.parent) return;
   const data=event.data;
+  if(data?.kind==='gangil-guidance-records-v1'){
+    try{setDirectGuidance(data.rows, String(data.source||'교사용 통합 화면'));}
+    catch(e){const n=document.querySelector('#directGuidanceStatus');if(n)n.textContent='서버 기록 연결 실패: '+String(e.message||e);}
+    return;
+  }
   if (!data || data.kind !== 'gangil-booking-import-v1') return;
   try {
     if (!Array.isArray(data.rows) || data.rows.length > 5000) throw new Error('예약 데이터 형식 또는 건수를 확인하세요.');
@@ -1280,17 +1309,24 @@ $('#gsbtn').addEventListener('click', async () => {
 // ── 검사 · 출력 ──
 function note(t) { $('#notes').innerHTML = t ? `<div class="note">${esc(t)}</div>` : ''; }
 function run() {
-  const logs = S.log.filter((x) => x.data && x.data.sessions.length).map((x) => x.data);
+  const logs = [...S.log,...directLogFiles].filter((x) => x.data && x.data.sessions.length).map((x) => x.data);
   if (!logs.length) { last = null; render(null); return; }
   const att = S.att[0] && S.att[0].data && S.att[0].data.students.size ? S.att[0].data : null;
   const works = S.work.filter((x) => x.data).map((x) => x.data);
   const checked = C.verify({ logs, others: S.other.filter((x) => x.data).map((x) => x.data), works, att, today: $('#today').value || localKey });
   // 공동 지도교사 근무상황 및 중복 검사: 기존 판정에 추가하며 원래 기록은 변경하지 않습니다.
   const allSessions = [...logs, ...S.other.filter(x => x.data).map(x => x.data)]
-    .flatMap(d => d.sessions.map(s => ({teacher:d.teacher, partner:(bookingsState.rows.length ? bookingMatch(d,s,S.att[0]?.data||null).partner : partnerByFile.get(d.fileName))||'', session:s, file:d.fileName})));
+    .flatMap(d => d.sessions.map(s => ({teacher:d.teacher, partner:(s.directBooking?(normalizeName(d.teacher)===normalizeName(s.directBooking.t1)?s.directBooking.t2:s.directBooking.t1):(bookingsState.rows.length ? bookingMatch(d,s,S.att[0]?.data||null).partner : partnerByFile.get(d.fileName)))||'', session:s, file:d.fileName})));
   function partnerIssues(doc, s) {
     const result = [];
-    const match = bookingsState.rows.length ? bookingMatch(doc,s,S.att[0]?.data||null) : null;
+    const direct=s.directBooking;
+    const match=direct ? (()=>{
+      const issues=[];const primary=normalizeName(doc.teacher);
+      if(primary!==normalizeName(direct.t1)&&primary!==normalizeName(direct.t2))issues.push(['warn','저장된 기록의 담당 교사가 예약 담당 교사와 다릅니다.']);
+      if(direct.date!==s.date)issues.push(['warn','예약일과 실제 실시일이 다릅니다. 실제 실시 사실 및 변경 경위를 확인하세요.']);
+      const partner=primary===normalizeName(direct.t1)?normalizeName(direct.t2):primary===normalizeName(direct.t2)?normalizeName(direct.t1):'';
+      return {state:'matched',partner,issues};
+    })() : bookingsState.rows.length ? bookingMatch(doc,s,S.att[0]?.data||null) : null;
     if (match) result.push(...match.issues);
     const partner = String((match && match.state==='matched' ? match.partner : partnerByFile.get(doc.fileName)) || '').trim();
     if (match && match.state!=='matched') return result;

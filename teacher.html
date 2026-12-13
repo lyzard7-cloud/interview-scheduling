@@ -1572,7 +1572,7 @@
       <section class="opg-panel"><div class="opg-layout" style="justify-content:space-between">
        <div class="opg-layout"><label for="opTeacherSelect">담당 교사</label><select id="opTeacherSelect" onchange="opGuidanceSync()" ${opCloudIdentity?'disabled':''}><option value="">전체 교사</option>${teachers.map(t=>`<option value="${opSafe(t)}" ${opGuidanceTeacher===t?'selected':''}>${opSafe(t)}</option>`).join('')}</select></div>
        <div class="opg-layout"><span class="opg-muted">예약 기록</span><span class="opg-stat">${regs.length}</span><button type="button" class="opg-btn secondary" onclick="opExportBookingCsv()">예약 목록 CSV</button><button type="button" class="opg-btn" onclick="opExportDraftCsv()">작성 기록 CSV 저장</button><button type="button" class="opg-btn secondary" onclick="opExportEncryptedDrafts()">암호화 백업</button><button type="button" class="opg-btn secondary" onclick="document.getElementById('opRestoreFile').click()">백업 불러오기</button><input type="file" id="opRestoreFile" accept=".json,.glog" hidden onchange="opImportEncryptedDrafts(this)"></div></div>
-       <div class="opg-layout" style="margin-top:14px;border-top:1px solid #e5ddd2;padding-top:14px"><span class="opg-muted" style="flex:1">🔒 ${opSafe(opCloudStatus())}</span><button type="button" class="opg-btn secondary" onclick="opCloudLogin()" ${opCloudIdentity?'disabled':''}>교사 로그인</button><button type="button" class="opg-btn secondary" onclick="opCloudLoad()" ${opCloudReady?'':'disabled'}>서버 기록 불러오기</button><button type="button" class="opg-btn secondary" onclick="opShowCloudHistory()" ${opCloudReady?'':'disabled'}>서버 이력 보기</button><button type="button" class="opg-btn secondary" onclick="opCloudLogout()" ${opCloudIdentity?'':'disabled'}>로그아웃</button></div>
+       <div class="opg-layout" style="margin-top:14px;border-top:1px solid #e5ddd2;padding-top:14px"><span class="opg-muted" style="flex:1">🔒 ${opSafe(opCloudStatus())}</span><button type="button" class="opg-btn secondary" onclick="opCloudLogin()" ${opCloudIdentity?'disabled':''}>교사 로그인</button><button type="button" class="opg-btn secondary" onclick="opCloudLoad()" ${opCloudReady?'':'disabled'}>서버 기록 불러오기</button><button type="button" class="opg-btn secondary" onclick="opShowCloudHistory()" ${opCloudReady?'':'disabled'}>서버 이력 보기</button><button type="button" class="opg-btn" onclick="opSendGuidanceToVerifier()" ${opCloudReady?'':'disabled'}>서버 기록 검증기로 보내기</button><button type="button" class="opg-btn secondary" onclick="opCloudLogout()" ${opCloudIdentity?'':'disabled'}>로그아웃</button></div>
        <p class="opg-info" style="margin-top:15px">예약 기록은 실제 면접 실시 증거가 아닙니다. 임시 기록은 새로고침하면 사라집니다. 서버 저장은 승인 교사 인증과 별도 보안 데이터베이스 설정 후에만 사용 가능합니다. 실제 실시 사실을 확인하고 암호화 백업도 보관하세요. CSV는 암호화되지 않으므로 외부 공유를 피하세요. 운영 중인 예약이나 학생 자료를 수정하지 않습니다.</p><div id="opCloudHistoryPanel" style="margin-top:14px" hidden></div></section>
       <section class="opg-panel"><div class="opg-layout" style="justify-content:space-between;margin-bottom:12px"><h3 style="font-size:18px;font-weight:750">지도 일지 대상 예약</h3><span class="opg-stamp">확인<br>필요</span></div><div class="opg-tablewrap"><table><thead><tr><th>배정일</th><th>교시</th><th>학생</th><th>담당 교사 2명</th><th>대학·학과</th><th>기록 상태</th><th>기록</th></tr></thead><tbody>
       ${regs.length?regs.map(r=>`<tr><td>${opSafe(r.date)}</td><td>${opSafe(r.period)}교시</td><td>${opSafe(r.num)} ${opSafe(r.name)}</td><td>${opSafe(r.teacher1)} / ${opSafe(r.teacher2)}</td><td>${opSafe(r.univ)} ${opSafe(r.dept)}</td><td>${opGuidanceTestKeys.has(r.__key)?'테스트 의심 · 내보내기 제외':opGuidanceDrafts.has(r.__key)?'작성 중 · 미검증':'미작성'}</td><td><button type="button" class="opg-btn secondary" data-opid="${opSafe(r.__key)}" onclick="opOpenGuidance(this.dataset.opid)">작성</button></td></tr>`).join(''):`<tr><td colspan="7" style="color:#7b756e;text-align:center;padding:30px">예약 기록이 없습니다. Firebase 연결 및 담당 교사 선택을 확인하세요.</td></tr>`}</tbody></table></div>
@@ -1665,6 +1665,40 @@
     function opExportDraftCsv(){
       const rows=[['배정일','배정교시','학번','학생명','교사1','교사2','대학','학과','실제실시일','시작시각','종료시각','실제지도내용','검증상태'],...opBookingsForTeacher().filter(r=>opGuidanceDrafts.has(r.__key)&&!opGuidanceTestKeys.has(r.__key)).map(r=>{let v=opGuidanceDrafts.get(r.__key);return [r.date,r.period,r.num,r.name,r.teacher1,r.teacher2,r.univ,r.dept,v.actualDate,v.startTime,v.endTime,v.content,'미검증'];})];
       if(rows.length===1){alert('내보낼 일반 작성 기록이 없습니다. 테스트 의심 기록은 CSV에서 제외됩니다.');return;}opDownload('지도일지_임시작성기록.csv',opCsv(rows));
+    }
+    // 지도 기록은 원본 예약과 별도로 전송합니다. 저장 이력은 삭제/변경하지 않습니다.
+    function opVerificationRows(){
+      if(!opCloudReady||!opCloudIdentity)return [];
+      return opBookingsForTeacher().filter(r=>opGuidanceDrafts.has(r.__key)&&!opGuidanceTestKeys.has(r.__key))
+        .map(r=>{const d=opGuidanceDrafts.get(r.__key);return {
+          bookingDate:opDate(r.date),period:String(r.period||''),num:String(r.num||''),name:String(r.name||''),
+          teacher1:String(r.teacher1||''),teacher2:String(r.teacher2||''),
+          teacherName:opCloudIdentity.name,actualDate:String(d.actualDate||''),startTime:String(d.startTime||''),
+          endTime:String(d.endTime||''),content:String(d.content||'')
+        };}).filter(r=>r.actualDate&&r.startTime&&r.endTime&&r.content);
+    }
+    async function opSendGuidanceToVerifier(){
+      if(!opCloudReady||!opCloudIdentity){alert('먼저 승인된 교사 계정으로 로그인하세요.');return;}
+      // 서버 재조회로 작성 내역을 최신 상태로 동기화한 뒤 전송합니다.
+      try{
+        const fetched=await window.guidanceCloud.load();
+        const bookingMap=new Map();
+        for(const r of opBookingsForTeacher())bookingMap.set(await window.guidanceCloud.hashBooking(r),r);
+        const rows=[];let ignored=0;
+        for(const x of fetched){
+          const b=bookingMap.get(x.bookingHash);
+          if(!b||opIsTestGuidance(x.content)){ignored++;continue;}
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(x.actualDate)||!/^\d\d:\d\d$/.test(x.startTime)||!/^\d\d:\d\d$/.test(x.endTime)||x.startTime>=x.endTime){ignored++;continue;}
+          rows.push({bookingDate:opDate(b.date),period:String(b.period||''),num:String(b.num||''),name:String(b.name||''),teacher1:String(b.teacher1||''),teacher2:String(b.teacher2||''),teacherName:opCloudIdentity.name,actualDate:x.actualDate,startTime:x.startTime,endTime:x.endTime,content:String(x.content||'')});
+        }
+        if(!rows.length){alert('검증할 일반 서버 기록이 없습니다. 테스트 의심 또는 예약 불일치 기록은 제외합니다.');return;}
+        // 먼저 검증기 탭으로 이동하여 프레임이 로드된 다음 정보를 전송.
+        state.teacherTab='logVerifier'; renderTeacherView();
+        const frame=document.getElementById('opVerifierFrame');
+        const deliver=()=>frame.contentWindow?.postMessage({kind:'gangil-guidance-records-v1',rows,source:'승인 교사의 최신 서버 기록'},window.location.origin);
+        frame.addEventListener('load',()=>{opSendBookings();deliver();}, {once:true});
+        if(frame.contentDocument?.readyState==='complete'){opSendBookings();deliver();}
+      }catch(e){alert('서버 기록 연결 실패: '+String(e.code||e.message||e));}
     }
     function renderVerifierOperational(){
       const main=document.getElementById('mainContent');if(!main)return;
