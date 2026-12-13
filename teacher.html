@@ -1489,6 +1489,7 @@
     let opGuidanceSelected = '';
     let opVerifierLoaded = false;
     const opGuidanceTestKeys = new Set();
+    const opGuidanceNotHeld = new Set(); // 현재 브라우저에서만 미실시 표시. 서버 동기화 전에는 다른 교사에게 반영되지 않음.
     let opCloudHistoryRows = [];
     let opCloudIdentity = null;
     let opCloudReady = false;
@@ -1550,7 +1551,7 @@
       if(!val.actualDate||!val.startTime||!val.endTime||!val.content||val.startTime>=val.endTime||val.content.length>1000){alert('실제 실시일, 올바른 시간, 1000자 이하 지도 내용을 입력하세요.');return;}
       if(!confirm('실제 실시한 지도 기록만 저장하세요. 서버에는 새 변경 이력이 추가되고 이전 이력은 지워지지 않습니다. 계속할까요?'))return;
       try{const bookingHash=await window.guidanceCloud.hashBooking(r);await window.guidanceCloud.save({...val,bookingHash});
-        opGuidanceDrafts.set(opGuidanceSelected,val);if(opIsTestGuidance(val.content))opGuidanceTestKeys.add(opGuidanceSelected);else opGuidanceTestKeys.delete(opGuidanceSelected);renderGuidanceOperational();alert('서버에 새 지도 기록 이력이 저장되었습니다. 실제 실시 여부와 출결 검증은 별도 확인이 필요합니다.');
+        opGuidanceDrafts.set(opGuidanceSelected,val);opGuidanceNotHeld.delete(opGuidanceSelected);if(opIsTestGuidance(val.content))opGuidanceTestKeys.add(opGuidanceSelected);else opGuidanceTestKeys.delete(opGuidanceSelected);renderGuidanceOperational();alert('서버에 새 지도 기록 이력이 저장되었습니다. 실제 실시 여부와 출결 검증은 별도 확인이 필요합니다.');
       }catch(err){console.warn('Cloud log save failed',err);alert('서버 저장 실패: '+(err.code||err.message));}
     }
     function opSafe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1565,35 +1566,72 @@
       const sel=document.getElementById('opTeacherSelect');if(sel)opGuidanceTeacher=sel.value;
       opGuidanceSelected='';renderGuidanceOperational();
     }
+    // 교시 시간은 기존 운영 화면 기준. 정의되지 않은 교시는 직접 입력하도록 둡니다.
+    function opPlannedTimes(period){
+      const n=parseInt(String(period||'').replace(/[^0-9]/g,''),10);
+      return ({7:['15:40','16:30'],8:['16:40','17:30'],9:['17:40','18:30']})[n]||['',''];
+    }
+    function opMarkNotHeld(){
+      if(!opGuidanceSelected)return;
+      if(!confirm('이 예약을 미실시로 표시할까요? 이 표시만 현재 브라우저에서 유지되며, 기존 서버 이력은 삭제되지 않습니다.'))return;
+      opGuidanceNotHeld.add(opGuidanceSelected);opGuidanceDrafts.delete(opGuidanceSelected);
+      renderGuidanceOperational();
+    }
+    function opPrintGuidancePreview(){
+      if(!opCloudIdentity||!opCloudReady){alert('승인된 교사 계정으로 로그인해야 인쇄 미리보기를 사용할 수 있습니다.');return;}
+      const teacher=opCloudIdentity.name;
+      const records=opBookingsForTeacher().filter(r=>[r.teacher1,r.teacher2].includes(teacher))
+        .filter(r=>opGuidanceDrafts.has(r.__key)&&!opGuidanceTestKeys.has(r.__key)&&!opGuidanceNotHeld.has(r.__key))
+        .map(r=>({r,d:opGuidanceDrafts.get(r.__key)}))
+        .filter(({d})=>d.actualDate&&d.startTime&&d.endTime&&d.content)
+        .sort((a,b)=>a.d.actualDate.localeCompare(b.d.actualDate)||a.d.startTime.localeCompare(b.d.startTime));
+      if(!records.length){alert('인쇄 미리보기에 포함할 실제 실시 확인 기록이 없습니다.');return;}
+      const esc=opSafe;
+      const dateLabel=s=>{const d=new Date(s+'T12:00:00');return `${s.slice(5,7)}.${s.slice(8,10)}.(${['일','월','화','수','목','금','토'][d.getDay()]})`;};
+      const start=records[0].d.actualDate,end=records.reduce((a,x)=>x.d.actualDate>a?x.d.actualDate:a,start);
+      const pages=[];for(let i=0;i<records.length;i+=17)pages.push(records.slice(i,i+17));
+      const html=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>지도 일지 미리보기 - ${esc(teacher)}</title><style>
+      @page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#111;margin:0;font-size:10.2pt} .page{page-break-after:always;position:relative;min-height:265mm}.page:last-child{page-break-after:auto}
+      .watermark{position:absolute;top:47%;left:14%;transform:rotate(-27deg);font-size:49pt;font-weight:bold;color:rgba(173,24,37,.13);pointer-events:none;z-index:3;white-space:nowrap}h1{text-align:center;font-size:15pt;line-height:1.45;margin:8mm 0 9mm}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:5px 6px;vertical-align:middle}.meta td{height:11mm}.meta .k{background:#f3f3f3;text-align:center;width:15%;font-weight:700}.approval{float:right;width:39%;margin-bottom:5mm}.approval th,.approval td{height:11mm;text-align:center}.sessions{table-layout:fixed;margin-top:7mm}.sessions th{height:9mm;background:#eee}.sessions td{height:12mm;vertical-align:top;overflow-wrap:anywhere;font-size:9pt;white-space:pre-line}.sessions .num{width:7%;text-align:center}.sessions .date{width:19%}.sessions .time{width:18%}.sessions .student{width:20%}.sessions .content{width:36%}.special{margin-top:5mm;border:1px solid #333;padding:8px;min-height:17mm}.footnote{margin-top:5mm;color:#9d1929;font-size:9pt}.printbar{position:sticky;top:0;background:#fff8f5;padding:12px;border-bottom:2px solid #b82b35;text-align:center;z-index:9}.printbar button{padding:8px 18px;cursor:pointer} @media print{.printbar{display:none}}
+      </style></head><body><div class="printbar"><strong>검증 전 미리보기</strong> · 관리자 전체 검증 및 증빙 대조 완료 전에는 공식 제출용으로 사용하지 마세요. <button onclick="window.print()">미리보기 인쇄</button></div>
+      ${pages.map((page,pi)=>`<section class="page"><div class="watermark">검증 전 · 제출 불가</div><h1>[서식2]<br>2026 스스로 공부하는 학교문화 만들기<br>맞춤형 진학 프로그램-고3 대학별고사 면접 지도 일지</h1>
+      <table class="approval"><tr><th rowspan="2">결<br>재</th><th>계</th><th>연구부장</th></tr><tr><td></td><td></td></tr></table><div style="clear:both"></div>
+      <table class="meta"><tr><td class="k">운영 과목</td><td colspan="3">2027 대입 수시 대학별고사 면접</td></tr><tr><td class="k">지도교사</td><td>${esc(teacher)}</td><td class="k">운영 대상</td><td>3학년 재학생 중 해당 전형 지원 및 희망자</td></tr><tr><td class="k">배정 시수</td><td>17</td><td class="k">운영 기간</td><td>${esc(start)} ~ ${esc(end)}</td></tr></table>
+      <table class="sessions"><thead><tr><th class="num">차시</th><th class="date">실시일(요일)</th><th class="time">시간</th><th class="student">대상</th><th class="content">지도 내용</th></tr></thead><tbody>
+      ${Array.from({length:17},(_,j)=>{const item=page[j];return item?`<tr><td class="num">${pi*17+j+1}</td><td>${esc(dateLabel(item.d.actualDate))}</td><td>${esc(item.d.startTime)}~${esc(item.d.endTime)}</td><td>${esc(item.r.num)} ${esc(item.r.name)}</td><td>* ${esc(item.r.univ||'')} ${esc(item.r.dept||'')}<br>* ${esc(item.d.content)}</td></tr>`:`<tr><td class="num">${pi*17+j+1}</td><td></td><td></td><td></td><td></td></tr>`;}).join('')}</tbody></table><div class="special">* 기타 및 특이사항</div><p class="footnote">인쇄 미리보기 · 데이터 충돌 검사 및 관리자 최종 승인 미완료 · 이 문서는 실제 실시 증빙으로 확정되지 않았습니다.</p></section>`).join('')}</body></html>`;
+      const popup=window.open('','_blank');if(!popup){alert('브라우저 팝업 허용 후 다시 눌러 주세요.');return;}
+      popup.document.open();popup.document.write(html);popup.document.close();
+    }
     function renderGuidanceOperational(){
       const main=document.getElementById('mainContent');if(!main)return;
       const teachers=opTeacherNames();const regs=opBookingsForTeacher();
       main.innerHTML=`<div class="opg"><section class="opg-hero"><h2>나의 지도 일지 · 통합</h2><p>기존 면접 예약 자료와 실제 지도 기록을 한곳에서 확인하는 교사용 화면입니다.</p></section>
       <section class="opg-panel"><div class="opg-layout" style="justify-content:space-between">
        <div class="opg-layout"><label for="opTeacherSelect">담당 교사</label><select id="opTeacherSelect" onchange="opGuidanceSync()" ${opCloudIdentity?'disabled':''}><option value="">전체 교사</option>${teachers.map(t=>`<option value="${opSafe(t)}" ${opGuidanceTeacher===t?'selected':''}>${opSafe(t)}</option>`).join('')}</select></div>
-       <div class="opg-layout"><span class="opg-muted">예약 기록</span><span class="opg-stat">${regs.length}</span><button type="button" class="opg-btn secondary" onclick="opExportBookingCsv()">예약 목록 CSV</button><button type="button" class="opg-btn" onclick="opExportDraftCsv()">작성 기록 CSV 저장</button><button type="button" class="opg-btn secondary" onclick="opExportEncryptedDrafts()">암호화 백업</button><button type="button" class="opg-btn secondary" onclick="document.getElementById('opRestoreFile').click()">백업 불러오기</button><input type="file" id="opRestoreFile" accept=".json,.glog" hidden onchange="opImportEncryptedDrafts(this)"></div></div>
-       <div class="opg-layout" style="margin-top:14px;border-top:1px solid #e5ddd2;padding-top:14px"><span class="opg-muted" style="flex:1">🔒 ${opSafe(opCloudStatus())}</span><button type="button" class="opg-btn secondary" onclick="opCloudLogin()" ${opCloudIdentity?'disabled':''}>교사 로그인</button><button type="button" class="opg-btn secondary" onclick="opCloudLoad()" ${opCloudReady?'':'disabled'}>서버 기록 불러오기</button><button type="button" class="opg-btn secondary" onclick="opShowCloudHistory()" ${opCloudReady?'':'disabled'}>서버 이력 보기</button><button type="button" class="opg-btn" onclick="opSendGuidanceToVerifier()" ${opCloudReady?'':'disabled'}>서버 기록 검증기로 보내기</button><button type="button" class="opg-btn secondary" onclick="opCloudLogout()" ${opCloudIdentity?'':'disabled'}>로그아웃</button></div>
+       <div class="opg-layout"><span class="opg-muted">대상 예약</span><span class="opg-stat">${regs.length}</span><button type="button" class="opg-btn" onclick="opSendGuidanceToVerifier()" ${opCloudReady?'':'disabled'}>지도 일지 검증기로 이동</button><button type="button" class="opg-btn secondary" onclick="opPrintGuidancePreview()">학교 양식 인쇄 미리보기</button></div></div>
+       <div class="opg-layout" style="margin-top:14px;border-top:1px solid #e5ddd2;padding-top:14px"><span class="opg-muted" style="flex:1">🔒 ${opSafe(opCloudStatus())}</span><button type="button" class="opg-btn secondary" onclick="opCloudLogin()" ${opCloudIdentity?'disabled':''}>교사 로그인</button><button type="button" class="opg-btn secondary" onclick="opCloudLoad()" ${opCloudReady?'':'disabled'}>내 기록 불러오기</button><button type="button" class="opg-btn secondary" onclick="opCloudLogout()" ${opCloudIdentity?'':'disabled'}>로그아웃</button></div>
+       <details style="margin-top:10px;color:#625850"><summary style="cursor:pointer;font-size:13px">기록 관리 · 이력 · 백업 (필요할 때 펼치기)</summary><div class="opg-layout" style="margin-top:10px"><button type="button" class="opg-btn secondary" onclick="opShowCloudHistory()" ${opCloudReady?'':'disabled'}>서버 이력</button><button type="button" class="opg-btn secondary" onclick="opExportBookingCsv()">예약 목록 CSV</button><button type="button" class="opg-btn secondary" onclick="opExportDraftCsv()">작성 기록 CSV</button><button type="button" class="opg-btn secondary" onclick="opExportEncryptedDrafts()">암호화 백업</button><button type="button" class="opg-btn secondary" onclick="document.getElementById('opRestoreFile').click()">백업 복원</button><input type="file" id="opRestoreFile" accept=".json,.glog" hidden onchange="opImportEncryptedDrafts(this)"></div></details>
        <p class="opg-info" style="margin-top:15px">예약 기록은 실제 면접 실시 증거가 아닙니다. 임시 기록은 새로고침하면 사라집니다. 서버 저장은 승인 교사 인증과 별도 보안 데이터베이스 설정 후에만 사용 가능합니다. 실제 실시 사실을 확인하고 암호화 백업도 보관하세요. CSV는 암호화되지 않으므로 외부 공유를 피하세요. 운영 중인 예약이나 학생 자료를 수정하지 않습니다.</p><div id="opCloudHistoryPanel" style="margin-top:14px" hidden></div></section>
-      <section class="opg-panel"><div class="opg-layout" style="justify-content:space-between;margin-bottom:12px"><h3 style="font-size:18px;font-weight:750">지도 일지 대상 예약</h3><span class="opg-stamp">확인<br>필요</span></div><div class="opg-tablewrap"><table><thead><tr><th>배정일</th><th>교시</th><th>학생</th><th>담당 교사 2명</th><th>대학·학과</th><th>기록 상태</th><th>기록</th></tr></thead><tbody>
-      ${regs.length?regs.map(r=>`<tr><td>${opSafe(r.date)}</td><td>${opSafe(r.period)}교시</td><td>${opSafe(r.num)} ${opSafe(r.name)}</td><td>${opSafe(r.teacher1)} / ${opSafe(r.teacher2)}</td><td>${opSafe(r.univ)} ${opSafe(r.dept)}</td><td>${opGuidanceTestKeys.has(r.__key)?'테스트 의심 · 내보내기 제외':opGuidanceDrafts.has(r.__key)?'작성 중 · 미검증':'미작성'}</td><td><button type="button" class="opg-btn secondary" data-opid="${opSafe(r.__key)}" onclick="opOpenGuidance(this.dataset.opid)">작성</button></td></tr>`).join(''):`<tr><td colspan="7" style="color:#7b756e;text-align:center;padding:30px">예약 기록이 없습니다. Firebase 연결 및 담당 교사 선택을 확인하세요.</td></tr>`}</tbody></table></div>
+      <section class="opg-panel"><div class="opg-layout" style="justify-content:space-between;margin-bottom:12px"><h3 style="font-size:18px;font-weight:750">지도 일지 대상 예약</h3><span class="opg-stamp">확인<br>필요</span></div><div class="opg-tablewrap"><table><thead><tr><th>배정일</th><th>교시</th><th>학생</th><th>담당 교사 2명</th><th>대학·학과</th><th>진행 상태</th><th>작업</th></tr></thead><tbody>
+      ${regs.length?regs.map(r=>`<tr><td>${opSafe(r.date)}</td><td>${opSafe(r.period)}교시</td><td>${opSafe(r.num)} ${opSafe(r.name)}</td><td>${opSafe(r.teacher1)} / ${opSafe(r.teacher2)}</td><td>${opSafe(r.univ)} ${opSafe(r.dept)}</td><td>${opGuidanceNotHeld.has(r.__key)?'미실시':opGuidanceTestKeys.has(r.__key)?'테스트 의심 · 제외':opGuidanceDrafts.has(r.__key)?'기록 작성 · 미검증':'실시 확인 전'}</td><td><button type="button" class="opg-btn secondary" data-opid="${opSafe(r.__key)}" onclick="opOpenGuidance(this.dataset.opid)">확인·수정</button></td></tr>`).join(''):`<tr><td colspan="7" style="color:#7b756e;text-align:center;padding:30px">예약 기록이 없습니다. Firebase 연결 및 담당 교사 선택을 확인하세요.</td></tr>`}</tbody></table></div>
       <div id="opGuidanceEditor" class="opg-editor" hidden></div></section></div>`;
     }
     function opOpenGuidance(id){
       const r=opBookingsForTeacher().find(x=>x.__key===id);if(!r)return;
-      opGuidanceSelected=id;const v=opGuidanceDrafts.get(id)||{};const box=document.getElementById('opGuidanceEditor');if(!box)return;
-      box.hidden=false;box.innerHTML=`<h3 style="font-weight:750;font-size:17px">실제 지도 기록 작성</h3><p class="opg-muted">${opSafe(r.date)} · ${opSafe(r.num)} ${opSafe(r.name)} · ${opSafe(r.teacher1)} / ${opSafe(r.teacher2)}</p><div class="opg-editor-grid">
-      <label>실제 실시일<input id="opActualDate" type="date" value="${opSafe(v.actualDate||'')}"></label>
-      <label>시작 시간<input id="opStartTime" type="time" value="${opSafe(v.startTime||'')}"></label>
-      <label>종료 시간<input id="opEndTime" type="time" value="${opSafe(v.endTime||'')}"></label>
+      opGuidanceSelected=id;const v=opGuidanceDrafts.get(id)||{};const planned=opPlannedTimes(r.period);const box=document.getElementById('opGuidanceEditor');if(!box)return;
+      box.hidden=false;box.innerHTML=`<h3 style="font-weight:750;font-size:17px">실시 여부 확인 · 지도 기록</h3><p class="opg-muted">${opSafe(r.date)} · ${opSafe(r.num)} ${opSafe(r.name)} · ${opSafe(r.teacher1)} / ${opSafe(r.teacher2)}</p><div class="opg-editor-grid">
+      <label>실제 실시일<input id="opActualDate" type="date" value="${opSafe(v.actualDate||opDate(r.date))}"></label>
+      <label>시작 시간<input id="opStartTime" type="time" value="${opSafe(v.startTime||planned[0])}"></label>
+      <label>종료 시간<input id="opEndTime" type="time" value="${opSafe(v.endTime||planned[1])}"></label>
       <label class="wide">실제 지도 내용<textarea id="opContent" rows="3" placeholder="실제로 지도한 내용을 작성하세요.">${opSafe(v.content||'')}</textarea></label></div>
-      <div class="opg-layout" style="margin-top:12px"><button class="opg-btn" onclick="opSaveDraft()">임시 기록 반영</button><button class="opg-btn" onclick="opCloudSaveCurrent()" ${opCloudReady?'':'disabled'}>서버에 기록 저장</button><button class="opg-btn secondary" onclick="opExportDraftCsv()">작성 기록 CSV 저장</button><span class="opg-muted">출결·근무상황과의 최종 대조는 검증기에서 실시</span></div>`;
+      <p class="opg-info" style="margin-top:12px">예약 날짜·시간을 기본으로 표시했습니다. 실제 실시 여부와 시간이 맞는지 확인하고, 실제 지도 내용을 작성해야 저장할 수 있습니다. 예약만으로 실시 완료가 되지 않습니다.</p><div class="opg-layout" style="margin-top:12px"><button class="opg-btn" onclick="opCloudSaveCurrent()" ${opCloudReady?'':'disabled'}>실시 확인 · 서버 저장</button><button class="opg-btn secondary" onclick="opSaveDraft()">임시 반영</button><button class="opg-btn secondary" onclick="opMarkNotHeld()">미실시 표시</button><span class="opg-muted">실시하지 않은 예약은 지도 일지 출력에서 제외</span></div>`;
       box.scrollIntoView({block:'nearest',behavior:'smooth'});
     }
     function opSaveDraft(){
       if(!opGuidanceSelected)return;const actualDate=document.getElementById('opActualDate').value,startTime=document.getElementById('opStartTime').value,endTime=document.getElementById('opEndTime').value,content=document.getElementById('opContent').value.trim();
       if(!actualDate||!startTime||!endTime||!content){alert('실제 실시일·시작·종료·지도 내용을 모두 입력하세요.');return;}
       if(startTime>=endTime){alert('종료 시각은 시작 시각보다 뒤여야 합니다.');return;}
-      opGuidanceDrafts.set(opGuidanceSelected,{actualDate,startTime,endTime,content});if(opIsTestGuidance(content))opGuidanceTestKeys.add(opGuidanceSelected);else opGuidanceTestKeys.delete(opGuidanceSelected);renderGuidanceOperational();
+      opGuidanceDrafts.set(opGuidanceSelected,{actualDate,startTime,endTime,content});opGuidanceNotHeld.delete(opGuidanceSelected);if(opIsTestGuidance(content))opGuidanceTestKeys.add(opGuidanceSelected);else opGuidanceTestKeys.delete(opGuidanceSelected);renderGuidanceOperational();
       alert('임시 반영했습니다. 서버 저장은 되지 않습니다. 상단의 암호화 백업 버튼으로 안전하게 보관하세요.');
     }
     // 지도 기록은 운영 Firebase와 별도로 보관합니다. 백업 파일에만 암호화하여 저장합니다.
@@ -1687,7 +1725,7 @@
         const rows=[];let ignored=0;
         for(const x of fetched){
           const b=bookingMap.get(x.bookingHash);
-          if(!b||opIsTestGuidance(x.content)){ignored++;continue;}
+          if(!b||opIsTestGuidance(x.content)||opGuidanceNotHeld.has(b.__key)){ignored++;continue;}
           if(!/^\d{4}-\d{2}-\d{2}$/.test(x.actualDate)||!/^\d\d:\d\d$/.test(x.startTime)||!/^\d\d:\d\d$/.test(x.endTime)||x.startTime>=x.endTime){ignored++;continue;}
           rows.push({bookingDate:opDate(b.date),period:String(b.period||''),num:String(b.num||''),name:String(b.name||''),teacher1:String(b.teacher1||''),teacher2:String(b.teacher2||''),teacherName:opCloudIdentity.name,actualDate:x.actualDate,startTime:x.startTime,endTime:x.endTime,content:String(x.content||'')});
         }
