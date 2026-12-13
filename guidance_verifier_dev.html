@@ -113,6 +113,27 @@ pre,.scroll{overflow-x:auto}
 .empty{padding:40px 0;color:var(--mute);max-width:60ch}
 .note{background:var(--paper);border-left:3px solid var(--ochre);padding:10px 14px;margin:12px 0;font-size:14px}
 </style>
+
+<style>
+.booking-import{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--paper)}
+.booking-import-head{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.booking-import h3{font-size:18px;margin:0 0 4px}.booking-import p{font-size:14px;color:var(--mute);margin:0}
+.booking-import-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.booking-import-actions label{display:inline-flex;align-items:center;justify-content:center}
+.booking-import-actions input{position:absolute;width:1px;height:1px;opacity:0}
+.booking-state{font-size:14px;margin-top:12px;padding:8px 10px;border-left:3px solid var(--line);color:var(--mute)}
+.booking-state.ready{border-color:var(--ok);color:var(--ink)}
+.booking-note{margin-top:9px;font-size:13px;color:var(--mute)}
+.booking-mark{font-size:13px;border:1px solid var(--line);padding:3px 8px;border-radius:6px;display:inline-block;margin:2px 0}
+</style>
+<section class="band" style="padding-top:0;padding-bottom:12px"><div class="wrap">
+<div class="booking-import" id="bookingImport">
+ <div class="booking-import-head"><div><h3>⑤ 면접 배정 기록 연결</h3><p>기존 면접 예약 내역으로 학생·날짜·시간·담당 교사 2명을 대조합니다.</p></div>
+ <div class="booking-import-actions"><label class="btn pri">예약 내역 선택<input id="bookingFile" type="file" accept=".json,.xlsx,.xls,.csv"></label><button id="bookingClear" class="btn" type="button">연결 해제</button></div></div>
+ <div id="bookingState" class="booking-state">예약 자료 미연결 · 교사 2명은 일지별로 직접 지정할 수 있습니다.</div>
+ <div class="booking-note">승인된 교사용 자료만 가져오세요. 브라우저 안에서 읽고, 운영 Firebase에 접속하거나 자료를 수정하지 않습니다. 예약 정보는 실제 지도 실시 증빙이 아닙니다.</div>
+</div></div></section>
+
 <section class="band" style="padding-top:12px"><div class="wrap">
   <div class="summary" id="summary">
     <div class="count"><span class="stamp ok sm">적합</span><b id="nOk">0</b></div>
@@ -1052,6 +1073,81 @@ $('#ptab').innerHTML = C.PERIODS.map((p) => `<tr><td>${p[0]}교시</td><td>${p[1
 const S = { log: [], work: [], other: [], att: [] };
 // 지도 일지 파일별 공동 지도교사. 브라우저 메모리에만 보관합니다.
 const partnerByFile = new Map();
+
+// 18차: 예약 내역의 로컬 연동. 운영용 Firestore/브라우저 저장소는 읽지 않습니다.
+const bookingsState = { rows: [], source: '' };
+const normalizeName = v => String(v ?? '').trim().replace(/\s+/g, '');
+const normalizeDate = v => {
+  const raw = String(v ?? '').trim();
+  const m = raw.match(/^(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})/);
+  if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  const short = raw.match(/^(\d{1,2})[.\/-](\d{1,2})(?:\D|$)/);
+  return short ? `${year()}-${short[1].padStart(2,'0')}-${short[2].padStart(2,'0')}` : '';
+};
+function bookingMinutes(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number' && v > 0 && v < 1) return Math.round(v*24*60);
+  const st = String(v).trim(); const time = st.match(/(\d{1,2}):(\d{2})/);
+  if (time) return Number(time[1])*60+Number(time[2]);
+  return null;
+}
+function bookingSlot(row) {
+  const p = String(row.period ?? row.교시 ?? row.periodNum ?? '').match(/(\d{1,2})/);
+  if (p) { const item = C.PERIODS.find(z => Number(z[0]) === Number(p[1])); if (item) return [bookingMinutes(item[1]),bookingMinutes(item[2])]; }
+  const txt = String(row.time ?? row.시간 ?? '').trim();
+  const times = [...txt.matchAll(/(\d{1,2}:\d{2})/g)].map(x=>bookingMinutes(x[1]));
+  if (times.length >= 2) return times.slice(0,2);
+  return [null,null];
+}
+function normalizeBooking(row) {
+  const date = normalizeDate(row.date ?? row.날짜 ?? row.면접일 ?? row.예약일);
+  const num = normalizeName(row.num ?? row.studentNum ?? row.학번 ?? row.학생번호);
+  const name = normalizeName(row.name ?? row.studentName ?? row.이름 ?? row.학생명);
+  const t1 = normalizeName(row.teacher1 ?? row.교사1 ?? row['담당교사1'] ?? row['교사 1']);
+  const t2 = normalizeName(row.teacher2 ?? row.교사2 ?? row['담당교사2'] ?? row['교사 2']);
+  const [start,end] = bookingSlot(row);
+  return {date,num,name,t1,t2,start,end,univ:String(row.univ ?? row.대학 ?? ''),dept:String(row.dept ?? row.학과 ?? '')};
+}
+function importBookingRows(rows, source) {
+  if (!Array.isArray(rows)) throw new Error('예약 목록은 배열이어야 합니다.');
+  const normalized=rows.map(normalizeBooking).filter(r=>r.date && (r.num || r.name));
+  if (!normalized.length) throw new Error('날짜와 학생을 확인할 수 있는 예약 기록이 없습니다.');
+  bookingsState.rows=normalized; bookingsState.source=source;
+  const usable=normalized.filter(x=>x.t1&&x.t2&&x.start!=null&&x.end!=null).length;
+  $('#bookingState').className='booking-state ready';
+  $('#bookingState').textContent=`${source} · 예약 ${normalized.length}건 · 교사 2명·시간 완비 ${usable}건 (나머지는 확인 필요)`;
+  run();
+}
+function bookingMatch(doc, session, att) {
+  const students=C.resolveStudents(session.students||[],att);
+  const candidates=bookingsState.rows.filter(r=>r.date===session.date &&
+    students.some(x=>(x.hakbun && r.num && normalizeName(x.hakbun)===r.num) || (x.name && r.name && normalizeName(x.name)===r.name)));
+  const overlapping=candidates.filter(r=>r.start!=null && r.end!=null && session.start!=null && session.end!=null && session.start<r.end && r.start<session.end);
+  const matches=overlapping.length?overlapping:candidates;
+  if (!matches.length) return {state:'missing',partner:'',issues:[['warn','면접 배정 기록과 학생·날짜가 일치하지 않습니다. 실제 실시 기록을 확인하세요.']]};
+  if (matches.length!==1) return {state:'ambiguous',partner:'',issues:[['warn',`면접 배정 기록 ${matches.length}건이 겹쳐 담당 교사를 확정할 수 없습니다.`]]};
+  const r=matches[0], issues=[];
+  if (r.start==null||r.end==null||session.start==null||session.end==null) issues.push(['warn','면접 배정 또는 지도 일지의 시간을 인식하지 못했습니다.']);
+  else if (r.start!==session.start || r.end!==session.end) issues.push(['warn','예약 일시와 지도 일지 실시 시간이 다릅니다. 실제 지도 일시를 확인하세요.']);
+  if (!r.t1||!r.t2) issues.push(['warn','배정 기록에 교사 2명이 모두 없습니다.']);
+  const primary=normalizeName(doc.teacher);
+  if (primary && r.t1 && r.t2 && primary!==r.t1 && primary!==r.t2) issues.push(['warn',`지도교사 ${primary}가 예약 담당 교사 2명에 포함되지 않습니다.`]);
+  const partner=primary===r.t1?r.t2:primary===r.t2?r.t1:'';
+  return {state:'matched',partner,issues,booking:r};
+}
+$('#bookingFile').addEventListener('change',async ev=>{
+  const file=ev.target.files?.[0]; ev.target.value='';if(!file)return;
+  try {
+    const ext=file.name.split('.').pop().toLowerCase();let rows=[];
+    if(ext==='json') {let obj=JSON.parse(await file.text());if(!Array.isArray(obj))obj=obj.registrations??obj.bookings??obj.records??obj.data;rows=obj;}
+    else {if(!window.XLSX)throw new Error('엑셀 도구가 로드되지 않았습니다.');
+      const book=XLSX.read(await file.arrayBuffer(),{type:'array'});const sheet=book.Sheets[book.SheetNames[0]];
+      rows=XLSX.utils.sheet_to_json(sheet,{defval:''});}
+    importBookingRows(rows,file.name);
+  } catch(err){$('#bookingState').className='booking-state';$('#bookingState').textContent='읽기 실패: '+(err.message||err);}
+});
+$('#bookingClear').addEventListener('click',()=>{bookingsState.rows=[];bookingsState.source='';$('#bookingState').className='booking-state';$('#bookingState').textContent='예약 자료 미연결 · 교사 2명은 일지별로 직접 지정할 수 있습니다.';run();});
+
 let uid = 0, last = null;
 const year = () => +$('#year').value || now.getFullYear();
 const libsOk = () => window.XLSX && window.pako && window.JSZip && window.pdfjsLib;
@@ -1188,10 +1284,14 @@ function run() {
   const checked = C.verify({ logs, others: S.other.filter((x) => x.data).map((x) => x.data), works, att, today: $('#today').value || localKey });
   // 공동 지도교사 근무상황 및 중복 검사: 기존 판정에 추가하며 원래 기록은 변경하지 않습니다.
   const allSessions = [...logs, ...S.other.filter(x => x.data).map(x => x.data)]
-    .flatMap(d => d.sessions.map(s => ({teacher:d.teacher, partner:partnerByFile.get(d.fileName)||'', session:s, file:d.fileName})));
+    .flatMap(d => d.sessions.map(s => ({teacher:d.teacher, partner:(bookingsState.rows.length ? bookingMatch(d,s,S.att[0]?.data||null).partner : partnerByFile.get(d.fileName))||'', session:s, file:d.fileName})));
   function partnerIssues(doc, s) {
     const result = [];
-    const partner = String(partnerByFile.get(doc.fileName) || '').trim();
+    const match = bookingsState.rows.length ? bookingMatch(doc,s,S.att[0]?.data||null) : null;
+    if (match) result.push(...match.issues);
+    const partner = String((match && match.state==='matched' ? match.partner : partnerByFile.get(doc.fileName)) || '').trim();
+    if (match && match.state!=='matched') return result;
+    if (match && !match.partner) return result;
     if (!partner) return [['warn','공동 지도교사를 지정하지 않아 두 교사 동시 검증을 완료하지 못했습니다.']];
     if (partner === String(doc.teacher||'').trim()) return [['warn','공동 지도교사가 주 지도교사와 같습니다. 배정을 확인해 주세요.']];
     const related = works.filter(w => String(w.teacher || '').trim() === partner);
@@ -1245,7 +1345,7 @@ function render(st) {
     const rows = r.rows.filter((x) => !only || x.level !== 'ok');
     const meta = [d.period && '운영 기간 ' + d.period, d.assigned && `배정 ${d.assigned}시수 · 기록 ${d.sessions.length}차시`].filter(Boolean).join(' · ');
     return `<article class="doc"><div class="dochead"><h2>${esc(d.teacher || '지도교사 미확인')} · ${esc(C.progName(d))}</h2><span class="meta">${esc(d.fileName)}${meta ? ' · ' + esc(meta) : ''}</span></div>
-    <div class="partner-line"><label>공동 지도교사 <input type="text" data-partner-file="${esc(d.fileName)}" value="${esc(partnerByFile.get(d.fileName)||'')}" placeholder="이름 입력 (예: 홍길동)" autocomplete="off" maxlength="20"></label><span class="muted small">두 교사의 근무상황부를 모두 추가해야 검증됩니다. 입력한 이름은 서버에 저장되지 않습니다.</span></div>
+    <div class="partner-line"><label>공동 지도교사 <input type="text" data-partner-file="${esc(d.fileName)}" value="${esc(partnerByFile.get(d.fileName)||'')}" placeholder="이름 입력 (예: 홍길동)" autocomplete="off" maxlength="20"></label><span class="muted small">예약 파일 연결 시 차시별 공동 교사를 자동 판별합니다. 수동 입력은 예약 파일이 없을 때 사용합니다.</span></div>
     ${r.docIssues.length ? `<ul class="docnotes">${r.docIssues.map((i) => `<li class="${i[0]}">${esc(i[1])}</li>`).join('')}</ul>` : ''}
     ${rows.length ? `<div class="scroll"><table class="t stack"><thead><tr><th>차시</th><th>일시</th><th>대상</th><th>판정</th><th>사유</th><th>참고 후보일(실시 사실 확인 필수)</th></tr></thead><tbody>
     ${rows.map((x) => {
