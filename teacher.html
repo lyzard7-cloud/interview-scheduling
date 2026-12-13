@@ -8,7 +8,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <style>
     @font-face {
@@ -18,100 +17,9 @@
       font-style: normal;
     }
     .font-jua { font-family: 'BMJUA', 'Pretendard', sans-serif; }
-    @font-face {
-      font-family: 'GangwonEduAll';
-      src: url('./강원교육모두%20Bold.ttf') format('truetype');
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
-    .teacher-system-title {
-      font-family: 'GangwonEduAll', 'Pretendard', sans-serif;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-    }
     .custom-scroll::-webkit-scrollbar { height: 4px; width: 4px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-
-
-    /* 예약 현황: 14개 열을 가로 스크롤 없이 보여주는 데스크톱 압축 표 */
-    .reservation-fit-table { width:100%; table-layout:fixed; border-collapse:collapse; }
-    .reservation-fit-table th, .reservation-fit-table td {
-      box-sizing:border-box; padding:6px 3px; text-align:center;
-      vertical-align:middle; font-size:13px; letter-spacing:-0.035em;
-      overflow:hidden; line-height:1.35;
-    }
-    .reservation-fit-table thead tr { height:44px; }
-    .reservation-fit-table tbody tr { height:66px; }
-    .reservation-fit-table .cell-two-lines {
-      display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
-      line-clamp:2; overflow:hidden; overflow-wrap:anywhere;
-      word-break:keep-all; max-height:2.7em;
-    }
-    .reservation-fit-table .cell-compact { white-space:nowrap; }
-    .reservation-fit-table td button, .reservation-fit-table td select,
-    .reservation-fit-table td input { max-width:100%; box-sizing:border-box; font-size:13px; }
-    .reservation-fit-table .teacher-actions,
-    .reservation-fit-table .reservation-actions { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:3px; }
-    .reservation-fit-table .teacher-actions select { flex:1 1 43%; min-width:0; width:0; padding:3px 0; }
-    .reservation-fit-table .teacher-actions button { padding:2px 4px; }
-    .reservation-fit-table .teacher-chip { display:inline-block; padding:2px 3px; border-radius:4px; }
-    .reservation-fit-table .location-field { display:block; width:100%; min-width:0; padding:4px 1px; }
-    /* 사전질문 및 관리 버튼을 한 줄에 고정 */
-    .reservation-fit-table .reservation-actions { flex-wrap:nowrap; gap:2px; width:100%; }
-    .reservation-fit-table .reservation-actions button { flex:0 0 auto; padding:4px 2px; white-space:nowrap; line-height:1.2; }
-    .reservation-fit-table .reservation-actions button i { margin:0; }
-    .reservation-fit-table td:not(:nth-child(7)):not(:nth-child(8)) {white-space:nowrap;}
-    .reservation-fit-table .cell-single-line {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .reservation-fit-table .reservation-actions:last-child {gap:7px;}
-    .reservation-fit-table .reservation-actions button {min-width:0;}
-    /* 예약 목록의 글꼴 크기 통일: 헤더 14px, 데이터/컨트롤 13px.
-       기존 Tailwind text-[10px] 클래스보다 우선 적용하여 기능에는 영향 없이 크기만 조정. */
-    .reservation-fit-table thead th { font-size:14px; }
-    .reservation-fit-table tbody td,
-    .reservation-fit-table tbody td button,
-    .reservation-fit-table tbody td input,
-    .reservation-fit-table tbody td select,
-    .reservation-fit-table tbody td .teacher-chip { font-size:13px; }
-    .reservation-fit-table .teacher-actions { flex-wrap:nowrap; gap:2px; }
-    .reservation-fit-table .teacher-actions select { flex:1 1 0; min-width:0; padding:3px 0; }
-    .reservation-fit-table .teacher-actions button { flex:0 0 auto; padding:2px 3px; }
-    /* 모든 교사용 탭에서 사이드바와 본문 비율을 동일하게 유지 */
-    @media (min-width:768px) {
-      #mainDashboardContainer { max-width:100%; width:100%; }
-      #mainDashboardContainer > aside { flex:0 0 16rem; width:16rem; min-width:16rem; }
-      #mainDashboardContainer > main { flex:1 1 0%; min-width:0; max-width:100%; }
-    }
-    @media (max-width:767px) {
-      .reservation-fit-table th, .reservation-fit-table td { font-size:13px; padding:4px 1px; }
-      .reservation-fit-table td button, .reservation-fit-table td select,
-      .reservation-fit-table td input { font-size:13px; }
-    }
-
-
-    /* 지난 일정: 슬라이드 + 페이드 + 순차 등장, 버튼 회전/색상 전환 */
-    #pastScheduleToggle { transition: background-color .32s ease, color .32s ease, border-color .32s ease, box-shadow .32s ease, transform .2s ease; }
-    #pastScheduleToggle:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(124,58,237,.13); }
-    #pastScheduleToggle:active { transform:scale(.98); }
-    #pastScheduleToggle .past-chevron { display:inline-block; transition:transform .42s cubic-bezier(.2,.75,.2,1); transform:rotate(0); }
-    #pastScheduleToggle[aria-expanded="true"] .past-chevron { transform:rotate(180deg); }
-    #pastScheduleTableWrap { overflow:hidden; will-change:height; }
-    @keyframes pastRowEnter {
-      from { opacity:0; transform:translateY(-13px); filter:blur(2px); }
-      to { opacity:1; transform:translateY(0); filter:blur(0); }
-    }
-    @keyframes pastRowLeave {
-      from { opacity:1; transform:translateY(0); }
-      to { opacity:0; transform:translateY(-9px); }
-    }
-    .reservation-fit-table tbody tr.past-row-enter { animation:pastRowEnter .36s both cubic-bezier(.18,.75,.25,1); }
-    .reservation-fit-table tbody tr.past-row-leave { animation:pastRowLeave .16s both ease-in; }
-    @media (prefers-reduced-motion:reduce) {
-      #pastScheduleToggle, #pastScheduleToggle .past-chevron { transition:none!important; }
-      .reservation-fit-table tbody tr.past-row-enter,
-      .reservation-fit-table tbody tr.past-row-leave { animation:none!important; }
-    }
 
     @media print {
       body * { visibility: hidden; }
@@ -119,54 +27,6 @@
       #printArea { position: absolute; left: 0; top: 0; width: 100%; }
       .no-print { display: none !important; }
     }
-
-    /* 주간 운영 시간표 — 예약 및 수당 배정과 완전히 독립 */
-    .weekly-grid {width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13px}
-    .weekly-grid th {background:#f1f5f9;color:#334155;padding:10px 5px;border-bottom:1px solid #cbd5e1;font-weight:700}
-    .weekly-grid td {border-bottom:1px solid #e2e8f0;border-right:1px solid #edf2f7;padding:5px;vertical-align:top}
-    .weekly-grid tr td:first-child {background:#f8fafc;font-weight:700;text-align:center;vertical-align:middle;white-space:nowrap;color:#475569}
-    .weekly-slot {display:block;text-align:left;width:100%;min-height:68px;border:1px dashed #cbd5e1;border-radius:9px;padding:7px;transition:background .15s,border-color .15s;overflow-wrap:anywhere}
-    .weekly-slot:hover {background:#f5f3ff;border-color:#a78bfa}
-    /* 입력된 일정만 장소별 고정 색상으로 구분 */
-    .weekly-slot.is-filled.room-small {background:#e0e7ff;border:1px solid #a5b4fc;color:#3730a3}
-    .weekly-slot.is-filled.room-meeting {background:#d1fae5;border:1px solid #6ee7b7;color:#065f46}
-    .weekly-slot.is-filled.room-small .room-tag,.weekly-slot.is-filled.room-small .slot-person {color:#3730a3}
-    .weekly-slot.is-filled.room-meeting .room-tag,.weekly-slot.is-filled.room-meeting .slot-person {color:#065f46}
-    .weekly-slot.is-filled.room-small:hover {background:#c7d2fe;border-color:#818cf8}
-    .weekly-slot.is-filled.room-meeting:hover {background:#a7f3d0;border-color:#34d399}
-    .weekly-slot .room-tag{display:block;color:#64748b;font-size:11px;margin-bottom:4px;white-space:nowrap}
-    .weekly-slot .slot-person{display:block;font-weight:600;font-size:12px;line-height:1.4;white-space:pre-wrap}
-    .weekly-slot .slot-empty{color:#94a3b8;font-size:12px}
-    /* 시간표 내부 스크롤: 요일과 날짜를 상단에 고정 */
-    .weekly-table-wrap {max-height:min(74vh,780px);overflow:auto;position:relative;overscroll-behavior:contain;}
-    .weekly-grid thead th {position:sticky;top:0;z-index:5;background:#e9eef7;box-shadow:0 2px 0 #aebbd0;}
-    .weekly-grid thead th:first-child {z-index:6;}
-    .weekly-header-rooms {display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;margin-top:7px;}
-    .weekly-header-rooms span {display:block;border-radius:4px;padding:3px 1px;font-size:11px;line-height:1.3;white-space:nowrap;}
-    .weekly-header-rooms span:first-child {background:#e0e7ff;color:#3730a3;}
-    .weekly-header-rooms span:last-child {background:#d1fae5;color:#065f46;}
-    /* 교시별 옅은 배경 교차, 선명한 상단 구분선 */
-    .weekly-grid tbody tr:nth-child(odd) td {background:#f8fafc;}
-    .weekly-grid tbody tr:nth-child(even) td {background:#fff;}
-    .weekly-grid tbody tr td {border-top:2px solid #cbd5e1;border-bottom:1px solid #e2e8f0;}
-    .weekly-grid tbody tr td:first-child {background:#eef2f7;color:#334155;border-right:2px solid #cbd5e1;font-size:14px;}
-    .weekly-grid tbody tr.weekly-lunch-row td {background:#fff7ed;border-top:2px solid #fdba74;}
-    .weekly-grid tbody tr.weekly-lunch-row td:first-child {background:#ffedd5;color:#9a3412;}
-    @media(max-width:900px){.weekly-grid{min-width:870px}}
-
-    /* 교사용 업데이트 알림센터 */
-    .update-bell {position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;border:1px solid #475569;background:#334155;color:white;transition:background .2s, transform .2s;flex-shrink:0;}
-    .update-bell:hover {background:#475569;transform:translateY(-1px);}
-    .update-unread-dot {position:absolute;top:5px;right:5px;width:9px;height:9px;background:#fb923c;border:2px solid #1e1e2d;border-radius:50%;}
-    #updateCenterPanel {position:absolute;right:0;top:calc(100% + 10px);width:min(370px,calc(100vw - 32px));max-height:min(70vh,530px);overflow-y:auto;z-index:80;color:#0f172a;background:white;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 18px 45px rgba(15,23,42,.25);}
-    #updateCenterPanel[hidden],#updateNoticeOverlay[hidden] {display:none!important;}
-    #updateNoticeOverlay {position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.62);z-index:120;}
-    .update-notice-dialog {width:min(100%,480px);max-height:min(85vh,680px);overflow-y:auto;background:white;color:#0f172a;border-radius:22px;box-shadow:0 28px 80px rgba(0,0,0,.28);padding:24px;}
-    .update-feature-list {list-style:none;padding:0;margin:0;display:grid;gap:10px;}
-    .update-feature-list li {display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.55;color:#334155;}
-    .update-feature-list li::before {content:'✓';color:#7c3aed;font-weight:800;flex:none;}
-    .update-meta {font-size:11px;color:#64748b;}
-    @media (prefers-reduced-motion:reduce) {.update-bell{transition:none;}}
   </style>
 
   <script>
@@ -192,7 +52,7 @@
   <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, updateDoc, deleteField, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD7xuekPxP9C_JIo586h-XvsbWMM7Lzle0",
@@ -207,14 +67,43 @@
       const app = initializeApp(firebaseConfig);
       const db = getFirestore(app);
       window.db = db;
-      window.dbTools = { collection, doc, setDoc, deleteDoc, onSnapshot, updateDoc, deleteField, runTransaction };
+      window.dbTools = { collection, doc, setDoc, deleteDoc, onSnapshot };
       window.isFirebaseReady = true;
-      window.dispatchEvent(new Event('interview-firebase-ready'));
     } catch(e) {
       console.warn("Firebase Init fallback", e);
       window.isFirebaseReady = false;
     }
   </script>
+
+  <style>
+  .opg{font-family:'IBM Plex Sans KR','Pretendard','Malgun Gothic',sans-serif;color:#282622;line-height:1.55}
+  .opg *{box-sizing:border-box}
+  .opg .opg-hero{background:#b92d35;color:#fff;padding:29px 32px;border-radius:12px;margin-bottom:15px}
+  .opg .opg-hero h2{font-size:clamp(24px,3vw,33px);font-weight:750;letter-spacing:-.045em}
+  .opg .opg-hero p{font-size:13px;color:#ffeded;margin-top:7px}
+  .opg .opg-panel{background:white;border:1px solid #e4ded5;border-radius:12px;padding:20px 23px;margin:13px 0}
+  .opg label{font-size:13px;color:#675f59;font-weight:650}
+  .opg select,.opg input,.opg textarea{background:#fff;border:1px solid #cec7be;border-radius:7px;padding:9px 11px;min-height:40px;color:#292522;max-width:100%;font-size:13px}
+  .opg .opg-btn{border:1px solid #35312d;border-radius:7px;background:#35312d;color:white;padding:10px 14px;font-size:13px;font-weight:650;cursor:pointer}
+  .opg .opg-btn.secondary{background:white;color:#35312d;border-color:#c5bcb0}
+  .opg .opg-btn:disabled{opacity:.5;cursor:not-allowed}
+  .opg .opg-info{background:#faf8f4;border-left:3px solid #bd9f83;color:#5b544d;padding:11px 14px;border-radius:4px;font-size:12px;line-height:1.7}
+  .opg .opg-layout{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .opg .opg-tablewrap{overflow:auto;border:1px solid #e6dfd6;border-radius:8px}
+  .opg table{border-collapse:collapse;width:100%;min-width:740px;font-size:13px}
+  .opg th{background:#f8f6f2;border-bottom:2px solid #35312d;text-align:left;color:#645c54;font-size:12px;padding:12px 10px;white-space:nowrap}
+  .opg td{border-bottom:1px solid #e9e3dc;padding:11px 10px;vertical-align:top}
+  .opg tbody tr:hover{background:#fcfaf8}
+  .opg .opg-stamp{display:inline-flex;align-items:center;justify-content:center;color:#a76a0c;border:2px solid currentColor;border-radius:50%;height:55px;width:55px;font-size:12px;font-weight:750;transform:rotate(-10deg);text-align:center;line-height:1.15}
+  .opg .opg-stat{font-size:25px;font-weight:750;font-variant-numeric:tabular-nums}
+  .opg .opg-muted{color:#7b756e;font-size:12px}
+  .opg .opg-editor{border-top:1px dashed #d9d1c9;padding-top:17px;margin-top:18px}
+  .opg .opg-editor-grid{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:10px;margin-top:10px}
+  .opg .opg-editor-grid label{display:flex;flex-direction:column;gap:6px}
+  .opg .opg-editor-grid .wide{grid-column:1/-1}
+  .opg iframe{display:block;width:100%;height:72vh;min-height:680px;border:0;background:#fff}
+  @media(max-width:650px){.opg .opg-hero{padding:23px 17px}.opg .opg-panel{padding:15px}.opg .opg-editor-grid{grid-template-columns:1fr 1fr}.opg iframe{min-height:670px}}
+  </style>
 </head>
 <body class="bg-white text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-brand-purple/20">
 
@@ -231,22 +120,9 @@
     
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
       <div>
-        <h1 class="teacher-system-title text-xl sm:text-[28px] text-white whitespace-nowrap">강일여고 모의면접 통합 운영 시스템</h1>
+        <h1 class="text-xl sm:text-3xl font-extrabold text-white tracking-tight font-jua whitespace-nowrap">강일여고 교사용 면접 관리 시스템</h1>
       </div>
-      <div class="flex items-center gap-3 self-end sm:self-auto">
-        <div class="relative" id="updateCenterRoot">
-          <button type="button" id="updateBellButton" class="update-bell" aria-label="업데이트 알림센터" aria-expanded="false" aria-controls="updateCenterPanel" onclick="toggleUpdateCenter(event)">
-            <i class="fa-regular fa-bell text-lg" aria-hidden="true"></i><span id="updateUnreadDot" class="update-unread-dot" hidden></span>
-          </button>
-          <section id="updateCenterPanel" hidden aria-label="업데이트 내역">
-            <div class="px-4 pt-4 pb-3 flex items-center justify-between border-b border-slate-100">
-              <div><h2 class="font-extrabold text-sm text-slate-900">업데이트 알림센터</h2><p class="update-meta mt-1">최근 변경 사항을 확인하세요.</p></div>
-              <button type="button" class="text-slate-500 hover:text-slate-900 p-2" aria-label="알림센터 닫기" onclick="closeUpdateCenter()"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div id="updateCenterHistory" class="p-4 space-y-4"></div>
-          </section>
-        </div>
-        <div id="authStatus" class="text-[11px] sm:text-xs text-slate-300 bg-slate-800/90 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-slate-700/80 flex items-center gap-2 shadow-inner whitespace-nowrap">
+      <div id="authStatus" class="text-[11px] sm:text-xs text-slate-300 bg-slate-800/90 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-slate-700/80 flex items-center gap-2 shadow-inner whitespace-nowrap">
         <span class="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-300 opacity-80"></span>
           <span class="relative inline-flex rounded-full h-2 sm:h-2.5 w-2 sm:w-2.5 bg-yellow-400"></span>
@@ -254,27 +130,9 @@
         <span class="text-brand-orange font-bold flex items-center gap-1 whitespace-nowrap">
           <i class="fa-solid fa-user-shield text-xs"></i> 교사 관리자 접속됨
         </span>
-        </div>
       </div>
     </div>
   </header>
-
-  <div id="updateNoticeOverlay" hidden class="no-print" role="presentation">
-    <div class="update-notice-dialog" role="dialog" aria-modal="true" aria-labelledby="updateNoticeTitle">
-      <div class="flex justify-between items-start gap-3">
-        <div>
-          <div class="text-xs font-semibold text-violet-600 mb-2">✨ 시스템 업데이트</div>
-          <h2 id="updateNoticeTitle" class="text-xl font-extrabold text-slate-900">새로운 업데이트가 있어요!</h2>
-        </div>
-        <button type="button" class="text-slate-500 hover:text-slate-900 p-2" aria-label="나중에 확인" title="나중에 확인" onclick="dismissUpdateNotice()"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div id="updateNoticeDetails" class="mt-5"></div>
-      <div class="mt-6 flex gap-2 justify-end">
-        <button type="button" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 font-semibold text-sm" onclick="dismissUpdateNotice()">나중에</button>
-        <button type="button" class="px-5 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm" onclick="acknowledgeUpdates()">확인했어요</button>
-      </div>
-    </div>
-  </div>
 
   <div id="mainDashboardContainer" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-8 flex-1 flex flex-col md:flex-row gap-6 md:gap-8 no-print">
     <aside class="w-full md:w-64 shrink-0 space-y-4">
@@ -335,18 +193,6 @@
     </div>
   </div>
 
-
-  <!-- 주간 실제 운영 시간표 편집 모달 -->
-  <div id="weeklyModal" class="hidden fixed inset-0 bg-slate-900/60 z-[100] flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="weeklyModalTitle">
-    <div class="bg-white rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-md space-y-4">
-      <div class="flex justify-between items-start gap-3 border-b pb-3"><div><h3 class="font-bold text-lg text-slate-900">실제 면접 운영 시간 입력</h3><p id="weeklyModalTitle" class="text-xs text-slate-500 mt-1"></p></div><button onclick="closeWeeklyModal()" class="text-slate-500 hover:text-slate-900 text-xl" aria-label="닫기">×</button></div>
-      <div><label for="weeklyStudent" class="block font-semibold text-sm mb-1">학생 이름</label><textarea id="weeklyStudent" rows="2" placeholder="학생 이름 (여러 명 입력 가능)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-purple-500"></textarea></div>
-      <div><label for="weeklyTeacher" class="block font-semibold text-sm mb-1">면접 교사 이름</label><textarea id="weeklyTeacher" rows="2" placeholder="면접 교사 이름 (여러 명 입력 가능)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-purple-500"></textarea></div>
-      <p class="text-xs text-slate-500">저장된 정보는 다른 교사의 시간표에도 표시됩니다. 기존 행정상 8·9교시 배정은 변경되지 않습니다.</p>
-      <div class="flex justify-between items-center gap-2 pt-2 border-t"><button id="weeklyDeleteBtn" onclick="saveWeeklySlot(true)" class="text-red-600 border border-red-200 px-3 py-2 rounded-lg text-sm hover:bg-red-50">입력 삭제</button><div class="flex gap-2 ml-auto"><button onclick="closeWeeklyModal()" class="bg-slate-100 px-4 py-2 rounded-lg text-sm">취소</button><button id="weeklySaveBtn" onclick="saveWeeklySlot(false)" class="bg-brand-purple text-white px-5 py-2 rounded-lg text-sm">저장</button></div></div>
-    </div>
-  </div>
-
   <div id="printArea" class="p-8 space-y-6"></div>
 
   <footer class="bg-slate-900 text-slate-400 py-5 sm:py-6 text-center text-[11px] sm:text-xs mt-auto no-print">
@@ -365,9 +211,6 @@
 
     let ADMIN_PASSWORD = localStorage.getItem('mock_admin_password') || '01054568795';
 
-    let EXTRA_RESERVATION_SLOTS = JSON.parse(localStorage.getItem('interview_extra_slots') || '{}');
-    let TEACHER_ASSIGNMENT_MODE = localStorage.getItem('interview_teacher_assignment_mode') === 'random' ? 'random' : 'experience';
-    let STUDENT_CANCELLATION_MODE = localStorage.getItem('interview_student_cancellation_mode') === 'teacher_only' ? 'teacher_only' : 'student';
     let TEACHER_SCHEDULE = JSON.parse(localStorage.getItem('mock_teacher_schedule') || JSON.stringify({
       "2026-10-05": [],
       "2026-10-06": ["정해린", "최명호"],
@@ -417,116 +260,12 @@
       realReviewKeyword: '',
       dateFilter: '',
       isTodayOnly: false,
-      showPastReservations: false, // 기본값: 지난 일정 접기 (현재 브라우저 세션)
       closedDates: JSON.parse(localStorage.getItem('mock_closed_dates') || JSON.stringify(DEFAULT_CLOSED_DATES)),
       regs: JSON.parse(localStorage.getItem('mock_regs') || '[]'),
       realReviews: JSON.parse(localStorage.getItem('mock_real_reviews') || '[]')
     };
 
-
-    // 업데이트 내역: 신규 배포 시 version을 변경하고 새 항목을 맨 앞에 추가하세요.
-    // 확인 정보는 기기/브라우저별로 localStorage에 저장됩니다. Firebase 변경 불필요.
-    const TEACHER_UPDATES = [
-      {
-        version: 'v1.2.0',
-        title: '지도 일지 엑셀 및 학생 상세 정보 팝업 추가',
-        items: [
-          '배정 통계에서 학생 이름을 클릭하면 신청 대학·학과·짝 교사를 확인할 수 있습니다.',
-          '교사별 지도 일지 엑셀과 전체 교사별 시트 엑셀을 내려받을 수 있습니다.',
-          '지도 일지의 시간은 교시별 시각으로 표기되며 실제 실시일·시각·지도 내용은 확인 후 수정해야 합니다.'
-        ]
-      },
-      {
-        version: 'v1.1.0',
-        title: '교사 직접 수동 예약 배정 기능 추가',
-        items: [
-          '면접 예약 현황 목록에서 학생을 검색해 수동으로 예약할 수 있습니다.',
-          '예약 정원이 마감되었더라도 관리 교사가 예외 배정할 수 있습니다.',
-          '담당 교사 지정 또는 미배정, 실제 대학 면접일 입력이 가능합니다.',
-          '학생 예약 내역에 즉시 반영되며 동일 시간 중복 예약을 검사합니다.'
-        ]
-      },
-      {
-        version: 'v1.0.0',
-        title: '면접 운영 시스템 기능 개선 안내',
-        items: [
-          '대학 실제 면접일을 학생·교사가 입력하거나 나중에 수정할 수 있습니다.',
-          '학생용 로그인 시 학생 명단을 Firebase에서 다시 확인하도록 개선했습니다.',
-          '학생 예약 취소 권한을 관리자 설정에서 선택할 수 있습니다.',
-          '주간 면접 운영 시간표와 강의실별 색상 구분 기능을 이용할 수 있습니다.'
-        ]
-      }
-    ];
-    const TEACHER_UPDATE_STORAGE_KEY = 'gangil_teacher_seen_update_version';
-    function readSeenUpdateVersion() {
-      try { return localStorage.getItem(TEACHER_UPDATE_STORAGE_KEY) || ''; }
-      catch (_) { return ''; }
-    }
-    function writeSeenUpdateVersion(version) {
-      try { localStorage.setItem(TEACHER_UPDATE_STORAGE_KEY, version); }
-      catch (_) { /* 브라우저 저장 차단 시 현재 화면에만 적용 */ }
-    }
-    function getUnseenUpdates() {
-      const lastSeen = readSeenUpdateVersion();
-      const seenIndex = TEACHER_UPDATES.findIndex(item => item.version === lastSeen);
-      return seenIndex < 0 ? TEACHER_UPDATES : TEACHER_UPDATES.slice(0, seenIndex);
-    }
-    function renderUpdateEntry(entry, isLatest) {
-      const lis = entry.items.map(t => `<li>${escapeUpdateHtml(t)}</li>`).join('');
-      return `<article class="space-y-3">
-        <div class="flex flex-wrap items-center gap-2"><span class="inline-flex px-2.5 py-1 rounded-full text-xs bg-violet-100 text-violet-700 font-extrabold">${escapeUpdateHtml(entry.version)}</span>${isLatest ? '<span class="text-xs text-slate-500">최신 업데이트</span>' : ''}</div>
-        <h3 class="font-bold text-slate-900 text-sm">${escapeUpdateHtml(entry.title)}</h3>
-        <ul class="update-feature-list">${lis}</ul>
-      </article>`;
-    }
-    function escapeUpdateHtml(str) {
-      return String(str).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    }
-    function refreshUpdateCenter() {
-      const unseen = getUnseenUpdates().length > 0;
-      const dot = document.getElementById('updateUnreadDot');
-      if (dot) dot.hidden = !unseen;
-      const history = document.getElementById('updateCenterHistory');
-      if (history) history.innerHTML = TEACHER_UPDATES.map((entry, idx) => renderUpdateEntry(entry, idx === 0)).join('<hr class="border-slate-200 my-4">') + (unseen ? '<button type="button" onclick="acknowledgeUpdates()" class="mt-3 w-full py-2 rounded-lg bg-violet-600 text-white font-semibold text-xs">업데이트 확인 완료</button>' : '<p class="update-meta mt-3">확인한 업데이트입니다.</p>');
-    }
-    function initTeacherUpdateNotice() {
-      refreshUpdateCenter();
-      if (getUnseenUpdates().length) {
-        const details = document.getElementById('updateNoticeDetails');
-        if (details) details.innerHTML = TEACHER_UPDATES.filter(u => getUnseenUpdates().includes(u)).map((entry, i) => renderUpdateEntry(entry, i === 0)).join('<hr class="border-slate-200 my-4">');
-        document.getElementById('updateNoticeOverlay').hidden = false;
-      }
-    }
-    function toggleUpdateCenter(event) {
-      if (event) event.stopPropagation();
-      const panel = document.getElementById('updateCenterPanel');
-      panel.hidden = !panel.hidden;
-      document.getElementById('updateBellButton').setAttribute('aria-expanded', String(!panel.hidden));
-      if (!panel.hidden) refreshUpdateCenter();
-    }
-    function closeUpdateCenter() {
-      const panel = document.getElementById('updateCenterPanel');
-      if (panel) panel.hidden = true;
-      document.getElementById('updateBellButton')?.setAttribute('aria-expanded','false');
-    }
-    function dismissUpdateNotice() {
-      document.getElementById('updateNoticeOverlay').hidden = true;
-    }
-    function acknowledgeUpdates() {
-      writeSeenUpdateVersion(TEACHER_UPDATES[0].version);
-      dismissUpdateNotice();
-      refreshUpdateCenter();
-    }
-    document.addEventListener('click', event => {
-      const root = document.getElementById('updateCenterRoot');
-      if (root && !root.contains(event.target)) closeUpdateCenter();
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') {closeUpdateCenter(); dismissUpdateNotice();}
-    });
-
     document.addEventListener('DOMContentLoaded', () => {
-      initTeacherUpdateNotice();
       syncDatabase();
       updateSidebarNavForTeacher();
       renderTeacherView();
@@ -552,10 +291,6 @@
           <span><i class="fa-solid fa-list-check mr-2"></i>면접 예약 현황 목록</span>
           <i class="fa-solid fa-chevron-right text-xs"></i>
         </button>
-        <button onclick="switchTeacherTab('weekly')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg ${state.teacherTab === 'weekly' ? 'bg-brand-purpleLight text-brand-purple font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium'} transition-all mb-1 whitespace-nowrap">
-          <span><i class="fa-solid fa-table-cells-large mr-2"></i>주간 면접 운영 시간표</span>
-          <i class="fa-solid fa-chevron-right text-xs"></i>
-        </button>
         <button onclick="switchTeacherTab('evals')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg ${state.teacherTab === 'evals' ? 'bg-brand-purpleLight text-brand-purple font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium'} transition-all mb-1 whitespace-nowrap">
           <span><i class="fa-solid fa-file-signature mr-2 text-indigo-600"></i>학생 면접 평가지 관리</span>
           <i class="fa-solid fa-chevron-right text-xs"></i>
@@ -568,13 +303,16 @@
           <span><i class="fa-solid fa-chart-pie mr-2"></i>면접교사 배정 통계</span>
           <i class="fa-solid fa-chevron-right text-xs"></i>
         </button>
-        <button onclick="switchTeacherTab('logVerifier')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg ${state.teacherTab === 'logVerifier' ? 'bg-brand-purpleLight text-brand-purple font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium'} transition-all mb-1 whitespace-nowrap">
-          <span><i class="fa-solid fa-clipboard-check mr-2"></i>지도 일지 검증기</span>
-          <i class="fa-solid fa-chevron-right text-xs"></i>
-        </button>
         <button onclick="switchTeacherTab('admin')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg ${state.teacherTab === 'admin' ? 'bg-brand-purpleLight text-brand-purple font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium'} transition-all mb-1 whitespace-nowrap">
           <span><i class="fa-solid fa-user-shield mr-2"></i>교사 관리자 전용</span>
           <i class="fa-solid fa-chevron-right text-xs"></i>
+        </button>
+        <div class="pt-3 mt-2 border-t border-stone-200 text-[11px] font-semibold text-stone-500 px-3 pb-1">지도 일지 관리</div>
+        <button onclick="switchTeacherTab('guidance')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg ${state.teacherTab === 'guidance' ? 'bg-red-50 text-red-800 font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium'} transition-all mb-1 whitespace-nowrap">
+          <span><i class="fa-solid fa-book-open mr-2"></i>나의 지도 일지 통합</span><i class="fa-solid fa-chevron-right text-xs"></i>
+        </button>
+        <button onclick="switchTeacherTab('logVerifier')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg ${state.teacherTab === 'logVerifier' ? 'bg-red-50 text-red-800 font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium'} transition-all mb-1 whitespace-nowrap">
+          <span><i class="fa-solid fa-clipboard-check mr-2"></i>지도 일지 검증기</span><i class="fa-solid fa-chevron-right text-xs"></i>
         </button>
         <button onclick="goToStudentPage()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-100 font-semibold transition-all mt-3 pt-3 border-t whitespace-nowrap">
           <span><i class="fa-solid fa-user-graduate mr-2 text-brand-purple"></i>학생 사이트로 이동</span>
@@ -592,10 +330,6 @@
         }
       }
       state.teacherTab = tabName;
-      if (tabName === 'weekly') {
-        if (!weeklyWeekManuallySelected) weeklyWeekStart = weekMonday(new Date());
-        subscribeWeeklySchedule();
-      } else { stopWeeklySubscription(); }
       updateSidebarNavForTeacher();
       renderTeacherView();
     }
@@ -631,22 +365,10 @@
 
           onSnapshot(collection(window.db, 'interview_settings'), (snapshot) => {
             snapshot.forEach(doc => {
-              if (doc.id === 'extra_reservation_slots') {
-                EXTRA_RESERVATION_SLOTS = doc.data().slots || {};
-                localStorage.setItem('interview_extra_slots', JSON.stringify(EXTRA_RESERVATION_SLOTS));
-                renderTeacherView();
-              } else if (doc.id === 'closed_dates') {
+              if (doc.id === 'closed_dates') {
                 state.closedDates = doc.data().dates || [];
                 localStorage.setItem('mock_closed_dates', JSON.stringify(state.closedDates));
                 renderTeacherView();
-              } else if (doc.id === 'teacher_assignment_mode') {
-                TEACHER_ASSIGNMENT_MODE = doc.data().mode === 'random' ? 'random' : 'experience';
-                localStorage.setItem('interview_teacher_assignment_mode', TEACHER_ASSIGNMENT_MODE);
-                renderTeacherView();
-              } else if (doc.id === 'student_cancellation_policy') {
-                STUDENT_CANCELLATION_MODE = doc.data().mode === 'teacher_only' ? 'teacher_only' : 'student';
-                localStorage.setItem('interview_student_cancellation_mode', STUDENT_CANCELLATION_MODE);
-                if (state.teacherTab === 'admin') renderTeacherAdminView();
               } else if (doc.id === 'teacher_schedule') {
                 TEACHER_SCHEDULE = doc.data().schedule || TEACHER_SCHEDULE;
                 localStorage.setItem('mock_teacher_schedule', JSON.stringify(TEACHER_SCHEDULE));
@@ -815,72 +537,6 @@
       }
     }
 
-    async function saveExtraReservationSlots() {
-      localStorage.setItem('interview_extra_slots', JSON.stringify(EXTRA_RESERVATION_SLOTS));
-      if (window.isFirebaseReady && window.dbTools) {
-        const {doc, setDoc} = window.dbTools;
-        try {
-          await setDoc(doc(window.db, 'interview_settings', 'extra_reservation_slots'), {slots:EXTRA_RESERVATION_SLOTS});
-        } catch (e) { alert('Firebase 저장에 실패했습니다. Firestore 규칙을 확인해 주세요.'); console.error(e); return false; }
-      }
-      return true;
-    }
-
-    async function addManualSlot(dateStr, period) {
-      if (!EXTRA_RESERVATION_SLOTS[dateStr]) EXTRA_RESERVATION_SLOTS[dateStr] = {};
-      const day = EXTRA_RESERVATION_SLOTS[dateStr];
-      const key = String(period);
-      if (!day[key]) day[key] = [];
-      const teacher1 = document.getElementById(`extraT1_${period}`)?.value || '';
-      const teacher2 = document.getElementById(`extraT2_${period}`)?.value || '';
-      day[key].push({id: String(Date.now()) + '_' + Math.random().toString(36).slice(2,7), teacher1, teacher2});
-      if (await saveExtraReservationSlots()) showTeacherDateDetail(dateStr);
-    }
-
-    async function removeManualSlot(dateStr, period, slotId) {
-      const arr = (EXTRA_RESERVATION_SLOTS[dateStr] || {})[String(period)] || [];
-      const entry = arr.find(x => x.id === slotId);
-      if (!entry) return;
-      const booked = state.regs.filter(r => r.date === dateStr && Number(r.period) === Number(period)).length;
-      if (booked >= getReservationCapacity(dateStr, period)) { alert('이미 예약된 칸은 삭제할 수 없습니다. 먼저 해당 학생의 교시를 변경해 주세요.'); return; }
-      if (!confirm('추가한 예약 칸을 삭제하시겠습니까?')) return;
-      EXTRA_RESERVATION_SLOTS[dateStr][String(period)] = arr.filter(x => x.id !== slotId);
-      if (await saveExtraReservationSlots()) showTeacherDateDetail(dateStr);
-    }
-
-    function promptMoveReservation(id) {
-      const r = state.regs.find(x => x.id === id);
-      if (!r) return;
-      const val = prompt(`${r.name} 학생의 새 교시를 입력하세요. (7, 8, 9)`, String(r.period));
-      if (val === null) return;
-      if (!['7','8','9'].includes(val.trim())) { alert('7, 8, 9 중 하나를 입력해 주세요.'); return; }
-      const picker = document.createElement('select');
-      picker.id = `movePeriod_${id}`;
-      picker.innerHTML = `<option value="${val.trim()}">${val.trim()}</option>`;
-      document.body.appendChild(picker);
-      moveReservationPeriod(id).finally(() => picker.remove());
-    }
-
-    async function moveReservationPeriod(id) {
-      const r = state.regs.find(x => x.id === id);
-      if (!r) return;
-      const next = Number(document.getElementById(`movePeriod_${id}`)?.value);
-      if (![7,8,9].includes(next) || next === Number(r.period)) return;
-      if (state.regs.some(x => x.id !== id && x.date === r.date && x.num === r.num && Number(x.period) === next)) { alert('해당 학생의 같은 교시 예약이 이미 있습니다.'); return; }
-      const occupied = state.regs.filter(x => x.id !== id && x.date === r.date && Number(x.period) === next).length;
-      if (occupied >= getReservationCapacity(r.date,next) && !confirm('이동할 교시의 정원이 가득 찼습니다. 관리자로서 정원을 초과하여 이동하시겠습니까?')) return;
-      if (!confirm(`${r.name} 학생을 ${r.period}교시에서 ${next}교시로 변경할까요?`)) return;
-      // Keep the original document id to preserve evaluation, questions, and other linked data.
-      r.period = next;
-      localStorage.setItem('mock_regs', JSON.stringify(state.regs));
-      if (window.isFirebaseReady && window.dbTools) {
-        try { const {doc,setDoc}=window.dbTools; await setDoc(doc(window.db,'interview_registrations',r.id),r); }
-        catch(e) { console.error(e); alert('Firebase 반영에 실패했습니다. 연결 상태를 확인해 주세요.'); return; }
-      }
-      renderTeacherView();
-      alert('교시 변경이 완료되었습니다.');
-    }
-
     async function saveTeacherRosterToDb() {
       ALL_TEACHERS = Array.from(new Set([...TEACHER_A_GROUP, ...TEACHER_B_GROUP]));
       localStorage.setItem('mock_teacher_a_group', JSON.stringify(TEACHER_A_GROUP));
@@ -961,50 +617,173 @@
     }
 
     async function assignRandomTeachersForDate(targetDateStr) {
-      if (!targetDateStr) { alert('날짜를 먼저 선택해 주세요.'); return; }
-      const rows=state.regs.filter(r=>r.date===targetDateStr);
-      if(!rows.length) { alert('해당 날짜에 면접 신청 학생이 없습니다.'); return; }
-      if(!confirm(`${targetDateStr} 날짜의 미배정 학생에게 현재 방식으로 2인 1조 면접교사를 배정할까요?\n이미 배정한 학생은 변경하지 않습니다.`)) return;
-      const count=await assignTeacherPairsForDates([targetDateStr]);
-      alert(`배정 완료: ${count}건 (기존 배정 유지)`); renderTeacherView();
+      if (!targetDateStr) {
+        alert('날짜를 먼저 선택해 주세요.');
+        return;
+      }
+
+      const dayStudentList = state.regs.filter(r => r.date === targetDateStr);
+      if (dayStudentList.length === 0) {
+        alert(`${targetDateStr} 날짜에 면접을 신청한 학생이 없습니다.`);
+        return;
+      }
+
+      const availList = TEACHER_SCHEDULE[targetDateStr] || ALL_TEACHERS;
+      let availA = availList.filter(t => TEACHER_A_GROUP.includes(t));
+      let availB = availList.filter(t => TEACHER_B_GROUP.includes(t));
+
+      const workload = getTeacherWorkloadCounts();
+      const sortByWorkload = (arr) => [...arr].sort((a, b) => {
+        const diff = (workload[a] || 0) - (workload[b] || 0);
+        return diff !== 0 ? diff : Math.random() - 0.5;
+      });
+
+      availA = sortByWorkload(availA);
+      availB = sortByWorkload(availB);
+
+      const teams = [];
+
+      while (availA.length > 0 && availB.length > 0) {
+        teams.push({ t1: availA.shift(), t2: availB.shift() });
+      }
+
+      while (availA.length >= 2) {
+        teams.push({ t1: availA.shift(), t2: availA.shift() });
+      }
+
+      if (teams.length === 0) {
+        alert(`${targetDateStr} 날짜에 배정 가능한 교사 팀이 부족합니다.`);
+        return;
+      }
+
+      const p7Students = dayStudentList.filter(r => Number(r.period) === 7);
+      const p8Students = dayStudentList.filter(r => Number(r.period) === 8);
+      const p9Students = dayStudentList.filter(r => Number(r.period) === 9);
+
+      let count = 0;
+      p7Students.forEach((st, idx) => {
+        if (teams[idx]) {
+          st.teacher1 = teams[idx].t1;
+          st.teacher2 = teams[idx].t2;
+          count++;
+        }
+      });
+
+      p8Students.forEach((st, idx) => {
+        if (teams[idx]) {
+          st.teacher1 = teams[idx].t1;
+          st.teacher2 = teams[idx].t2;
+          count++;
+        }
+      });
+
+      p9Students.forEach((st, idx) => {
+        if (teams[idx]) {
+          st.teacher1 = teams[idx].t1;
+          st.teacher2 = teams[idx].t2;
+          count++;
+        }
+      });
+
+      localStorage.setItem('mock_regs', JSON.stringify(state.regs));
+
+      if (window.isFirebaseReady && window.dbTools) {
+        try {
+          const { doc, setDoc } = window.dbTools;
+          for (const reg of dayStudentList) {
+            await setDoc(doc(window.db, 'interview_registrations', reg.id), reg);
+          }
+        } catch(e) { console.warn("Firestore Batch Save Error", e); }
+      }
+
+      alert(`[${targetDateStr} 균등 배정 완료]\n총 ${count}명 학생에게 면접관 팀이 고르게 배치되었습니다.`);
+      renderTeacherView();
     }
 
     async function autoAssignRandomTeachers() {
-      if(!state.regs.length) { alert('배정할 학생이 없습니다.'); return; }
-      if(!confirm('전체 날짜의 미배정 학생만 자동 배정할까요? 이미 배정된 학생은 유지됩니다.')) return;
-      const count=await assignTeacherPairsForDates([...new Set(state.regs.map(r=>r.date))].sort());
-      alert(`전체 날짜 배정 완료: ${count}건 (기존 배정 유지)`); renderTeacherView();
-    }
-
-    async function assignTeacherPairsForDates(dates) {
-      if(!window.isFirebaseReady || !window.dbTools) { alert('Firebase 연결 확인 후 다시 시도해 주세요.'); return 0; }
-      const {doc,setDoc}=window.dbTools;
-      const changed=[];
-      const workload=getTeacherWorkloadCounts();
-      for(const dateStr of dates) {
-        // 같은 날짜, 같은 교시에서는 교사를 중복 배정하지 않도록 합니다.
-        const allPairs=createTeacherPairsForDate(dateStr,workload);
-        if(!allPairs.length) continue;
-        for(const period of [7,8,9]) {
-          const rows=state.regs.filter(r=>r.date===dateStr && Number(r.period)===period);
-          const busy=new Set(rows.flatMap(r=>[r.teacher1,r.teacher2].filter(Boolean)));
-          const freePairs=allPairs.filter(p=>!busy.has(p.t1)&&!busy.has(p.t2));
-          for(const reg of rows) {
-            if(reg.teacher1 || reg.teacher2) continue;
-            const pair=freePairs.shift(); if(!pair) break;
-            const updated={...reg,teacher1:pair.t1,teacher2:pair.t2};
-            try {
-              await setDoc(doc(window.db,'interview_registrations',reg.id), updated);
-              Object.assign(reg,updated); changed.push(reg);
-              busy.add(pair.t1);busy.add(pair.t2);
-              workload[pair.t1]=(workload[pair.t1]||0)+1;
-              workload[pair.t2]=(workload[pair.t2]||0)+1;
-            } catch(e) { console.error(e); alert('일부 배정의 Firebase 저장에 실패했습니다. 다시 확인해 주세요.'); localStorage.setItem('mock_regs',JSON.stringify(state.regs));return changed.length; }
-          }
-        }
+      if (state.regs.length === 0) {
+        alert('배정할 면접 신청 학생 내역이 없습니다.');
+        return;
       }
-      localStorage.setItem('mock_regs',JSON.stringify(state.regs));
-      return changed.length;
+
+      if (!confirm('현재 신청된 전체 학생에게 [누적 건수 균등 고려] 2인 1조 팀을 자동으로 배정하시겠습니까?')) return;
+
+      const dateGroup = {};
+      state.regs.forEach(r => {
+        if (!dateGroup[r.date]) dateGroup[r.date] = [];
+        dateGroup[r.date].push(r);
+      });
+
+      let assignedCount = 0;
+
+      for (const dateStr in dateGroup) {
+        const availList = TEACHER_SCHEDULE[dateStr] || ALL_TEACHERS;
+        
+        let availA = availList.filter(t => TEACHER_A_GROUP.includes(t));
+        let availB = availList.filter(t => TEACHER_B_GROUP.includes(t));
+
+        const workload = getTeacherWorkloadCounts();
+        const sortByWorkload = (arr) => [...arr].sort((a, b) => {
+          const diff = (workload[a] || 0) - (workload[b] || 0);
+          return diff !== 0 ? diff : Math.random() - 0.5;
+        });
+
+        availA = sortByWorkload(availA);
+        availB = sortByWorkload(availB);
+
+        const teams = [];
+        while (availA.length > 0 && availB.length > 0) {
+          teams.push({ t1: availA.shift(), t2: availB.shift() });
+        }
+        while (availA.length >= 2) {
+          teams.push({ t1: availA.shift(), t2: availA.shift() });
+        }
+
+        if (teams.length === 0) continue;
+
+        const dayStudentList = dateGroup[dateStr];
+        const p7Students = dayStudentList.filter(r => Number(r.period) === 7);
+        const p8Students = dayStudentList.filter(r => Number(r.period) === 8);
+        const p9Students = dayStudentList.filter(r => Number(r.period) === 9);
+
+        p7Students.forEach((st, idx) => {
+          if (teams[idx]) {
+            st.teacher1 = teams[idx].t1;
+            st.teacher2 = teams[idx].t2;
+            assignedCount++;
+          }
+        });
+
+        p8Students.forEach((st, idx) => {
+          if (teams[idx]) {
+            st.teacher1 = teams[idx].t1;
+            st.teacher2 = teams[idx].t2;
+            assignedCount++;
+          }
+        });
+
+        p9Students.forEach((st, idx) => {
+          if (teams[idx]) {
+            st.teacher1 = teams[idx].t1;
+            st.teacher2 = teams[idx].t2;
+            assignedCount++;
+          }
+        });
+      }
+
+      localStorage.setItem('mock_regs', JSON.stringify(state.regs));
+
+      if (window.isFirebaseReady && window.dbTools) {
+        try {
+          const { doc, setDoc } = window.dbTools;
+          for (const reg of state.regs) {
+            await setDoc(doc(window.db, 'interview_registrations', reg.id), reg);
+          }
+        } catch(e) { console.warn("Firestore Batch Save Error", e); }
+      }
+
+      alert(`[전체 날짜 균등 배정 완료]\n총 ${assignedCount}건의 면접교사 배정이 성공적으로 완료되었습니다.`);
+      renderTeacherView();
     }
 
     function openPreQuestionsModal(regId) {
@@ -1130,7 +909,7 @@
 
           <div class="grid grid-cols-2 gap-2 text-xs bg-slate-100 p-3 rounded font-medium border border-slate-300">
             <div>■ 면접 일자: <strong>${reg.date} [${reg.period}교시]</strong></div>
-            <div>■ 면접 장소: <strong>${reg.location || '3층 소형강의실'}</strong></div>
+            <div>■ 면접 장소: <strong>${reg.location || '3학년 교무실'}</strong></div>
             <div>■ 지원 학생: <strong>${reg.name} (${reg.num})</strong></div>
             <div>■ 지원 대학/학과: <strong>${reg.univ} ${reg.dept}</strong></div>
             ${reg.note ? `<div class="col-span-2">■ 학생 전달사항: <strong>${reg.note}</strong></div>` : ''}
@@ -1174,7 +953,7 @@
 
             <div class="grid grid-cols-2 gap-2 text-xs bg-slate-100 p-3 rounded font-medium border border-slate-300">
               <div>■ 면접 일자: <strong>${reg.date} [${reg.period}교시]</strong></div>
-              <div>■ 면접 장소: <strong>${reg.location || '3층 소형강의실'}</strong></div>
+              <div>■ 면접 장소: <strong>${reg.location || '3학년 교무실'}</strong></div>
               <div>■ 지원 학생: <strong>${reg.name} (${reg.num})</strong></div>
               <div>■ 지원 대학/학과: <strong>${reg.univ} ${reg.dept}</strong></div>
               ${reg.note ? `<div class="col-span-2">■ 학생 전달사항: <strong>${reg.note}</strong></div>` : ''}
@@ -1462,14 +1241,8 @@
       link.click();
     }
 
-    function getReservationCapacity(dateStr, period) {
-      const base = getMaxTeamsForDate(dateStr);
-      return base + ([8, 9].includes(Number(period)) ? ((EXTRA_RESERVATION_SLOTS[dateStr] || {})[String(period)] || []).length : 0);
-    }
-
     function getMaxTeamsForDate(dateStr) {
-      const availList = [...new Set(TEACHER_SCHEDULE[dateStr] || [])].filter(t => ALL_TEACHERS.includes(t));
-      if (TEACHER_ASSIGNMENT_MODE === 'random') return Math.floor(availList.length / 2);
+      const availList = TEACHER_SCHEDULE[dateStr] || [];
       const countA = availList.filter(t => TEACHER_A_GROUP.includes(t)).length;
       const countB = availList.filter(t => TEACHER_B_GROUP.includes(t)).length;
 
@@ -1485,9 +1258,9 @@
         alert('다운로드할 면접 신청 내역이 없습니다.');
         return;
       }
-      let csvStr = '\uFEFFNo,면접희망일,대학실제면접일,교시,학번,이름,지원대학교,지원학과,요청사항,진행상태,학생후기,교사총평,담당면접교사1,담당면접교사2,면접장소\n';
+      let csvStr = '\uFEFFNo,면접희망일,교시,학번,이름,지원대학교,지원학과,요청사항,진행상태,학생후기,교사총평,담당면접교사1,담당면접교사2,면접장소\n';
       state.regs.forEach((r, i) => {
-        csvStr += `${i+1},${r.date},${r.actualInterviewDate || ""},${r.period}교시,${r.num},${r.name},"${r.univ}","${r.dept}","${r.note || ''}",${r.status || '대기'},"${r.feedback || ''}","${r.teacherEvaluation || ''}",${r.teacher1 || '미배정'},${r.teacher2 || '미배정'},${r.location || '3층 소형강의실'}\n`;
+        csvStr += `${i+1},${r.date},${r.period}교시,${r.num},${r.name},"${r.univ}","${r.dept}","${r.note || ''}",${r.status || '대기'},"${r.feedback || ''}","${r.teacherEvaluation || ''}",${r.teacher1 || '미배정'},${r.teacher2 || '미배정'},${r.location || '3학년 교무실'}\n`;
       });
 
       const blob = new Blob([csvStr], { type: 'text/csv;charset=utf-8;' });
@@ -1503,8 +1276,6 @@
         exportedAt: new Date().toLocaleString(),
         closedDates: state.closedDates,
         teacherSchedule: TEACHER_SCHEDULE,
-        extraReservationSlots: EXTRA_RESERVATION_SLOTS,
-        teacherAssignmentMode: TEACHER_ASSIGNMENT_MODE,
         teacherGroupA: TEACHER_A_GROUP,
         teacherGroupB: TEACHER_B_GROUP,
         adminPassword: ADMIN_PASSWORD,
@@ -1539,8 +1310,6 @@
 
           state.closedDates = restored.closedDates || [];
           TEACHER_SCHEDULE = restored.teacherSchedule || TEACHER_SCHEDULE;
-          if (restored.extraReservationSlots) EXTRA_RESERVATION_SLOTS = restored.extraReservationSlots;
-          if (restored.teacherAssignmentMode) TEACHER_ASSIGNMENT_MODE = restored.teacherAssignmentMode === "random" ? "random" : "experience";
           if (restored.teacherGroupA) TEACHER_A_GROUP = restored.teacherGroupA;
           if (restored.teacherGroupB) TEACHER_B_GROUP = restored.teacherGroupB;
           if (restored.adminPassword) ADMIN_PASSWORD = restored.adminPassword;
@@ -1565,13 +1334,7 @@
 
           await saveClosedDatesToDb();
           await saveTeacherScheduleToDb();
-          await saveExtraReservationSlots();
           await saveTeacherRosterToDb();
-          localStorage.setItem('interview_teacher_assignment_mode', TEACHER_ASSIGNMENT_MODE);
-          if (window.isFirebaseReady && window.dbTools) {
-            const {doc,setDoc}=window.dbTools;
-            await setDoc(doc(window.db,'interview_settings','teacher_assignment_mode'),{mode:TEACHER_ASSIGNMENT_MODE});
-          }
 
           if (window.isFirebaseReady && window.dbTools) {
             const { doc, setDoc } = window.dbTools;
@@ -1613,7 +1376,7 @@
 
           <div class="grid grid-cols-2 gap-2 text-xs bg-slate-100 p-3 rounded font-medium border border-slate-300">
             <div>■ 면접 일자: <strong>${r.date} [${r.period}교시]</strong></div>
-            <div>■ 면접 장소: <strong>${r.location || '3층 소형강의실'}</strong></div>
+            <div>■ 면접 장소: <strong>${r.location || '3학년 교무실'}</strong></div>
             <div>■ 지원 학생: <strong>${r.name} (${r.num})</strong></div>
             <div>■ 지원 대학/학과: <strong>${r.univ} ${r.dept}</strong></div>
             ${r.note ? `<div class="col-span-2">■ 학생 요청사항: <strong>${r.note}</strong></div>` : ''}
@@ -1685,7 +1448,7 @@
 
             <div class="grid grid-cols-2 gap-2 text-xs bg-slate-100 p-2.5 rounded font-medium border border-slate-300">
               <div>■ 지원 대학/학과: <strong>${r.univ} ${r.dept}</strong></div>
-              <div>■ 면접 장소: <strong>${r.location || '3층 소형강의실'}</strong></div>
+              <div>■ 면접 장소: <strong>${r.location || '3학년 교무실'}</strong></div>
               <div class="col-span-2">■ 담당 면접관: <strong>[A] ${r.teacher1 || '미배정'} / [B] ${r.teacher2 || '미배정'}</strong></div>
             </div>
 
@@ -1719,150 +1482,83 @@
     }
 
 
-    window.addEventListener('interview-firebase-ready', () => { if (state.teacherTab === 'weekly') subscribeWeeklySchedule(); });
-    // --- 실제 모의면접 시간표: 매주 월요일을 키로 사용해 지난주 기록 보관 ---
-    const WEEKLY_ROOMS = ['3층 소형강의실','3층 소회의실'];
-    const WEEKLY_PERIODS = ['1교시','2교시','3교시','4교시','점심','5교시','6교시','7교시','8교시','9교시'];
-    let weeklyWeekStart = weekMonday(new Date());
-    let weeklyWeekManuallySelected = false;
-    let weeklyEntries = {};
-    let weeklyUnsubscribe = null;
-    let weeklyActiveSlot = null;
-    let weeklySavePending = false;
-    function weekMonday(d) {
-      const date = new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);
-      date.setDate(date.getDate() - ((date.getDay()+6)%7));
-      return date;
+    // 운영 UI 통합: 기존 예약 데이터는 화면에 읽기 전용 표시합니다.
+    // 실제 실시 기록은 메모리에서만 편집하며, 내보내기로 명시적으로 보관합니다.
+    const opGuidanceDrafts = new Map();
+    let opGuidanceTeacher = '';
+    let opGuidanceSelected = '';
+    let opVerifierLoaded = false;
+    function opSafe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function opBookings(){return Array.isArray(state.regs)?state.regs:[];}
+    function opTeacherNames(){return [...new Set(opBookings().flatMap(r=>[r.teacher1,r.teacher2]).filter(Boolean).map(x=>String(x).trim()))].sort((a,b)=>a.localeCompare(b,'ko'));}
+    function opRecordId(r,i){return String(r.id||r.registrationId||[r.date,r.period,r.num,r.name,r.teacher1,r.teacher2,i].join('|'));}
+    function opDate(s){const m=String(s||'').match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:'';}
+    function opCsv(rows){return '\ufeff'+rows.map(row=>row.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');}
+    function opDownload(name,contents,type){const b=new Blob([contents],{type:type||'text/csv;charset=utf-8;'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);}
+    function opBookingsForTeacher(){return opBookings().map((r,i)=>({...r,__key:opRecordId(r,i)})).filter(r=>!opGuidanceTeacher || [r.teacher1,r.teacher2].map(v=>String(v||'').trim()).includes(opGuidanceTeacher)).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.period).localeCompare(String(b.period)));}
+    function opGuidanceSync(){
+      const sel=document.getElementById('opTeacherSelect');if(sel)opGuidanceTeacher=sel.value;
+      opGuidanceSelected='';renderGuidanceOperational();
     }
-    function weeklyIso(d) {
-      return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-    }
-    function weeklyDay(i) {
-      let d = new Date(weeklyWeekStart);d.setDate(d.getDate()+i);return d;
-    }
-    function weeklyKey(day, period, room) {return `${weeklyIso(weeklyWeekStart)}_${day}_${period}_${room}`;}
-    function weeklyCacheKey(){return 'mock_weekly_schedule_'+weeklyIso(weeklyWeekStart);}
-    function weeklyHtml(v) {return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-    function stopWeeklySubscription() {if (weeklyUnsubscribe) {weeklyUnsubscribe();weeklyUnsubscribe=null;}}
-    function subscribeWeeklySchedule(){
-      stopWeeklySubscription();
-      try {weeklyEntries=JSON.parse(localStorage.getItem(weeklyCacheKey())||'{}');}catch(e){weeklyEntries={};}
-      if (!(window.isFirebaseReady && window.dbTools)) return;
-      const expected=weeklyIso(weeklyWeekStart);
-      const {doc,onSnapshot}=window.dbTools;
-      weeklyUnsubscribe=onSnapshot(doc(window.db,'interview_weekly_room_schedule',expected), snapshot=>{
-        if (expected!==weeklyIso(weeklyWeekStart))return;
-        weeklyEntries=snapshot.exists()?(snapshot.data().entries||{}):{};
-        localStorage.setItem(weeklyCacheKey(),JSON.stringify(weeklyEntries));
-        if(state.teacherTab==='weekly')renderWeeklySchedule();
-      }, err=>{console.warn('주간 시간표 불러오기 실패',err); weeklyScheduleMessage('Firebase 동기화 실패: 네트워크 및 보안 규칙을 확인해 주세요.',true);});
-    }
-    function weeklyScheduleMessage(message,error=false){
-      const n=document.getElementById('weeklyMessage');if(!n)return;
-      n.textContent=message;n.className='text-xs '+(error?'text-red-600':'text-slate-500');
-    }
-    function changeWeeklyWeek(offset){
-      let d=new Date(weeklyWeekStart);d.setDate(d.getDate()+offset*7);
-      weeklyWeekStart=d;weeklyWeekManuallySelected=true;
-      subscribeWeeklySchedule();renderWeeklySchedule();
-    }
-    function goToCurrentWeek(){weeklyWeekStart=weekMonday(new Date());weeklyWeekManuallySelected=false;subscribeWeeklySchedule();renderWeeklySchedule();}
-    function renderWeeklySchedule(){
+    function renderGuidanceOperational(){
       const main=document.getElementById('mainContent');if(!main)return;
-      const start=weeklyDay(0),end=weeklyDay(4);
-      const weekdays=['월','화','수','목','금'];
-      let grid=`<div class="weekly-table-wrap rounded-xl border border-slate-200"><table class="weekly-grid"><thead><tr><th style="width:70px">교시</th>${weekdays.map((w,i)=>`<th><div>${w}요일 <span class="text-slate-500 text-xs">${weeklyDay(i).getMonth()+1}/${weeklyDay(i).getDate()}</span></div></th>`).join('')}</tr></thead><tbody>`;
-      WEEKLY_PERIODS.forEach((period,pi)=>{
-        grid+=`<tr class="${period.includes('점심') ? 'weekly-lunch-row' : ''}"><td>${weeklyHtml(period)}</td>`;
-        for(let day=0;day<5;day++){
-          grid+='<td><div class="grid grid-cols-1 gap-1.5">';
-          WEEKLY_ROOMS.forEach((room,ri)=>{
-            const key=weeklyKey(day,pi,ri),entry=weeklyEntries[key]||{};
-            const filled=Boolean(entry.student||entry.teacher);
-            grid+=`<button type="button" onclick="openWeeklySlot(${day},${pi},${ri})" class="weekly-slot ${filled ? (ri === 0 ? 'is-filled room-small' : 'is-filled room-meeting') : ''}" title="${weeklyHtml(room)} - 클릭하여 입력 또는 수정"><span class="room-tag">${ri===0?'소형강의실':'소회의실'}</span>${filled?`<span class="slot-person">학생: ${weeklyHtml(entry.student||'-')}</span><span class="slot-person" style="font-weight:400">교사: ${weeklyHtml(entry.teacher||'-')}</span>`:'<span class="slot-empty">＋ 입력</span>'}</button>`;
-          });
-          grid+='</div></td>';
-        }
-        grid+='</tr>';
-      });
-      grid+='</tbody></table></div>';
-      main.innerHTML=`<section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-4 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl font-bold text-slate-900">주간 모의면접 운영 시간표</h2><p class="text-xs text-slate-500 mt-1">실제 운영 시간·장소 기록용 · 기존 8·9교시 행정 배정과 별개</p></div><div class="flex flex-wrap items-center gap-2"><button onclick="changeWeeklyWeek(-1)" class="border rounded-lg py-2 px-3 text-sm hover:bg-slate-50">◀ 이전 주</button><button onclick="goToCurrentWeek()" class="border rounded-lg py-2 px-3 text-sm font-semibold text-brand-purple hover:bg-purple-50">이번 주</button><button onclick="changeWeeklyWeek(1)" class="border rounded-lg py-2 px-3 text-sm hover:bg-slate-50">다음 주 ▶</button></div></div>
-        <div class="bg-purple-50 text-purple-800 rounded-xl px-4 py-3 font-bold text-sm">${weeklyHtml(weeklyIso(start))} (월) ~ ${weeklyHtml(weeklyIso(end))} (금)</div>
-        <p class="text-xs text-slate-500">칸을 클릭하면 학생명과 교사명을 입력할 수 있습니다. 다음 주 월요일부터는 자동으로 새 빈 시간표가 나타나며, 이전 기록은 주차별로 보관됩니다.</p>
-        ${grid}</section>`;
+      const teachers=opTeacherNames();const regs=opBookingsForTeacher();
+      main.innerHTML=`<div class="opg"><section class="opg-hero"><h2>나의 지도 일지 · 통합</h2><p>기존 면접 예약 자료와 실제 지도 기록을 한곳에서 확인하는 교사용 화면입니다.</p></section>
+      <section class="opg-panel"><div class="opg-layout" style="justify-content:space-between">
+       <div class="opg-layout"><label for="opTeacherSelect">담당 교사</label><select id="opTeacherSelect" onchange="opGuidanceSync()"><option value="">전체 교사</option>${teachers.map(t=>`<option value="${opSafe(t)}" ${opGuidanceTeacher===t?'selected':''}>${opSafe(t)}</option>`).join('')}</select></div>
+       <div class="opg-layout"><span class="opg-muted">예약 기록</span><span class="opg-stat">${regs.length}</span><button type="button" class="opg-btn secondary" onclick="opExportBookingCsv()">예약 목록 CSV</button><button type="button" class="opg-btn" onclick="opExportDraftCsv()">작성 기록 CSV 저장</button></div></div>
+       <p class="opg-info" style="margin-top:15px">예약 기록은 실제 면접 실시 증거가 아닙니다. 아래 편집 내용은 서버에 저장되지 않으며 새로고침하면 사라질 수 있습니다. 실제 실시 사실을 확인한 뒤 작성하고, 반드시 CSV로 내려받아 보관하세요. 운영 중인 예약이나 학생 자료를 수정하지 않습니다.</p></section>
+      <section class="opg-panel"><div class="opg-layout" style="justify-content:space-between;margin-bottom:12px"><h3 style="font-size:18px;font-weight:750">지도 일지 대상 예약</h3><span class="opg-stamp">확인<br>필요</span></div><div class="opg-tablewrap"><table><thead><tr><th>배정일</th><th>교시</th><th>학생</th><th>담당 교사 2명</th><th>대학·학과</th><th>기록 상태</th><th>기록</th></tr></thead><tbody>
+      ${regs.length?regs.map(r=>`<tr><td>${opSafe(r.date)}</td><td>${opSafe(r.period)}교시</td><td>${opSafe(r.num)} ${opSafe(r.name)}</td><td>${opSafe(r.teacher1)} / ${opSafe(r.teacher2)}</td><td>${opSafe(r.univ)} ${opSafe(r.dept)}</td><td>${opGuidanceDrafts.has(r.__key)?'작성 중 · 미검증':'미작성'}</td><td><button type="button" class="opg-btn secondary" data-opid="${opSafe(r.__key)}" onclick="opOpenGuidance(this.dataset.opid)">작성</button></td></tr>`).join(''):`<tr><td colspan="7" style="color:#7b756e;text-align:center;padding:30px">예약 기록이 없습니다. Firebase 연결 및 담당 교사 선택을 확인하세요.</td></tr>`}</tbody></table></div>
+      <div id="opGuidanceEditor" class="opg-editor" hidden></div></section></div>`;
     }
-    function openWeeklySlot(day,period,room){
-      weeklyActiveSlot={day,period,room,week:weeklyIso(weeklyWeekStart)};
-      const key=weeklyKey(day,period,room),entry=weeklyEntries[key]||{};
-      const d=weeklyDay(day);
-      document.getElementById('weeklyModalTitle').textContent=`${d.getMonth()+1}/${d.getDate()} (${['월','화','수','목','금'][day]}) · ${WEEKLY_PERIODS[period]} · ${WEEKLY_ROOMS[room]}`;
-      document.getElementById('weeklyStudent').value=entry.student||'';
-      document.getElementById('weeklyTeacher').value=entry.teacher||'';
-      document.getElementById('weeklyDeleteBtn').classList.toggle('hidden',!entry.student&&!entry.teacher);
-      document.getElementById('weeklyModal').classList.remove('hidden');
-      document.getElementById('weeklyStudent').focus();
+    function opOpenGuidance(id){
+      const r=opBookingsForTeacher().find(x=>x.__key===id);if(!r)return;
+      opGuidanceSelected=id;const v=opGuidanceDrafts.get(id)||{};const box=document.getElementById('opGuidanceEditor');if(!box)return;
+      box.hidden=false;box.innerHTML=`<h3 style="font-weight:750;font-size:17px">실제 지도 기록 작성</h3><p class="opg-muted">${opSafe(r.date)} · ${opSafe(r.num)} ${opSafe(r.name)} · ${opSafe(r.teacher1)} / ${opSafe(r.teacher2)}</p><div class="opg-editor-grid">
+      <label>실제 실시일<input id="opActualDate" type="date" value="${opSafe(v.actualDate||'')}"></label>
+      <label>시작 시간<input id="opStartTime" type="time" value="${opSafe(v.startTime||'')}"></label>
+      <label>종료 시간<input id="opEndTime" type="time" value="${opSafe(v.endTime||'')}"></label>
+      <label class="wide">실제 지도 내용<textarea id="opContent" rows="3" placeholder="실제로 지도한 내용을 작성하세요.">${opSafe(v.content||'')}</textarea></label></div>
+      <div class="opg-layout" style="margin-top:12px"><button class="opg-btn" onclick="opSaveDraft()">임시 기록 반영</button><button class="opg-btn secondary" onclick="opExportDraftCsv()">작성 기록 CSV 저장</button><span class="opg-muted">출결·근무상황과의 최종 대조는 검증기에서 실시</span></div>`;
+      box.scrollIntoView({block:'nearest',behavior:'smooth'});
     }
-    function closeWeeklyModal(){if(weeklySavePending)return;document.getElementById('weeklyModal').classList.add('hidden');weeklyActiveSlot=null;}
-    async function saveWeeklySlot(clear=false){
-      if(!weeklyActiveSlot||weeklySavePending)return;
-      const slot=weeklyActiveSlot,student=clear?'':document.getElementById('weeklyStudent').value.trim(),teacher=clear?'':document.getElementById('weeklyTeacher').value.trim();
-      if(!clear&&!student&&!teacher){alert('학생 이름 또는 교사 이름을 입력해 주세요. 비우려면 삭제 버튼을 이용하세요.');return;}
-      if(clear&&!confirm('이 시간표 칸의 입력 내용을 삭제할까요?'))return;
-      if(slot.week!==weeklyIso(weeklyWeekStart)){alert('표시 주차가 바뀌었습니다. 다시 선택해 주세요.');return;}
-      if(!(window.isFirebaseReady&&window.dbTools)) {alert('Firebase 연결이 확인되지 않아 저장할 수 없습니다. 네트워크를 확인해 주세요.');return;}
-      weeklySavePending=true;
-      const saveButton=document.getElementById('weeklySaveBtn');saveButton.disabled=true;saveButton.textContent='저장 중…';
-      const key=weeklyKey(slot.day,slot.period,slot.room);
-      const updated={...weeklyEntries};
-      if(clear)delete updated[key];else updated[key]={student,teacher};
-      try{
-        const {doc,setDoc,updateDoc,deleteField}=window.dbTools;
-        const weekRef=doc(window.db,'interview_weekly_room_schedule',slot.week);
-        // 다른 선생님이 작성한 다른 칸을 덮어쓰지 않도록 셀별 병합 저장
-        if(clear) {
-          await updateDoc(weekRef, 'entries.'+key, deleteField());
-        } else {
-          await setDoc(weekRef,{entries:{[key]:{student,teacher}},updatedAt:new Date().toISOString()},{merge:true});
-        }
-        weeklyEntries=updated;localStorage.setItem(weeklyCacheKey(),JSON.stringify(updated));
-        document.getElementById('weeklyModal').classList.add('hidden');weeklyActiveSlot=null;
-        renderWeeklySchedule();
-      }catch(err){console.error('주간 시간표 저장 오류',err);alert('저장 실패: Firestore 보안 규칙 또는 연결 상태를 확인해 주세요.');}
-      finally{weeklySavePending=false;saveButton.disabled=false;saveButton.textContent='저장';}
+    function opSaveDraft(){
+      if(!opGuidanceSelected)return;const actualDate=document.getElementById('opActualDate').value,startTime=document.getElementById('opStartTime').value,endTime=document.getElementById('opEndTime').value,content=document.getElementById('opContent').value.trim();
+      if(!actualDate||!startTime||!endTime||!content){alert('실제 실시일·시작·종료·지도 내용을 모두 입력하세요.');return;}
+      if(startTime>=endTime){alert('종료 시각은 시작 시각보다 뒤여야 합니다.');return;}
+      opGuidanceDrafts.set(opGuidanceSelected,{actualDate,startTime,endTime,content});renderGuidanceOperational();
+      alert('화면에 임시 반영했습니다. 서버에는 저장되지 않았습니다. 작성 기록 CSV 저장으로 보관하세요.');
     }
-
-    // 검증기는 별도 HTML 문서로 실행하여 기존 스타일/스크립트 충돌을 방지합니다.
-    function renderTeacherLogVerifierView() {
-      const main = document.getElementById('mainContent');
-      if (!main) return;
-      main.innerHTML = `
-        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <h2 class="font-bold text-slate-900 text-base sm:text-lg"><i class="fa-solid fa-clipboard-check text-brand-purple mr-2"></i>지도 일지 검증기</h2>
-              <p class="text-xs sm:text-sm text-slate-500 mt-1">지도 일지, 교사 근무상황부, 학생 출결 및 타 프로그램 일정을 비교합니다.</p>
-            </div>
-          </div>
-          <iframe
-            title="지도 일지 검증기"
-            src="./지도일지_검증기.html"
-            style="display:block;width:100%;height:min(78vh,1000px);min-height:620px;border:0;background:white"
-            loading="eager"
-            referrerpolicy="no-referrer"
-          ></iframe>
-        </section>`;
+    function opExportBookingCsv(){
+      const rows=[['date','period','num','name','teacher1','teacher2','univ','dept'],...opBookingsForTeacher().map(r=>[r.date,r.period,r.num,r.name,r.teacher1,r.teacher2,r.univ,r.dept])];
+      opDownload('면접배정_지도일지검증용.csv',opCsv(rows));
+    }
+    function opExportDraftCsv(){
+      const rows=[['배정일','배정교시','학번','학생명','교사1','교사2','대학','학과','실제실시일','시작시각','종료시각','실제지도내용','검증상태'],...opBookingsForTeacher().filter(r=>opGuidanceDrafts.has(r.__key)).map(r=>{let v=opGuidanceDrafts.get(r.__key);return [r.date,r.period,r.num,r.name,r.teacher1,r.teacher2,r.univ,r.dept,v.actualDate,v.startTime,v.endTime,v.content,'미검증'];})];
+      if(rows.length===1){alert('작성한 지도 기록이 없습니다.');return;}opDownload('지도일지_임시작성기록.csv',opCsv(rows));
+    }
+    function renderVerifierOperational(){
+      const main=document.getElementById('mainContent');if(!main)return;
+      main.innerHTML=`<div class="opg"><section class="opg-hero"><h2>지도 일지 검증기</h2><p>학교 지도 일지·교사 근무상황·학생 출결·면접 배정을 교차 확인합니다.</p></section>
+      <section class="opg-panel"><div class="opg-layout" style="justify-content:space-between"><p class="opg-muted">기존 운영 예약 자료는 페이지를 새로 열지 않고 이 화면에서 검증기에 전달할 수 있습니다.</p><button class="opg-btn" onclick="opSendBookings()" id="opSendBookingsBtn">현재 예약 ${opBookings().length}건 검증기에 연결</button></div><p class="opg-info" style="margin-top:10px">운영 예약 원본은 수정하지 않습니다. 면접 배정만으로 실제 지도를 했다고 판단하지 않으며, 다른 자료의 검증 결과가 없는 경우 확인 필요로 표시합니다.</p></section>
+      <section class="opg-panel" style="padding:0;overflow:hidden"><iframe id="opVerifierFrame" title="지도 일지 검증기" src="./guidance_verifier_dev.html" onload="opVerifierLoaded=true" referrerpolicy="no-referrer" loading="eager"></iframe></section></div>`;
+      opVerifierLoaded=false;
+    }
+    function opSendBookings(){
+      const frame=document.getElementById('opVerifierFrame');if(!frame||!frame.contentWindow){alert('검증기가 아직 열리지 않았습니다.');return;}
+      if(!opBookings().length){alert('연결할 면접 예약 기록이 없습니다.');return;}
+      const rows=opBookings().map(r=>({date:r.date,period:r.period,num:r.num,name:r.name,teacher1:r.teacher1,teacher2:r.teacher2,univ:r.univ,dept:r.dept}));
+      frame.contentWindow.postMessage({kind:'gangil-booking-import-v1',rows},window.location.origin);
     }
 
     function renderTeacherView() {
+      if (state.teacherTab === 'guidance') { renderGuidanceOperational(); return; }
+      if (state.teacherTab === 'logVerifier') { renderVerifierOperational(); return; }
       if (state.teacherTab === 'calendar') {
         renderTeacherCalendarView();
-      } else if (state.teacherTab === 'weekly') {
-        renderWeeklySchedule();
       } else if (state.teacherTab === 'stats') {
         renderTeacherStatsView();
-      } else if (state.teacherTab === 'logVerifier') {
-        renderTeacherLogVerifierView();
       } else if (state.teacherTab === 'schedule') {
         renderTeacherScheduleView();
       } else if (state.teacherTab === 'admin') {
@@ -2039,67 +1735,6 @@
       container.innerHTML = studentCardsHtml;
     }
 
-    async function saveTeacherAssignmentMode() {
-      const selected = document.querySelector('input[name="teacherAssignmentMode"]:checked')?.value;
-      if (!['experience', 'random'].includes(selected)) return;
-      if (selected === TEACHER_ASSIGNMENT_MODE) { alert('이미 선택된 배정 방식입니다.'); return; }
-      if (!confirm(`면접교사 배정 방식을 [${selected === 'random' ? '전체 무작위' : '경력별'}]로 변경하시겠습니까?\n기존 예약 및 배정은 유지됩니다.`)) return;
-      if (!window.isFirebaseReady || !window.dbTools) {
-        alert('Firebase 연결이 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.'); return;
-      }
-      try {
-        const {doc,setDoc} = window.dbTools;
-        await setDoc(doc(window.db,'interview_settings','teacher_assignment_mode'), {mode:selected});
-        TEACHER_ASSIGNMENT_MODE=selected;
-        localStorage.setItem('interview_teacher_assignment_mode', selected);
-        renderTeacherAdminView();
-        alert('배정 방식이 저장되었습니다. 학생용 예약 정원에도 반영됩니다.');
-      } catch(e) { console.error(e); alert('저장에 실패했습니다. Firestore 권한 및 연결 상태를 확인해 주세요.'); }
-    }
-
-    // 참여 교사를 날짜별로 2명씩 묶습니다. 홀수 인원은 배정하지 않습니다.
-    function createTeacherPairsForDate(dateStr, workload = {}) {
-      const participants=[...new Set(TEACHER_SCHEDULE[dateStr] || [])].filter(t=>ALL_TEACHERS.includes(t));
-      const shuffle = arr => {
-        const result=[...arr];
-        for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
-        return result;
-      };
-      if(TEACHER_ASSIGNMENT_MODE === 'random') {
-        const pool=shuffle(participants);
-        const result=[];
-        while(pool.length>=2) result.push({t1:pool.shift(),t2:pool.shift()});
-        return result;
-      }
-      const sortWorkload=arr=>shuffle(arr).sort((a,b)=>(workload[a]||0)-(workload[b]||0));
-      const senior=sortWorkload(participants.filter(t=>TEACHER_A_GROUP.includes(t)));
-      const junior=sortWorkload(participants.filter(t=>TEACHER_B_GROUP.includes(t)));
-      const result=[];
-      while(senior.length && junior.length) result.push({t1:senior.shift(),t2:junior.shift()});
-      while(senior.length>=2) result.push({t1:senior.shift(),t2:senior.shift()});
-      return result;
-    }
-
-    async function saveStudentCancellationPolicy() {
-      const choice = document.querySelector('input[name="studentCancellationMode"]:checked');
-      if (!choice) return;
-      if (!window.isFirebaseReady || !window.dbTools) {
-        alert('Firebase 연결을 확인한 후 다시 저장해 주세요.');
-        return;
-      }
-      try {
-        const { doc, setDoc } = window.dbTools;
-        await setDoc(doc(window.db, 'interview_settings', 'student_cancellation_policy'), {mode: choice.value});
-        STUDENT_CANCELLATION_MODE = choice.value;
-        localStorage.setItem('interview_student_cancellation_mode', choice.value);
-        renderTeacherAdminView();
-        alert('학생 예약 취소 권한 설정을 저장했습니다.');
-      } catch(err) {
-        console.error('취소 권한 설정 저장 실패', err);
-        alert('설정 저장 실패: Firestore 연결과 권한을 확인해 주세요.');
-      }
-    }
-
     function renderTeacherAdminView() {
       const main = document.getElementById('mainContent');
       if (!main) return;
@@ -2141,40 +1776,6 @@
           <div class="border-b border-slate-100 pb-3.5">
             <h3 class="text-base sm:text-lg font-bold text-slate-900 whitespace-nowrap">🔐 교사 관리자 전용 포털</h3>
             <p class="text-xs text-slate-500 mt-0.5 whitespace-nowrap">학생 PIN 명단 관리, 내년도 면접관 교사진 변경 및 관리자 설정을 지원합니다.</p>
-          </div>
-
-          <div class="bg-violet-50/80 p-4 sm:p-5 rounded-2xl border border-violet-200 space-y-3">
-            <h4 class="font-bold text-sm text-slate-900"><i class="fa-solid fa-people-group text-violet-600 mr-1"></i> 면접교사 2인 1조 배정 방식</h4>
-            <p class="text-xs text-slate-600">배정 방식을 선택하고 저장하세요. 이미 배정된 교사진은 자동으로 바뀌지 않습니다. 이후 자동 배정과 기본 예약 정원에 적용됩니다.</p>
-            <label class="flex items-start gap-2 bg-white border border-violet-100 rounded-xl p-3 cursor-pointer text-xs">
-              <input type="radio" name="teacherAssignmentMode" value="experience" ${TEACHER_ASSIGNMENT_MODE === 'experience' ? 'checked' : ''} class="mt-0.5 accent-violet-600">
-              <span><strong>① 경력별 배정 (기존 방식)</strong><br><span class="text-slate-500">A(고경력) 1명 + B(저경력) 1명 우선 편성 · 기존의 A 잔여 2인 조합 규칙 유지</span></span>
-            </label>
-            <label class="flex items-start gap-2 bg-white border border-violet-100 rounded-xl p-3 cursor-pointer text-xs">
-              <input type="radio" name="teacherAssignmentMode" value="random" ${TEACHER_ASSIGNMENT_MODE === 'random' ? 'checked' : ''} class="mt-0.5 accent-violet-600">
-              <span><strong>② 전체 무작위 배정</strong><br><span class="text-slate-500">경력 구분 없이 날짜별 참여 교사 전원을 섞어 2명씩 편성 · 홀수 인원 1명은 제외</span></span>
-            </label>
-            <div class="flex flex-wrap items-center gap-3">
-              <button onclick="saveTeacherAssignmentMode()" class="bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs px-4 py-2 rounded-xl">배정 방식 저장</button>
-              <span class="text-xs text-slate-600">현재: ${TEACHER_ASSIGNMENT_MODE === 'random' ? '전체 무작위 배정' : '경력별 배정'}</span>
-            </div>
-          </div>
-
-          <div class="bg-sky-50/80 p-4 sm:p-5 rounded-2xl border border-sky-200 space-y-3">
-            <h4 class="font-bold text-sm text-slate-900"><i class="fa-solid fa-lock text-sky-600 mr-1"></i> 학생 면접 예약 취소 권한</h4>
-            <p class="text-xs text-slate-600">학생용 사이트의 직접 취소 가능 여부를 선택합니다. 교사용 수동 취소 기능은 항상 유지됩니다.</p>
-            <label class="flex items-start gap-2 bg-white border border-sky-100 rounded-xl p-3 cursor-pointer text-xs">
-              <input type="radio" name="studentCancellationMode" value="student" ${STUDENT_CANCELLATION_MODE === 'student' ? 'checked' : ''} class="mt-0.5 accent-sky-600">
-              <span><strong>① 학생 직접 취소 허용</strong><span class="block mt-1 text-slate-500">기존 규칙 유지: 면접일까지 7일 이하 남은 예약은 학생이 직접 취소할 수 없습니다.</span></span>
-            </label>
-            <label class="flex items-start gap-2 bg-white border border-sky-100 rounded-xl p-3 cursor-pointer text-xs">
-              <input type="radio" name="studentCancellationMode" value="teacher_only" ${STUDENT_CANCELLATION_MODE === 'teacher_only' ? 'checked' : ''} class="mt-0.5 accent-sky-600">
-              <span><strong>② 교사만 취소 가능</strong><span class="block mt-1 text-slate-500">학생용에서 취소 버튼을 제한합니다. 학생은 담당 교사에게 취소를 요청해야 합니다.</span></span>
-            </label>
-            <div class="flex flex-wrap items-center gap-3">
-              <button onclick="saveStudentCancellationPolicy()" class="bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs px-4 py-2 rounded-xl">취소 권한 저장</button>
-              <span class="text-xs text-slate-600">현재: ${STUDENT_CANCELLATION_MODE === 'teacher_only' ? '교사만 취소 가능' : '학생 직접 취소 허용 (7일 제한 유지)'}</span>
-            </div>
           </div>
 
           <div class="bg-purple-50/60 p-4 sm:p-5 rounded-2xl border border-purple-200 space-y-4">
@@ -2345,219 +1946,7 @@
       renderTeacherListView();
     }
 
-    // 예약 목록: 열 너비 최적화 + 모든 예약 행 높이 통일
-
-    // 실제 대학 면접일은 예약 날짜/교시와 독립적으로 수정한다.
-    function openActualInterviewDateEditor(regId) {
-      const reg = state.regs.find(r => r.id === regId);
-      if (!reg) { alert('예약을 찾을 수 없습니다. 화면을 새로고침해 주세요.'); return; }
-      // 교사 관리자 화면에서 해당 예약의 실제 대학 면접일을 수정합니다.
-      document.getElementById('actualInterviewDateEditorOverlay')?.remove();
-      const overlay = document.createElement('div');
-      overlay.id = 'actualInterviewDateEditorOverlay';
-      overlay.className = 'fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 p-4 no-print';
-      overlay.innerHTML = `
-        <div role="dialog" aria-modal="true" aria-labelledby="actualInterviewDateEditorTitle" class="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl border border-slate-200 space-y-4 text-slate-800">
-          <h3 id="actualInterviewDateEditorTitle" class="font-bold text-lg">대학 실제 면접일 입력·수정</h3>
-          <p id="actualInterviewDateEditorSummary" class="text-sm text-slate-600"></p>
-          <label for="actualInterviewDateEditorInput" class="block text-sm font-semibold">대학 실제 면접일</label>
-          <input id="actualInterviewDateEditorInput" type="date" class="block w-full rounded-xl border border-slate-300 px-3 py-3 text-base focus:outline-none focus:border-indigo-500" />
-          <p class="text-xs text-slate-500">날짜를 지우고 저장하면 ‘미정’으로 표시됩니다. 모의면접 예약 날짜와 교시는 변경되지 않습니다.</p>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeActualInterviewDateEditor()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">취소</button>
-            <button id="actualInterviewDateEditorSave" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold">저장</button>
-          </div>
-        </div>`;
-      document.body.appendChild(overlay);
-      document.getElementById('actualInterviewDateEditorSummary').textContent = `${reg.name} (${reg.num}) · ${reg.univ || ''} ${reg.dept || ''}`;
-      const input = document.getElementById('actualInterviewDateEditorInput');
-      input.value = /^\d{4}-\d{2}-\d{2}$/.test(reg.actualInterviewDate || '') ? reg.actualInterviewDate : '';
-      document.getElementById('actualInterviewDateEditorSave').onclick = () => saveActualInterviewDate(reg.id);
-      overlay.addEventListener('click', event => { if (event.target === overlay) closeActualInterviewDateEditor(); });
-      input.focus();
-    }
-
-    function closeActualInterviewDateEditor() {
-      document.getElementById('actualInterviewDateEditorOverlay')?.remove();
-    }
-
-    function isValidActualInterviewDate(dateString) {
-      if (dateString === '') return true;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return false;
-      const parsed = new Date(dateString + 'T12:00:00Z');
-      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === dateString;
-    }
-
-    async function saveActualInterviewDate(regId) {
-      const reg = state.regs.find(r => r.id === regId);
-      if (!reg) { alert('예약 정보를 찾을 수 없습니다.'); return; }
-      // 교사 관리자 화면에서 해당 예약의 실제 대학 면접일을 수정합니다.
-      const value = document.getElementById('actualInterviewDateEditorInput')?.value || '';
-      if (!isValidActualInterviewDate(value)) { alert('올바른 날짜를 입력해 주세요.'); return; }
-      const btn = document.getElementById('actualInterviewDateEditorSave');
-      if (btn?.disabled) return;
-      if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
-      try {
-        if (!window.isFirebaseReady || !window.dbTools?.updateDoc) throw new Error('Firebase 연결이 준비되지 않았습니다.');
-        const { doc, updateDoc } = window.dbTools;
-        // 기존 예약 데이터의 다른 필드를 덮어쓰지 않도록 부분 업데이트만 수행
-        await updateDoc(doc(window.db, 'interview_registrations', regId), { actualInterviewDate: value });
-        const latest = state.regs.find(r => r.id === regId);
-        if (latest) latest.actualInterviewDate = value;
-        localStorage.setItem('mock_regs', JSON.stringify(state.regs));
-        closeActualInterviewDateEditor();
-        renderTeacherListView();
-        alert('대학 실제 면접일이 저장되었습니다.');
-      } catch (error) {
-        console.error('대학 실제 면접일 저장 실패:', error);
-        alert('날짜를 저장하지 못했습니다. 인터넷 연결과 Firebase 권한을 확인한 후 다시 시도해 주세요.');
-      } finally {
-        if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = '저장'; }
-      }
-    }
-
-    // 정원과 무관하게 교사가 학생의 모의면접 예약을 직접 생성합니다.
-    // 학생용과 동일한 interview_registrations 컬렉션을 사용하여 별도 화면 수정 없이 동기화됩니다.
-    let manualRegistrationSaving = false;
-    function escapeManualText(value) {
-      return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-
-    function openManualRegistrationModal() {
-      if (!STUDENT_LIST.length) {
-        alert('학생 명단이 없습니다. 교사 관리자 전용에서 학생 명단이 Firebase와 동기화되었는지 먼저 확인해 주세요.');
-        return;
-      }
-      document.getElementById('manualRegistrationOverlay')?.remove();
-      const overlay = document.createElement('div');
-      overlay.id = 'manualRegistrationOverlay';
-      overlay.className = 'fixed inset-0 z-[110] bg-slate-900/60 flex items-center justify-center p-3 sm:p-5 overflow-y-auto no-print';
-      overlay.innerHTML = `
-        <div role="dialog" aria-modal="true" aria-labelledby="manualRegTitle" class="bg-white max-w-xl w-full rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4 text-slate-800 my-5 max-h-[94vh] overflow-y-auto">
-          <div class="flex justify-between items-start gap-2 border-b pb-3">
-            <div><h3 id="manualRegTitle" class="font-extrabold text-lg">학생 모의면접 수동 배정</h3>
-              <p class="text-xs text-slate-500 mt-1">정원이 마감된 날짜·교시에도 관리 교사가 직접 등록할 수 있습니다.</p></div>
-            <button type="button" onclick="closeManualRegistrationModal()" aria-label="닫기" class="px-2 py-1 text-slate-500 hover:text-slate-900">✕</button>
-          </div>
-          <div class="space-y-1">
-            <label for="manualStudentSearch" class="font-bold text-xs">학생 검색 (학번 또는 이름)</label>
-            <input id="manualStudentSearch" type="search" placeholder="학번이나 이름 입력" oninput="filterManualStudents()" class="w-full border rounded-lg px-3 py-2 text-sm">
-            <select id="manualStudentSelect" size="4" aria-label="등록할 학생 선택" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" onchange="updateManualRegistrationHint()"></select>
-            <p id="manualStudentHint" class="text-xs text-slate-500"></p>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div class="space-y-1"><label for="manualRegDate" class="font-bold text-xs">모의면접 날짜 *</label><input type="date" id="manualRegDate" required class="w-full border rounded-lg px-2 py-2 text-sm" onchange="updateManualRegistrationHint()"></div>
-            <div class="space-y-1"><label for="manualRegPeriod" class="font-bold text-xs">교시 *</label><select id="manualRegPeriod" class="w-full border rounded-lg px-2 py-2 text-sm" onchange="updateManualRegistrationHint()"><option value="8">8교시</option><option value="9">9교시</option></select></div>
-            <div class="space-y-1"><label for="manualRegUniv" class="font-bold text-xs">지원 대학교 *</label><input id="manualRegUniv" maxlength="100" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="대학교명"></div>
-            <div class="space-y-1"><label for="manualRegDept" class="font-bold text-xs">지원 학과 *</label><input id="manualRegDept" maxlength="100" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="학과명"></div>
-            <div class="space-y-1 col-span-2"><label for="manualRegActualDate" class="font-bold text-xs">대학 실제 면접일 (선택)</label><input type="date" id="manualRegActualDate" class="w-full border rounded-lg px-3 py-2 text-sm"></div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div class="space-y-1"><label for="manualTeacher1" class="font-bold text-xs">담당 교사 1 (선택)</label><select id="manualTeacher1" class="w-full border rounded-lg px-2 py-2 text-sm"></select></div>
-            <div class="space-y-1"><label for="manualTeacher2" class="font-bold text-xs">담당 교사 2 (선택)</label><select id="manualTeacher2" class="w-full border rounded-lg px-2 py-2 text-sm"></select></div>
-            <div class="space-y-1 col-span-2"><label for="manualRegLocation" class="font-bold text-xs">면접 장소</label><select id="manualRegLocation" class="w-full border rounded-lg px-3 py-2 text-sm"><option>3층 소형강의실</option><option>3층 소회의실</option></select></div>
-            <div class="space-y-1 col-span-2"><label for="manualRegNote" class="font-bold text-xs">요청사항 (선택)</label><textarea id="manualRegNote" maxlength="500" rows="2" class="w-full border rounded-lg px-3 py-2 text-sm"></textarea></div>
-          </div>
-          <div class="bg-amber-50 text-amber-800 text-xs p-3 rounded-lg border border-amber-200">관리자 예외 배정은 예약 정원을 늘리지 않습니다. 같은 시간 담당 교사 중복 여부를 확인한 뒤 등록해 주세요. 실제 면접 진행 시간은 별도 주간 운영 시간표에서 관리합니다.</div>
-          <div class="flex justify-end gap-2 border-t pt-3"><button type="button" onclick="closeManualRegistrationModal()" class="bg-slate-100 px-4 py-2 rounded-lg font-bold text-sm">취소</button><button type="button" id="manualRegSaveBtn" onclick="saveManualRegistration()" class="bg-brand-purple text-white px-5 py-2 rounded-lg font-bold text-sm">수동 배정 등록</button></div>
-        </div>`;
-      document.body.appendChild(overlay);
-      overlay.addEventListener('click', e => { if (e.target === overlay) closeManualRegistrationModal(); });
-      const today = new Date();
-      document.getElementById('manualRegDate').value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-      for (const id of ['manualTeacher1', 'manualTeacher2']) {
-        const sel = document.getElementById(id);
-        sel.add(new Option('미배정 (나중에 지정)', ''));
-        ALL_TEACHERS.forEach(name => sel.add(new Option(name, name)));
-      }
-      filterManualStudents();
-      document.getElementById('manualStudentSearch').focus();
-    }
-
-    function closeManualRegistrationModal() {
-      if (!manualRegistrationSaving) document.getElementById('manualRegistrationOverlay')?.remove();
-    }
-    function filterManualStudents() {
-      const keyword = (document.getElementById('manualStudentSearch')?.value || '').trim().toLowerCase();
-      const sel = document.getElementById('manualStudentSelect');
-      if (!sel) return;
-      const previous = sel.value;
-      sel.replaceChildren();
-      STUDENT_LIST.filter(s => String(s.num||'').includes(keyword) || String(s.name||'').toLowerCase().includes(keyword))
-        .sort((a,b) => String(a.num).localeCompare(String(b.num),'ko'))
-        .slice(0,100).forEach(s => sel.add(new Option(`${s.num} · ${s.name}`, String(s.num))));
-      if ([...sel.options].some(o=>o.value===previous)) sel.value=previous;
-      else sel.selectedIndex = -1; // 검색 후 명시적으로 선택
-      updateManualRegistrationHint();
-    }
-    function updateManualRegistrationHint() {
-      const num = document.getElementById('manualStudentSelect')?.value;
-      const label = document.getElementById('manualStudentHint');
-      if (!label) return;
-      if (!num) { label.textContent = '위 목록에서 학생을 선택해 주세요.'; return; }
-      const regs = state.regs.filter(r => String(r.num) === String(num));
-      label.textContent = `현재 등록된 모의면접 ${regs.length}건 / 일반 학생 신청 한도 3건`;
-    }
-
-    async function saveManualRegistration() {
-      if (manualRegistrationSaving) return;
-      const num = document.getElementById('manualStudentSelect')?.value;
-      const student = STUDENT_LIST.find(s => String(s.num) === String(num));
-      const date = document.getElementById('manualRegDate')?.value;
-      const period = Number(document.getElementById('manualRegPeriod')?.value);
-      const univ = document.getElementById('manualRegUniv')?.value.trim();
-      const dept = document.getElementById('manualRegDept')?.value.trim();
-      const actualInterviewDate = document.getElementById('manualRegActualDate')?.value || '';
-      const teacher1 = document.getElementById('manualTeacher1')?.value || '';
-      const teacher2 = document.getElementById('manualTeacher2')?.value || '';
-      const location = document.getElementById('manualRegLocation')?.value || '3층 소형강의실';
-      const note = document.getElementById('manualRegNote')?.value.trim() || '';
-      if (!student) { alert('학생을 검색한 뒤 목록에서 선택해 주세요.'); return; }
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '') || ![8,9].includes(period)) { alert('모의면접 날짜와 교시를 확인해 주세요.'); return; }
-      if (!univ || !dept) { alert('지원 대학교와 학과를 입력해 주세요.'); return; }
-      if (teacher1 && teacher2 && teacher1 === teacher2) { alert('같은 교사를 두 명의 면접관으로 지정할 수 없습니다.'); return; }
-      const id = `${date}_${period}_${student.num}`;
-      if (state.regs.some(r => r.id===id || (String(r.num)===String(student.num) && r.date===date && Number(r.period)===period))) {
-        alert('해당 학생은 이미 같은 날짜·교시에 예약되어 있습니다.'); return;
-      }
-      const studentRegs = state.regs.filter(r => String(r.num)===String(student.num));
-      if (studentRegs.length >= 3 && !confirm(`이 학생의 예약이 이미 ${studentRegs.length}건입니다. 일반 예약 한도(3건)를 초과하여 관리자 예외 배정하시겠습니까?`)) return;
-      const conflicts = state.regs.filter(r => r.date===date && Number(r.period)===period && [teacher1, teacher2].some(t => t && [r.teacher1, r.teacher2].includes(t)));
-      if (conflicts.length && !confirm(`선택한 담당 교사가 같은 날짜·교시에 이미 ${conflicts.length}건 배정되어 있습니다. 중복 배정을 허용하고 계속하시겠습니까?`)) return;
-      const teamNames = [teacher1,teacher2].filter(Boolean).join(' / ') || '미배정';
-      if (!confirm(`${student.name} (${student.num})\n${date} · ${period}교시\n${univ} / ${dept}\n담당 교사: ${teamNames}\n\n정원을 초과하더라도 수동으로 예약을 등록하시겠습니까?`)) return;
-      if (!(window.isFirebaseReady && window.dbTools?.runTransaction)) { alert('Firebase 연결이 준비되지 않았습니다. 연결 상태를 확인해 주세요.'); return; }
-      const saveBtn = document.getElementById('manualRegSaveBtn');
-      manualRegistrationSaving = true;
-      if (saveBtn) { saveBtn.disabled=true; saveBtn.textContent='등록 중...'; }
-      try {
-        const { doc, runTransaction } = window.dbTools;
-        const regData = { id, date, period, num: String(student.num), name: student.name,
-          pin: String(student.pin||''), univ, dept, actualInterviewDate, note, status:'대기',
-          teacher1, teacher2, location, createdAt:new Date().toLocaleString('ko-KR'),
-          registrationSource:'teacher_manual' };
-        await runTransaction(window.db, async transaction => {
-          const ref = doc(window.db,'interview_registrations',id);
-          const existing = await transaction.get(ref);
-          if (existing.exists()) throw new Error('ALREADY_EXISTS');
-          transaction.set(ref,regData);
-        });
-        if (!state.regs.some(r=>r.id===id)) state.regs.push(regData);
-        localStorage.setItem('mock_regs',JSON.stringify(state.regs));
-        document.getElementById('manualRegistrationOverlay')?.remove();
-        // 방금 등록한 예약이 지난 일정 접기/날짜 필터로 숨겨지지 않도록 선택 날짜 표시
-        state.dateFilter=date; state.isTodayOnly=false;
-        renderTeacherListView();
-        alert(`${student.name} 학생의 예약을 수동 배정했습니다. 학생용 '나의 신청 내역'에도 표시됩니다.`);
-      } catch(err) {
-        console.error('수동 예약 저장 오류:',err);
-        alert(String(err?.message||'').includes('ALREADY_EXISTS') ? '해당 학생의 같은 날짜·교시 예약이 이미 존재합니다. 새로고침 후 확인해 주세요.' : '예약 저장에 실패했습니다. Firebase 연결 및 접근 권한을 확인해 주세요.');
-      } finally {
-        manualRegistrationSaving=false;
-        if (saveBtn && saveBtn.isConnected) { saveBtn.disabled=false; saveBtn.textContent='수동 배정 등록'; }
-      }
-    }
-
+    // ★ [테이블 가로 스크롤 overflow-x-auto & 여유폭 설정 적용] ★
     function renderTeacherListView() {
       const main = document.getElementById('mainContent');
       if (!main) return;
@@ -2569,9 +1958,7 @@
       const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const todayRegsCount = state.regs.filter(r => r.date === todayStr).length;
 
-      // 검색·날짜 필터를 먼저 적용한 뒤 지난 일정 접기 여부를 반영한다.
-      // 과거 날짜를 드롭다운에서 직접 선택했다면 접힌 상태에서도 해당 날짜를 표시한다.
-      const matchingRegs = state.regs.filter(r => {
+      const filteredRegs = state.regs.filter(r => {
         if (state.isTodayOnly && r.date !== todayStr) return false;
         if (state.dateFilter && r.date !== state.dateFilter) return false;
 
@@ -2580,18 +1967,15 @@
         return (r.name || '').toLowerCase().includes(kw) ||
                (r.univ || '').toLowerCase().includes(kw) ||
                (r.dept || '').toLowerCase().includes(kw) ||
-               String(r.num || '').includes(kw);
+               (r.num || '').includes(kw);
       });
-      const hidePast = !state.showPastReservations && !state.dateFilter;
-      const hiddenPastCount = hidePast ? matchingRegs.filter(r => r.date && r.date < todayStr).length : 0;
-      const filteredRegs = hidePast ? matchingRegs.filter(r => !r.date || r.date >= todayStr) : matchingRegs;
 
       let tableRows = filteredRegs.map((r, idx) => {
         const isEditing = state.editingTeacherId === r.id || (!r.teacher1 && !r.teacher2);
         const availList = TEACHER_SCHEDULE[r.date] || ALL_TEACHERS;
 
-        const availA = TEACHER_ASSIGNMENT_MODE === 'random' ? [...new Set(availList)] : availList.filter(t => TEACHER_A_GROUP.includes(t));
-        const availB = TEACHER_ASSIGNMENT_MODE === 'random' ? [...new Set(availList)] : availList.filter(t => TEACHER_B_GROUP.includes(t));
+        const availA = availList.filter(t => TEACHER_A_GROUP.includes(t));
+        const availB = availList.filter(t => TEACHER_B_GROUP.includes(t));
         
         let teacherCellHtml = '';
         if (isEditing) {
@@ -2599,23 +1983,23 @@
           const t2Options = availB.map(t => `<option value="${t}" ${r.teacher2 === t ? 'selected' : ''}>${t}</option>`).join('');
 
           teacherCellHtml = `
-            <div class="teacher-actions">
-              <select id="t1Input_${r.id}" class="px-1 py-0.5 text-[10px] border border-slate-300 rounded focus:outline-none bg-white">
+            <div class="flex items-center justify-center space-x-0.5 whitespace-nowrap">
+              <select id="t1Input_${r.id}" class="w-16 px-1 py-0.5 text-[10px] border border-slate-300 rounded focus:outline-none bg-white">
                 <option value="">A교사</option>
                 ${t1Options}
               </select>
-              <select id="t2Input_${r.id}" class="px-1 py-0.5 text-[10px] border border-slate-300 rounded focus:outline-none bg-white">
+              <select id="t2Input_${r.id}" class="w-16 px-1 py-0.5 text-[10px] border border-slate-300 rounded focus:outline-none bg-white">
                 <option value="">B교사</option>
                 ${t2Options}
               </select>
-              <button onclick="saveTeachers('${r.id}')" class="bg-brand-purple text-white px-1.5 py-0.5 rounded text-[10px] font-bold">저장</button>
+              <button onclick="saveTeachers('${r.id}')" class="bg-brand-purple text-white px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap">저장</button>
             </div>
           `;
         } else {
           teacherCellHtml = `
-            <div class="teacher-actions">
-              ${r.teacher1 ? `<span class="teacher-chip bg-amber-100 text-amber-800 font-bold text-[10px]">${r.teacher1}</span>` : ''}
-              ${r.teacher2 ? `<span class="teacher-chip bg-blue-100 text-blue-800 font-bold text-[10px]">${r.teacher2}</span>` : ''}
+            <div class="flex items-center justify-center space-x-1 whitespace-nowrap">
+              ${r.teacher1 ? `<span class="bg-amber-100 text-amber-800 px-1 py-0.5 rounded font-bold text-[10px]">${r.teacher1}</span>` : ''}
+              ${r.teacher2 ? `<span class="bg-blue-100 text-blue-800 px-1 py-0.5 rounded font-bold text-[10px]">${r.teacher2}</span>` : ''}
               <button onclick="enableTeacherEdit('${r.id}')" class="text-slate-400 hover:text-brand-purple text-[10px] underline ml-0.5">수정</button>
             </div>
           `;
@@ -2629,42 +2013,40 @@
 
         const preQCount = (r.preQuestions || []).length;
         const isTodayRow = r.date === todayStr;
-        const isPastRow = Boolean(r.date && r.date < todayStr);
 
         return `
-          <tr class="${isPastRow ? 'past-reservation-row ' : ''}border-b border-slate-100 hover:bg-slate-50 text-slate-700 ${isTodayRow ? 'bg-amber-50/30 font-semibold' : ''}">
-            <td class="font-semibold text-slate-500 text-center">${idx + 1}</td>
-            <td class="font-bold ${isTodayRow ? 'text-brand-orange' : 'text-brand-navy'} text-center">${String(r.date || "").slice(5)} ${isTodayRow ? '⭐' : ''}</td>
-            <td class="text-center font-semibold text-slate-700" title="${r.actualInterviewDate || '미입력'}"><div class="flex items-center justify-center gap-1 whitespace-nowrap"><span>${r.actualInterviewDate ? r.actualInterviewDate.slice(5).replace('-', '/') : '-'}</span><button type="button" onclick="openActualInterviewDateEditor('${r.id}')" aria-label="대학 실제 면접일 수정" title="대학 실제 면접일 수정" class="text-brand-purple hover:text-indigo-900" style="font-size:13px;white-space:nowrap">✎</button></div></td>
-            <td class="font-bold text-brand-purple text-center">${r.period}교시 <button onclick="promptMoveReservation('${r.id}')" title="교시 변경" class="text-slate-500 text-[10px]" style="white-space:nowrap">↔</button></td>
-            <td class="font-semibold text-center">${r.num}</td>
-            <td class="font-bold text-slate-900 text-center">${r.name}</td>
-            <td class="text-center " title="${r.univ}"><span class="cell-two-lines">${r.univ}</span></td>
-            <td class="text-center " title="${r.dept}"><span class="cell-two-lines">${r.dept}</span></td>
-            <td class="text-center text-slate-500" title="${r.note || '-'}"><span class="cell-single-line">${r.note || '-'}</span></td>
-            <td class="text-center">
-              <button onclick="toggleStudentStatus('${r.id}')" class="px-2 py-0.5 rounded-full font-bold text-[10px] border transition-all ${statusStyle}">
+          <tr class="border-b border-slate-100 hover:bg-slate-50 text-[11px] text-slate-700 ${isTodayRow ? 'bg-amber-50/30 font-semibold' : ''}">
+            <td class="py-2.5 px-2 font-semibold text-slate-500 text-center whitespace-nowrap">${idx + 1}</td>
+            <td class="py-2.5 px-2 font-bold ${isTodayRow ? 'text-brand-orange' : 'text-brand-navy'} text-center whitespace-nowrap">${r.date} ${isTodayRow ? '⭐' : ''}</td>
+            <td class="py-2.5 px-2 font-bold text-brand-purple text-center whitespace-nowrap">${r.period}교시</td>
+            <td class="py-2.5 px-2 font-semibold text-center whitespace-nowrap">${r.num}</td>
+            <td class="py-2.5 px-2 font-bold text-slate-900 text-center whitespace-nowrap">${r.name}</td>
+            <td class="py-2.5 px-2 text-center truncate max-w-[85px]" title="${r.univ}">${r.univ}</td>
+            <td class="py-2.5 px-2 text-center truncate max-w-[85px]" title="${r.dept}">${r.dept}</td>
+            <td class="py-2.5 px-2 text-center truncate max-w-[65px] text-slate-500" title="${r.note || '-'}">${r.note || '-'}</td>
+            <td class="py-2.5 px-2 text-center whitespace-nowrap">
+              <button onclick="toggleStudentStatus('${r.id}')" class="px-2 py-0.5 rounded-full font-bold text-[10px] border transition-all ${statusStyle} whitespace-nowrap">
                 ${r.status || '대기'}
               </button>
             </td>
-            <td class="text-center">
-              <div class="reservation-actions">
-                <button onclick="openPreQuestionsModal('${r.id}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold border border-amber-200 text-[10px]">
+            <td class="py-2.5 px-2 text-center whitespace-nowrap">
+              <div class="flex items-center justify-center space-x-1">
+                <button onclick="openPreQuestionsModal('${r.id}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold border border-amber-200 text-[10px] whitespace-nowrap">
                   ❓질문(${preQCount})
                 </button>
                 <button onclick="printSingleStudentPreQuestions('${r.id}')" class="text-indigo-600 hover:text-indigo-800 text-[10px] font-bold underline" title="질문지 인쇄">🖨️</button>
               </div>
             </td>
-            <td class="text-center">${teacherCellHtml}</td>
-            <td class="text-center">
-              <input type="text" value="${r.location || '3층 소형강의실'}" onchange="updateLocation('${r.id}', this.value)" class="location-field text-[10px] text-center border border-slate-200 rounded focus:border-brand-purple">
+            <td class="py-2.5 px-2 text-center whitespace-nowrap">${teacherCellHtml}</td>
+            <td class="py-2.5 px-2 text-center whitespace-nowrap">
+              <input type="text" value="${r.location || '3학년 교무실'}" onchange="updateLocation('${r.id}', this.value)" class="w-24 px-1.5 py-0.5 text-[10px] text-center border border-slate-200 rounded focus:border-brand-purple">
             </td>
-            <td class="text-center">
-              <div class="reservation-actions">
-                <button onclick="openOnlineEvalModal('${r.id}')" class="bg-brand-purple text-white hover:bg-brand-purple/90 px-2 py-1 rounded-lg text-[10px] font-bold shadow-sm">
+            <td class="py-2.5 px-3 text-center whitespace-nowrap min-w-[110px]">
+              <div class="flex items-center justify-center space-x-1.5">
+                <button onclick="openOnlineEvalModal('${r.id}')" class="bg-brand-purple text-white hover:bg-brand-purple/90 px-2 py-1 rounded-lg text-[10px] font-bold shadow-sm whitespace-nowrap">
                   📝 평가지
                 </button>
-                <button onclick="deleteRegistration('${r.id}')" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-2 py-1 rounded-lg text-[10px] font-bold shadow-sm transition-all">
+                <button onclick="deleteRegistration('${r.id}')" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-2 py-1 rounded-lg text-[10px] font-bold shadow-sm transition-all whitespace-nowrap">
                   취소
                 </button>
               </div>
@@ -2674,24 +2056,21 @@
       }).join('');
 
       if (filteredRegs.length === 0) {
-        tableRows = `<tr><td colspan="14" class="py-8 text-center text-xs text-slate-400">${hiddenPastCount > 0 ? `지난 일정 ${hiddenPastCount}건이 접혀 있습니다. 위의 ‘지난 일정 펼치기’를 눌러 확인하세요.` : '검색 조건에 맞는 학생 신청 내역이 없습니다.'}</td></tr>`;
+        tableRows = `<tr><td colspan="13" class="py-8 text-center text-xs text-slate-400 whitespace-nowrap">검색 조건에 맞는 학생 신청 내역이 없습니다.</td></tr>`;
       }
 
       main.innerHTML = `
         <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4 sm:space-y-5">
           <div class="flex justify-between items-center border-b border-slate-100 pb-3.5 flex-wrap gap-2 sm:gap-3">
             <div>
-              <h3 class="text-base sm:text-lg font-bold text-slate-900">면접 예약 현황 및 온라인 직접 평가</h3>
-              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">실시간 면접 신청 현황 및 현장 평가 입력 (총 ${filteredRegs.length}건)</p>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 whitespace-nowrap">면접 예약 현황 및 온라인 직접 평가</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 whitespace-nowrap">실시간 면접 신청 현황 및 현장 평가 입력 (총 ${filteredRegs.length}건)</p>
             </div>
             <div class="flex items-center space-x-1.5 flex-wrap gap-1.5">
-              <button type="button" onclick="openManualRegistrationModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-sm transition-all whitespace-nowrap">
-                <i class="fa-solid fa-user-plus mr-1"></i> 학생 수동 배정
-              </button>
-              <button onclick="openSmsModal()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl font-bold shadow-sm transition-all">
+              <button onclick="openSmsModal()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl font-bold shadow-sm transition-all whitespace-nowrap">
                 📱 SMS 안내문 복사
               </button>
-              <button onclick="printEvaluationSheet()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl font-bold shadow-sm transition-all">
+              <button onclick="printEvaluationSheet()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl font-bold shadow-sm transition-all whitespace-nowrap">
                 📄 평가 기록지 전체 인쇄
               </button>
               <div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
@@ -2699,18 +2078,18 @@
                   <option value="">날짜 선택</option>
                   ${dateSelectOptions}
                 </select>
-                <button onclick="const d=document.getElementById('targetAssignDate').value; if(d) printDatePreQuestions(d); else alert('날짜를 먼저 선택해주세요.');" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-2 py-1 rounded-lg font-bold transition-all" title="선택한 날짜 사전질문지 출력">
+                <button onclick="const d=document.getElementById('targetAssignDate').value; if(d) printDatePreQuestions(d); else alert('날짜를 먼저 선택해주세요.');" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-2 py-1 rounded-lg font-bold transition-all whitespace-nowrap" title="선택한 날짜 사전질문지 출력">
                   질문지 인쇄
                 </button>
-                <button onclick="const d=document.getElementById('targetAssignDate').value; if(d) assignRandomTeachersForDate(d); else alert('날짜를 먼저 선택해주세요.');" class="bg-brand-orange hover:bg-brand-orangeHover text-white text-xs px-2 py-1 rounded-lg font-bold transition-all">
+                <button onclick="const d=document.getElementById('targetAssignDate').value; if(d) assignRandomTeachersForDate(d); else alert('날짜를 먼저 선택해주세요.');" class="bg-brand-orange hover:bg-brand-orangeHover text-white text-xs px-2 py-1 rounded-lg font-bold transition-all whitespace-nowrap">
                   균등배정
                 </button>
               </div>
 
-              <button onclick="autoAssignRandomTeachers()" class="bg-brand-purple hover:bg-brand-purple/90 text-white text-xs px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl font-bold shadow-sm transition-all">
+              <button onclick="autoAssignRandomTeachers()" class="bg-brand-purple hover:bg-brand-purple/90 text-white text-xs px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl font-bold shadow-sm transition-all whitespace-nowrap">
                 <i class="fa-solid fa-shuffle mr-1"></i> 전체 배정
               </button>
-              <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl font-bold shadow-sm transition-all">
+              <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl font-bold shadow-sm transition-all whitespace-nowrap">
                 <i class="fa-solid fa-file-excel mr-1"></i> 엑셀
               </button>
             </div>
@@ -2723,7 +2102,7 @@
             </div>
 
             <div class="flex items-center space-x-2 flex-wrap gap-1.5">
-              <button onclick="toggleTodayOnlyFilter()" class="text-xs font-bold px-3 py-1.5 rounded-xl border transition-all ${state.isTodayOnly ? 'bg-brand-orange text-white border-brand-orange shadow-sm ring-2 ring-brand-orange/30' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+              <button onclick="toggleTodayOnlyFilter()" class="text-xs font-bold px-3 py-1.5 rounded-xl border transition-all whitespace-nowrap ${state.isTodayOnly ? 'bg-brand-orange text-white border-brand-orange shadow-sm ring-2 ring-brand-orange/30' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
                 📅 오늘 면접 (${todayRegsCount}명) ${state.isTodayOnly ? '✓' : ''}
               </button>
 
@@ -2732,33 +2111,28 @@
                 ${dateSelectOptions}
               </select>
 
-              <button id="pastScheduleToggle" type="button" onclick="togglePastReservations()" aria-expanded="${state.showPastReservations}" class="text-xs font-bold px-3 py-1.5 rounded-xl border transition-all whitespace-nowrap ${state.showPastReservations ? 'bg-brand-purpleLight text-brand-purple border-brand-purple/30' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
-                <i class="fa-solid fa-chevron-down past-chevron mr-1"></i> 지난 일정 ${state.showPastReservations ? '접기' : '펼치기'}${hiddenPastCount > 0 ? ` (${hiddenPastCount}건 숨김)` : ''}
-              </button>
-              <span class="text-xs text-slate-500 pl-1" id="teacherSearchResultCount">결과: <strong>${filteredRegs.length}건</strong></span>
+              <span class="text-xs text-slate-500 whitespace-nowrap pl-1" id="teacherSearchResultCount">결과: <strong>${filteredRegs.length}건</strong></span>
             </div>
           </div>
 
-          <!-- 모든 열을 화면 폭에 맞추고 각 행의 높이를 동일하게 유지 -->
-          <div id="pastScheduleTableWrap" class="w-full min-w-0 rounded-xl border border-slate-200 overflow-hidden">
-            <table class="reservation-fit-table">
-              <colgroup><col style="width:3%"><col style="width:6%"><col style="width:6%"><col style="width:4%"><col style="width:5%"><col style="width:5%"><col style="width:8%"><col style="width:8%"><col style="width:6%"><col style="width:5%"><col style="width:8%"><col style="width:16%"><col style="width:9%"><col style="width:11%"></colgroup>
+          <!-- 테이블에 가로 스크롤(overflow-x-auto & min-w-max) 적용하여 잘림 차단 -->
+          <div class="w-full rounded-xl border border-slate-200 overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse min-w-[1050px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600">
-                  <th class="text-center">No</th>
-                  <th class="text-center">희망일</th>
-                  <th class="text-center">대학 면접일</th>
-                  <th class="text-center">교시</th>
-                  <th class="text-center">학번</th>
-                  <th class="text-center">이름</th>
-                  <th class="text-center">지원 대학교</th>
-                  <th class="text-center">지원 학과</th>
-                  <th class="text-center">요청사항</th>
-                  <th class="text-center">상태</th>
-                  <th class="text-center">사전질문</th>
-                  <th class="text-center">담당 교사(A/B)</th>
-                  <th class="text-center">면접 장소</th>
-                  <th class="text-center">관리</th>
+                  <th class="py-2.5 px-2 text-center whitespace-nowrap">No</th>
+                  <th class="py-2.5 px-2 text-center whitespace-nowrap">희망일</th>
+                  <th class="py-2.5 px-2 text-center whitespace-nowrap">교시</th>
+                  <th class="py-2.5 px-2 text-center whitespace-nowrap">학번</th>
+                  <th class="py-2.5 px-2 text-center whitespace-nowrap">이름</th>
+                  <th class="py-2.5 px-2 text-center whitespace-nowrap">지원 대학교</th>
+                  <th class="py-2.5 px-2 text-center whitespace-nowrap">지원 학과</th>
+                  <th class="py-2.5 px-2 text-center whitespace-nowrap">요청사항</th>
+                  <th class="py-2.5 px-2 text-center whitespace-nowrap">상태</th>
+                  <th class="py-2.5 px-2 text-center whitespace-nowrap">사전질문</th>
+                  <th class="py-2.5 px-2 text-center whitespace-nowrap">담당 교사(A/B)</th>
+                  <th class="py-2.5 px-2 text-center whitespace-nowrap">면접 장소</th>
+                  <th class="py-2.5 px-3 text-center whitespace-nowrap">관리</th>
                 </tr>
               </thead>
               <tbody>
@@ -2768,61 +2142,6 @@
           </div>
         </section>
       `;
-    }
-
-    let pastScheduleAnimating = false;
-    async function togglePastReservations() {
-      if (pastScheduleAnimating) return;
-      const oldWrap = document.getElementById('pastScheduleTableWrap');
-      const expand = !state.showPastReservations;
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!oldWrap || reduceMotion || !oldWrap.animate) {
-        state.showPastReservations = expand;
-        renderTeacherListView();
-        return;
-      }
-
-      pastScheduleAnimating = true;
-      try {
-        // 접는 경우 기존 과거 예약부터 부드럽게 사라지게 한다.
-        if (!expand) {
-          const leaving = [...oldWrap.querySelectorAll('tr.past-reservation-row')];
-          leaving.forEach(row => row.classList.add('past-row-leave'));
-          if (leaving.length) await new Promise(resolve => setTimeout(resolve, 155));
-        }
-        const oldHeight = oldWrap.getBoundingClientRect().height;
-        state.showPastReservations = expand;
-        renderTeacherListView();
-        const newWrap = document.getElementById('pastScheduleTableWrap');
-        if (!newWrap) return;
-        const newHeight = newWrap.getBoundingClientRect().height;
-        newWrap.style.height = `${oldHeight}px`;
-        newWrap.style.overflow = 'hidden';
-        // 레이아웃을 확정한 뒤 실제 높이를 애니메이션으로 변화시킨다.
-        void newWrap.offsetHeight;
-        const slide = newWrap.animate(
-          [{ height:`${oldHeight}px` }, { height:`${newHeight}px` }],
-          { duration:520, easing:'cubic-bezier(.22,1,.36,1)' }
-        );
-        newWrap.style.height = `${newHeight}px`;
-        if (expand) {
-          const rows = [...newWrap.querySelectorAll('tr.past-reservation-row')];
-          rows.forEach((row,i) => {
-            row.style.animationDelay = `${Math.min(i, 10)*38}ms`;
-            row.classList.add('past-row-enter');
-          });
-        }
-        await slide.finished.catch(() => {});
-        if (newWrap.isConnected) {
-          newWrap.style.height = '';
-          newWrap.querySelectorAll('.past-row-enter').forEach(row => {
-            row.classList.remove('past-row-enter');
-            row.style.animationDelay = '';
-          });
-        }
-      } finally {
-        pastScheduleAnimating = false;
-      }
     }
 
     function toggleTodayOnlyFilter() {
@@ -2947,204 +2266,6 @@
       );
     }
 
-    // 통계 화면은 인쇄 CSS에서 숨겨지므로 별도의 인쇄 영역을 먼저 생성합니다.
-    function printTeacherStatsReport() {
-      const area = document.getElementById('printArea');
-      if (!area) { alert('인쇄 영역을 찾을 수 없습니다.'); return; }
-
-      const regs = state.regs || [];
-      const teacherMap = new Map();
-      regs.forEach(r => {
-        [...new Set([r.teacher1, r.teacher2].filter(Boolean))].forEach(name => {
-          if (!teacherMap.has(name)) teacherMap.set(name, []);
-          teacherMap.get(name).push(r);
-        });
-      });
-      const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-      const total = regs.length;
-      const completed = regs.filter(r => r.status === '완료').length;
-      const reviews = regs.filter(r => r.feedback).length;
-      const absent = regs.filter(r => r.status === '불참').length;
-      const now = new Date();
-      const generated = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
-      const sortedTeachers = [...teacherMap.entries()].sort((a,b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'ko'));
-      const summaryRows = sortedTeachers.map(([name, assigned], idx) => `
-        <tr><td>${idx+1}</td><td>${escapeHtml(name)}</td>
-        <td>${TEACHER_A_GROUP.includes(name) ? 'A그룹' : TEACHER_B_GROUP.includes(name) ? 'B그룹' : '기타'}</td>
-        <td>${assigned.length}</td><td>${assigned.filter(r=>r.status==='완료').length}</td>
-        <td>${assigned.filter(r=>r.status==='불참').length}</td></tr>`).join('');
-      const detailSections = sortedTeachers.map(([name, assigned]) => `
-        <section class="stats-teacher-detail">
-          <h3>${escapeHtml(name)} 선생님 · 배정 ${assigned.length}건</h3>
-          <table><thead><tr><th>날짜</th><th>교시</th><th>학번</th><th>학생</th><th>대학 / 학과</th><th>상태</th></tr></thead>
-          <tbody>${assigned.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)) || Number(a.period)-Number(b.period)).map(r=>`
-            <tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.period)}</td><td>${escapeHtml(r.num)}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml([r.univ,r.dept].filter(Boolean).join(' / '))}</td><td>${escapeHtml(r.status || '대기')}</td></tr>`).join('')}</tbody></table>
-        </section>`).join('');
-
-      area.innerHTML = `
-        <div id="teacherStatsPrintable" class="stats-print-report">
-          <style>
-            @media print {
-              @page { size:A4 portrait; margin:14mm; }
-              #printArea { padding:0!important; font-family:Arial,'Pretendard',sans-serif; color:#111827; }
-              .stats-print-report { font-size:11px; line-height:1.45; }
-              .stats-print-report h1 { font-size:20px; font-weight:800; text-align:center; margin:0 0 8px; }
-              .stats-print-report h2 { font-size:14px; font-weight:700; margin:20px 0 8px; }
-              .stats-print-report h3 { font-size:12px; font-weight:700; margin:15px 0 6px; }
-              .stats-print-report .report-subtitle { text-align:center; padding-bottom:12px; border-bottom:2px solid #334155; }
-              .stats-print-report table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:10px; }
-              .stats-print-report th,.stats-print-report td { border:1px solid #cbd5e1; padding:5px 6px; text-align:left; overflow-wrap:anywhere; }
-              .stats-print-report th { background:#edf2f7!important; font-weight:700; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-              .stats-print-report tr { break-inside:avoid; }
-              .stats-print-report .stats-teacher-detail { break-inside:auto; }
-              .stats-print-report .metric-summary { display:flex; gap:8px; margin:16px 0; }
-              .stats-print-report .metric-summary div { flex:1; border:1px solid #cbd5e1; border-radius:5px; padding:10px; text-align:center; }
-              .stats-print-report .metric-summary strong { display:block; font-size:16px; margin-top:4px; }
-            }
-          </style>
-          <h1>2026학년도 모의면접 운영 종합 결과 보고서</h1>
-          <p class="report-subtitle">강일여자고등학교 3학년부 · 출력일: ${generated}</p>
-          <div class="metric-summary">
-            <div>총 예약 신청<strong>${total}건</strong></div>
-            <div>면접 실시 완료<strong>${completed}건</strong></div>
-            <div>학생 후기 작성<strong>${reviews}건</strong></div>
-            <div>미진행 / 불참<strong>${absent}건</strong></div>
-          </div>
-          <h2>1. 면접교사별 배정 통계</h2>
-          ${sortedTeachers.length ? `<table><thead><tr><th>No</th><th>담당 교사</th><th>교사 그룹</th><th>배정</th><th>완료</th><th>불참</th></tr></thead><tbody>${summaryRows}</tbody></table>` : '<p>배정된 면접교사가 없습니다.</p>'}
-          <h2>2. 교사별 담당 학생 상세 내역</h2>
-          ${detailSections || '<p>담당 학생 내역이 없습니다.</p>'}
-        </div>`;
-
-      // 다른 평가지 인쇄 기능에는 영향을 주지 않도록 이 보고서만 출력 후 정리합니다.
-      const cleanup = () => {
-        if (area.querySelector('#teacherStatsPrintable')) area.innerHTML = '';
-        window.removeEventListener('afterprint', cleanup);
-      };
-      window.addEventListener('afterprint', cleanup);
-      window.print();
-    }
-
-    // 교사별 통계: 클릭한 개별 예약의 상세 정보 (동일 학생의 여러 예약 구분)
-    function openTeacherStatsStudentDetail(regIndex, teacherNameEncoded) {
-      const reg = state.regs[Number(regIndex)];
-      if (!reg) { alert('예약 정보를 찾을 수 없습니다. 목록을 다시 확인해 주세요.'); return; }
-      const teacher = decodeURIComponent(teacherNameEncoded || '');
-      if (reg.teacher1 !== teacher && reg.teacher2 !== teacher) {
-        alert('선택한 교사의 담당 예약이 아닙니다.'); return;
-      }
-      const partner = reg.teacher1 === teacher ? reg.teacher2 : reg.teacher1;
-      document.getElementById('teacherStatsStudentOverlay')?.remove();
-      const overlay = document.createElement('div');
-      overlay.id = 'teacherStatsStudentOverlay';
-      overlay.className = 'fixed inset-0 z-[130] bg-slate-900/60 flex items-center justify-center p-4 no-print';
-      overlay.setAttribute('role', 'presentation');
-      overlay.innerHTML = `
-        <div class="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="teacherStudentDetailTitle">
-          <div class="flex items-center justify-between gap-3 border-b pb-3">
-            <h3 id="teacherStudentDetailTitle" class="font-extrabold text-lg text-slate-900">학생 면접 배정 상세 정보</h3>
-            <button type="button" onclick="closeTeacherStatsStudentDetail()" aria-label="닫기" class="text-slate-500 hover:text-slate-900 text-xl">✕</button>
-          </div>
-          <div class="rounded-xl bg-violet-50 p-3 text-violet-900 font-bold">${escapeManualText(reg.name)} (${escapeManualText(reg.num)})</div>
-          <dl class="grid grid-cols-[125px_minmax(0,1fr)] gap-x-3 gap-y-3 text-sm">
-            <dt class="text-slate-500">신청 대학교</dt><dd class="font-semibold break-words">${escapeManualText(reg.univ || '미입력')}</dd>
-            <dt class="text-slate-500">신청 학과</dt><dd class="font-semibold break-words">${escapeManualText(reg.dept || '미입력')}</dd>
-            <dt class="text-slate-500">모의면접 일정</dt><dd>${escapeManualText(reg.date || '-')} · ${escapeManualText(reg.period || '-')}교시</dd>
-            <dt class="text-slate-500">대학 실제 면접일</dt><dd>${escapeManualText(reg.actualInterviewDate || '미입력')}</dd>
-            <dt class="text-slate-500">담당 교사</dt><dd>${escapeManualText(teacher)}</dd>
-            <dt class="text-slate-500">짝 교사</dt><dd class="font-bold text-violet-700">${escapeManualText(partner || '미배정')}</dd>
-            <dt class="text-slate-500">예약 상태</dt><dd>${escapeManualText(reg.status || '대기')}</dd>
-          </dl>
-          <div class="flex justify-end pt-2 border-t"><button type="button" onclick="closeTeacherStatsStudentDetail()" class="bg-slate-800 text-white px-5 py-2 rounded-xl text-sm font-bold">닫기</button></div>
-        </div>`;
-      overlay.addEventListener('click', e => { if (e.target === overlay) closeTeacherStatsStudentDetail(); });
-      document.body.appendChild(overlay);
-      overlay.querySelector('button[aria-label="닫기"]')?.focus();
-      const onKeydown = event => {
-        if (event.key === 'Escape') closeTeacherStatsStudentDetail();
-      };
-      overlay._keydownListener = onKeydown;
-      document.addEventListener('keydown', onKeydown);
-    }
-
-    function closeTeacherStatsStudentDetail() {
-      const overlay = document.getElementById('teacherStatsStudentOverlay');
-      if (overlay?._keydownListener) document.removeEventListener('keydown', overlay._keydownListener);
-      overlay?.remove();
-    }
-
-    // 지도 일지의 시간 열은 학교의 교시별 시각으로 변환한다.
-    // 9교시는 제공된 6~8교시의 50분 수업 + 10분 간격을 연장한 값이다.
-    // 실제 면접 운영 시각은 행정상 배정과 다를 수 있으므로 제출 전 확인한다.
-    const GUIDANCE_LOG_PERIOD_TIMES = {
-      '6': '15:40~16:30',
-      '7': '16:40~17:30',
-      '8': '17:40~18:30',
-      '9': '18:40~19:30'
-    };
-    function guidanceLogTime(period) {
-      const value = String(period ?? '').trim().replace(/교시$/, '').trim();
-      return GUIDANCE_LOG_PERIOD_TIMES[value] || (value ? `${value}교시 (시간 확인)` : '시간 확인');
-    }
-    function buildTeacherLogRows(teacher) {
-      const assigned = state.regs.filter(r => r.teacher1 === teacher || r.teacher2 === teacher)
-        .slice().sort((a,b) => String(a.date || '').localeCompare(String(b.date || '')) || Number(a.period || 0)-Number(b.period || 0));
-      const days = ['일','월','화','수','목','금','토'];
-      return assigned.map((r,i) => {
-        const raw = String(r.date || '');
-        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
-        let dateLabel = raw;
-        if (match) {
-          const dt = new Date(Number(match[1]), Number(match[2])-1, Number(match[3]));
-          dateLabel = `${match[2]}.${match[3]}.(${days[dt.getDay()]})`;
-        }
-        const school = [r.univ, r.dept].filter(Boolean).join(' ');
-        const content = `* ${school || '지원 대학/학과 미입력'} 모의면접 지도\n* 지도 내용: (직접 작성)\n* 보완할 점: (직접 작성)`;
-        return [i+1, dateLabel, guidanceLogTime(r.period), `${r.num || ''}\n${r.name || ''}`, content];
-      });
-    }
-
-    function addTeacherLogSheet(wb, teacher, used) {
-      const rows = buildTeacherLogRows(teacher);
-      const sheet = XLSX.utils.aoa_to_sheet([['차시','실시일(요일)','시간','대상','지도 내용'], ...rows]);
-      sheet['!cols'] = [{wch:7},{wch:18},{wch:15},{wch:21},{wch:75}];
-      sheet['!rows'] = [{hpt:25}, ...rows.map(()=>({hpt:49}))];
-      const safeName = String(teacher).replace(/[\\/?*\[\]:]/g,'_').trim() || '미지정';
-      let name = safeName.slice(0,31), seq = 2;
-      while (used.has(name)) {
-        const suffix = `_${seq++}`;
-        name = safeName.slice(0,31-suffix.length) + suffix;
-      }
-      used.add(name);
-      XLSX.utils.book_append_sheet(wb, sheet, name);
-    }
-
-    function exportTeacherGuidanceLog(teacherEncoded) {
-      if (typeof XLSX === 'undefined') {
-        alert('엑셀 생성 도구를 불러오지 못했습니다. 인터넷 연결 후 다시 시도해 주세요.');
-        return;
-      }
-      const teacher = teacherEncoded ? decodeURIComponent(teacherEncoded) : null;
-      const teacherNames = teacher ? [teacher] : [...new Set(state.regs.flatMap(r => [r.teacher1,r.teacher2].filter(Boolean)))].sort((a,b)=>a.localeCompare(b,'ko'));
-      if (!teacherNames.length || !teacherNames.some(t => buildTeacherLogRows(t).length)) {
-        alert('지도 일지로 정리할 배정 내역이 없습니다.'); return;
-      }
-      const wb = XLSX.utils.book_new();
-      const used = new Set();
-      teacherNames.forEach(t => addTeacherLogSheet(wb,t,used));
-      const guidance = XLSX.utils.aoa_to_sheet([
-        ['지도 일지 작성 안내'],
-        ['각 교사 시트의 A2:E열 데이터를 학교 지도 일지의 차시~지도 내용 표에 복사하여 붙여넣으세요.'],
-        ['실시일과 시간은 프로그램 예약일과 교시별 시각 변환 기준입니다. 6교시 15:40~16:30, 7교시 16:40~17:30, 8교시 17:40~18:30, 9교시 18:40~19:30(간격 기준 추정)입니다. 실제 면접 운영 일시와 다를 수 있으니 반드시 확인 후 수정하세요.'],
-        ['예약만 있고 실시하지 않은 학생도 포함될 수 있으므로 실제 지도 여부를 확인한 후 사용하세요.'],
-        ['지도 내용 중 실제 질문·피드백은 확인되지 않았으므로 (직접 작성) 항목을 실제 지도 내용으로 교체하세요.']
-      ]);
-      guidance['!cols'] = [{wch:115}];
-      XLSX.utils.book_append_sheet(wb,guidance,'작성 안내');
-      const prefix = teacher ? `${teacher}_` : '전체교사_';
-      XLSX.writeFile(wb, `강일여고_${prefix}모의면접_지도일지_복사용.xlsx`);
-    }
-
     function renderTeacherStatsView() {
       const main = document.getElementById('mainContent');
       if (!main) return;
@@ -3166,9 +2287,9 @@
       
       const cardsHtml = teacherNames.map(t => {
         const studentList = teacherMap[t].map(r => `
-          <div class="flex justify-between items-center text-xs py-1 border-b border-slate-100 last:border-0 gap-2">
-            <button type="button" onclick="openTeacherStatsStudentDetail(${state.regs.indexOf(r)}, '${encodeURIComponent(t)}')" class="font-semibold text-violet-700 hover:text-violet-900 hover:underline text-left truncate" title="대학·학과·짝 교사 확인">${escapeManualText(r.name)} (${escapeManualText(r.num)})</button>
-            <span class="text-slate-500 whitespace-nowrap">${escapeManualText(r.date)} ${escapeManualText(r.period)}교시</span>
+          <div class="flex justify-between items-center text-xs py-1 border-b border-slate-100 last:border-0 whitespace-nowrap">
+            <span class="font-semibold text-slate-800">${r.name} (${r.num})</span>
+            <span class="text-slate-500">${r.date} ${r.period}교시</span>
           </div>
         `).join('');
 
@@ -3194,9 +2315,6 @@
               </div>
               ${studentList}
             </div>
-            <div class="pt-2 border-t border-slate-100">
-              <button type="button" onclick="exportTeacherGuidanceLog('${encodeURIComponent(t)}')" class="w-full flex justify-center items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200"><i class="fa-solid fa-file-excel"></i> 지도 일지 엑셀 다운로드</button>
-            </div>
           </div>
         `;
       }).join('');
@@ -3209,8 +2327,7 @@
               <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 whitespace-nowrap">전체 면접 운영 성과 및 교사별 담당 실적 요약</p>
             </div>
             <div class="flex items-center space-x-2">
-              <button onclick="exportTeacherGuidanceLog(null)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-sm transition-all whitespace-nowrap"><i class="fa-solid fa-file-excel mr-1"></i> 전체 교사 지도 일지 엑셀</button>
-              <button onclick="printTeacherStatsReport()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-sm transition-all whitespace-nowrap">
+              <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-sm transition-all whitespace-nowrap">
                 📄 종합 결과 보고서 인쇄
               </button>
               <button onclick="goToStudentPage()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-sm transition-all whitespace-nowrap">
@@ -3254,7 +2371,7 @@
     async function updateLocation(id, newLoc) {
       const reg = state.regs.find(r => r.id === id);
       if (reg) {
-        reg.location = newLoc.trim() || '3층 소형강의실';
+        reg.location = newLoc.trim() || '3학년 교무실';
         localStorage.setItem('mock_regs', JSON.stringify(state.regs));
 
         if (window.isFirebaseReady && window.dbTools) {
@@ -3481,21 +2598,6 @@
       const availTeachers = TEACHER_SCHEDULE[dateStr] || [];
       const maxTeams = getMaxTeamsForDate(dateStr);
 
-      const extraSlotControls = [8,9].map(period => {
-        const slots = (EXTRA_RESERVATION_SLOTS[dateStr] || {})[String(period)] || [];
-        const booked = dayRegs.filter(r => Number(r.period) === period).length;
-        const options = `<option value="">담당 교사 미지정</option>` + availTeachers.map(t => `<option value="${t}">${t}</option>`).join('');
-        return `<div class="bg-white rounded-xl border border-slate-200 p-3 space-y-2 text-xs">
-          <div class="font-bold">${period}교시 · 자동 ${maxTeams}칸 + 수동 ${slots.length}칸 = ${getReservationCapacity(dateStr,period)}칸 (예약 ${booked}명)</div>
-          <div class="flex flex-wrap gap-2 items-center">
-            <select id="extraT1_${period}" class="border rounded-lg px-2 py-1.5 min-w-0">${options}</select>
-            <select id="extraT2_${period}" class="border rounded-lg px-2 py-1.5 min-w-0">${options}</select>
-            <button onclick="addManualSlot('${dateStr}', ${period})" class="bg-brand-purple text-white px-3 py-1.5 rounded-lg font-bold">+ 예약 칸 추가</button>
-          </div>
-          <div class="flex flex-wrap gap-2">${slots.map((slot,i) => `<span class="inline-flex gap-1 items-center bg-slate-100 rounded-lg px-2 py-1">추가 ${i+1}칸: ${[slot.teacher1,slot.teacher2].filter(Boolean).join('/') || '교사 미지정'} <button onclick="removeManualSlot('${dateStr}',${period},'${slot.id}')" class="text-red-600" title="칸 삭제">✕</button></span>`).join('')}</div>
-        </div>`;
-      }).join('');
-
       let listHtml = dayRegs.map(r => {
         const assignedTeachers = [r.teacher1, r.teacher2].filter(Boolean);
         const teacherBadge = assignedTeachers.length > 0 
@@ -3510,13 +2612,12 @@
                 <span class="font-bold text-slate-900 text-xs sm:text-sm whitespace-nowrap">${r.name} (${r.num})</span>
                 <span class="text-slate-500 ml-1.5 whitespace-nowrap">${r.univ} ${r.dept}</span>
                 ${r.note ? `<span class="text-amber-700 font-medium ml-1.5 whitespace-nowrap">(${r.note})</span>` : ''}
-                <span class="text-brand-purple font-bold ml-1.5 whitespace-nowrap">장소: ${r.location || '3층 소형강의실'}</span>
+                <span class="text-brand-purple font-bold ml-1.5 whitespace-nowrap">장소: ${r.location || '3학년 교무실'}</span>
               </div>
             </div>
             <div class="flex items-center space-x-2 self-end sm:self-auto whitespace-nowrap">
               ${teacherBadge}
               <button onclick="openOnlineEvalModal('${r.id}')" class="bg-brand-purple text-white px-2 py-1 rounded-lg font-bold text-xs whitespace-nowrap">📝 온라인 평가지</button>
-              <button onclick="promptMoveReservation('${r.id}')" class="text-indigo-600 font-bold underline whitespace-nowrap">교시 변경</button>
               <button onclick="deleteRegistration('${r.id}')" class="text-red-500 hover:text-red-700 font-bold underline ml-1 whitespace-nowrap">삭제</button>
             </div>
           </div>
@@ -3527,7 +2628,7 @@
       container.innerHTML = `
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-brand-purpleLight/50 p-3.5 sm:p-4 rounded-xl border border-brand-purple/20 gap-2">
           <div>
-            <h4 class="font-bold text-slate-900 text-xs sm:text-sm whitespace-nowrap">📅 ${dateStr} 신청 현황 (정원: 8교시 ${getReservationCapacity(dateStr,8)}명 / 9교시 ${getReservationCapacity(dateStr,9)}명)</h4>
+            <h4 class="font-bold text-slate-900 text-xs sm:text-sm whitespace-nowrap">📅 ${dateStr} 신청 현황 (정원: 8교시 ${maxTeams}명 / 9교시 ${maxTeams}명)</h4>
             <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5 whitespace-nowrap">가능 교사: <strong>${availTeachers.length > 0 ? availTeachers.join(', ') : '없음/공휴일'}</strong></p>
           </div>
           <div class="flex items-center space-x-2 self-end sm:self-auto whitespace-nowrap">
@@ -3542,7 +2643,6 @@
             </button>
           </div>
         </div>
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-2 pt-2">${extraSlotControls}</div>
         <div class="space-y-2 pt-1">
           ${listHtml}
         </div>
@@ -3566,7 +2666,6 @@
       const t1 = document.getElementById(`t1Input_${id}`)?.value || '';
       const t2 = document.getElementById(`t2Input_${id}`)?.value || '';
 
-      if (t1 && t2 && t1 === t2) { alert('같은 교사를 2명으로 중복 지정할 수 없습니다.'); return; }
       const reg = state.regs.find(r => r.id === id);
       if (reg) {
         reg.teacher1 = t1;

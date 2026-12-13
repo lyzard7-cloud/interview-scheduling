@@ -1118,6 +1118,22 @@ function importBookingRows(rows, source) {
   $('#bookingState').textContent=`${source} · 예약 ${normalized.length}건 · 교사 2명·시간 완비 ${usable}건 (나머지는 확인 필요)`;
   run();
 }
+
+// 운영 교사 화면과 같은 출처에서 직접 전달한 예약 목록만 수신합니다.
+// 이 수신은 현재 브라우저 메모리 안에서만 일어나며 Firebase를 수정하지 않습니다.
+window.addEventListener('message', (event) => {
+  if (event.origin !== window.location.origin || event.source !== window.parent) return;
+  const data=event.data;
+  if (!data || data.kind !== 'gangil-booking-import-v1') return;
+  try {
+    if (!Array.isArray(data.rows) || data.rows.length > 5000) throw new Error('예약 데이터 형식 또는 건수를 확인하세요.');
+    importBookingRows(data.rows,'교사용 운영 화면에서 연결');
+  } catch (e) {
+    const status=document.querySelector('#bookingState');
+    if(status) status.textContent='예약 연결 실패: '+String(e.message||e);
+  }
+});
+
 function bookingMatch(doc, session, att) {
   const students=C.resolveStudents(session.students||[],att);
   const candidates=bookingsState.rows.filter(r=>r.date===session.date &&
