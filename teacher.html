@@ -105,13 +105,26 @@
   @media(max-width:650px){.opg .opg-hero{padding:23px 17px}.opg .opg-panel{padding:15px}.opg .opg-editor-grid{grid-template-columns:1fr 1fr}.opg iframe{min-height:670px}}
   </style>
 <style>
-.gw-page{max-width:1120px;margin:auto}.gw-head{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#aa2b35;color:#fff;padding:25px 28px;border-radius:13px;margin-bottom:18px}.gw-head h1{font-size:28px;font-weight:800;margin:0 0 5px}.gw-head p{font-size:13px;opacity:.92}.gw-identity{font-size:12px;white-space:nowrap;background:rgba(255,255,255,.13);padding:8px 10px;border-radius:8px}.gw-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:15px}.gw-step{border:1px solid #e3ddd7;background:white;border-radius:10px;padding:12px 6px;display:flex;justify-content:center;align-items:center;gap:7px;min-width:0;text-align:left}.gw-step.active{border:2px solid #a62933;background:#fff6f5;color:#8d1728}.gw-stepnum{display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f0ebe7;font-weight:750;width:26px;height:26px;flex-shrink:0}.gw-step.active .gw-stepnum{background:#a62933;color:#fff}.gw-steptext{font-weight:700;font-size:12px;white-space:normal;line-height:1.35}.gw-steptext small{display:block;font-size:10px;color:#80746d;font-weight:400;margin-top:3px}.gw-stage-intro{border:1px solid #e5dcd7;border-radius:10px;padding:16px 20px;margin-bottom:20px;background:#faf8f5}.gw-stage-intro strong{color:#8c2530;font-size:16px}.gw-stage-intro p{color:#6d6460;font-size:13px;margin-top:5px}.gw-page>.opg{max-width:none}.gw-page>.opg>.opg-hero{display:none}@media(max-width:850px){.gw-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.gw-head{align-items:flex-start;flex-direction:column}}@media(max-width:480px){.gw-step{flex-direction:column;text-align:center}.gw-steps{gap:5px}.gw-steptext{font-size:11px}.gw-identity{white-space:normal}}
+.gw-page{max-width:none;width:100%;margin:0}.gw-head{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#aa2b35;color:#fff;padding:25px 28px;border-radius:13px;margin-bottom:18px}.gw-head h1{font-size:28px;font-weight:800;margin:0 0 5px}.gw-head p{font-size:13px;opacity:.92}.gw-identity{font-size:12px;white-space:nowrap;background:rgba(255,255,255,.13);padding:8px 10px;border-radius:8px}.gw-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:15px}.gw-step{border:1px solid #e3ddd7;background:white;border-radius:10px;padding:12px 6px;display:flex;justify-content:center;align-items:center;gap:7px;min-width:0;text-align:left}.gw-step.active{border:2px solid #a62933;background:#fff6f5;color:#8d1728}.gw-stepnum{display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f0ebe7;font-weight:750;width:26px;height:26px;flex-shrink:0}.gw-step.active .gw-stepnum{background:#a62933;color:#fff}.gw-steptext{font-weight:700;font-size:12px;white-space:normal;line-height:1.35}.gw-steptext small{display:block;font-size:10px;color:#80746d;font-weight:400;margin-top:3px}.gw-stage-intro{border:1px solid #e5dcd7;border-radius:10px;padding:16px 20px;margin-bottom:20px;background:#faf8f5}.gw-stage-intro strong{color:#8c2530;font-size:16px}.gw-stage-intro p{color:#6d6460;font-size:13px;margin-top:5px}.gw-page>.opg{max-width:none}.gw-page>.opg>.opg-hero{display:none}@media(max-width:850px){.gw-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.gw-head{align-items:flex-start;flex-direction:column}}@media(max-width:480px){.gw-step{flex-direction:column;text-align:center}.gw-steps{gap:5px}.gw-steptext{font-size:11px}.gw-identity{white-space:normal}}
+</style>
+<style>
+  /* Wide desktop workspace. Sidebar remains fixed; tables can scroll inside their card on narrow displays. */
+  #mainDashboardContainer{width:100%;max-width:1920px}
+  #mainDashboardContainer>main{min-width:0;width:100%}
+  .gs-dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:132px;border:2px dashed #cfc4bd;border-radius:12px;background:#fff;cursor:pointer;padding:18px 12px;margin:14px 0 12px;text-align:center;transition:border-color .15s,background .15s}
+  .gs-dropzone:hover,.gs-dropzone:focus-within,.gs-dropzone.gs-dragover{border-color:#a72b36;background:#fff7f7}
+  .gs-dropzone>input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+  .gs-dropzone-icon{font-size:26px;color:#9d3841;line-height:1}
+  .gs-dropzone-label{font-size:13px;color:#392f2b;font-weight:700}
+  .gs-dropzone-hint{font-size:11px;color:#8b817b}
+  .gs-dropzone-selected{font-size:12px;color:#8d2530;font-weight:700;overflow-wrap:anywhere;max-width:100%}
+  @media(max-width:900px){#mainDashboardContainer{padding-left:12px;padding-right:12px}.gw-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body class="bg-white text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-brand-purple/20">
 
   <header class="bg-brand-navy text-white shadow-md no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex justify-between items-center text-[11px] sm:text-xs border-b border-slate-700/60">
+    <div class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 py-2.5 flex justify-between items-center text-[11px] sm:text-xs border-b border-slate-700/60">
       <div class="flex items-center space-x-2 sm:space-x-3 text-slate-300 truncate">
         <span class="font-bold text-white flex items-center gap-1 whitespace-nowrap">
           <i class="fa-solid fa-school text-brand-orange"></i> 강일여고 3학년부
@@ -121,7 +134,7 @@
       </div>
     </div>
     
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+    <div class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
       <div>
         <h1 class="text-xl sm:text-3xl font-extrabold text-white tracking-tight font-jua whitespace-nowrap">강일여고 교사용 면접 관리 시스템</h1>
       </div>
@@ -137,7 +150,7 @@
     </div>
   </header>
 
-  <div id="mainDashboardContainer" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-8 flex-1 flex flex-col md:flex-row gap-6 md:gap-8 no-print">
+  <div id="mainDashboardContainer" class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-8 flex-1 flex flex-col md:flex-row gap-6 md:gap-8 no-print">
     <aside class="w-full md:w-64 shrink-0 space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2">
         <div class="bg-brand-purple text-white p-3 sm:p-3.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between whitespace-nowrap">
@@ -1803,9 +1816,9 @@
       if(adminMode){main.innerHTML=`<div class="opg"><section class="opg-hero"><h2>교사별 자료 제출 현황</h2><p>관리자 계정으로 로그인한 후 전체 교사의 제출 여부를 확인합니다.</p></section><section class="opg-panel"><div class="opg-layout"><button class="opg-btn" onclick="window.gangilSubmissions?.refresh(true)">제출 현황 새로고침</button><button class="opg-btn secondary" disabled title="모든 자료 파싱과 검증 엔진 연결 후 활성화">전체 검증 (구현 예정)</button></div><div id="gs-admin-results" class="opg-muted" style="margin-top:18px">새로고침 버튼을 눌러 조회하세요.</div></section></div>`;return;}
       main.innerHTML=`<div class="opg"><section class="opg-hero"><h2>검증 자료 제출</h2><p>근무상황표와 다른 지도 일지를 제출하세요. 면접 지도 기록은 4단계에서 작성합니다.</p></section>
       <section class="opg-panel"><div class="opg-subgrid">
-      <div><h3>① 교사 근무상황표</h3><p class="opg-muted">나이스 개인 근무상황부 · XLSX / XLS / CSV</p><input id="gsfile-work" type="file" accept=".xlsx,.xls,.csv"><button class="opg-btn" onclick="gangilSubmissions.submit('work')">제출</button></div>
-      <div><h3>② 다른 지도 일지 (방과후·교과 지도 등)</h3><p class="opg-muted">다른 수업 및 지도 활동을 확인합니다. 겹칠 수 있는 지도 일지를 모두 선택하세요. 여러 파일을 한 번에 제출할 수 있습니다.</p><input id="gsfile-other" type="file" accept=".hwp,.hwpx,.pdf" multiple><div class="opg-layout"><button class="opg-btn" onclick="gangilSubmissions.submit('other')">제출</button><button class="opg-btn secondary" onclick="gangilSubmissions.noOther()">해당 없음</button></div></div>
-      <div><h3>③ 기존 지도 일지 파일 (선택)</h3><p class="opg-muted">면접 일지는 4단계에서 직접 작성합니다. 이 파일은 이전 작성본을 별도로 보관할 때만 이용하세요.</p><input id="gsfile-log" type="file" accept=".hwp,.hwpx,.pdf"><button class="opg-btn" onclick="gangilSubmissions.submit('log')">제출</button></div>
+      <div><h3>① 교사 근무상황표</h3><p class="opg-muted">나이스 개인 근무상황부 · XLSX / XLS / CSV</p><label class="gs-dropzone" data-drop="work" tabindex="0" role="button" aria-label="근무상황표 파일 선택 또는 끌어놓기"><span class="gs-dropzone-icon">⇧</span><span class="gs-dropzone-label">파일을 이곳으로 끌어 놓으세요</span><span class="gs-dropzone-hint">또는 클릭하여 파일 선택 · XLSX / XLS / CSV</span><span class="gs-dropzone-selected" id="gsselected-work">선택된 파일 없음</span><input id="gsfile-work" type="file" accept=".xlsx,.xls,.csv" aria-label="교사 근무상황표 파일"></label><button class="opg-btn" onclick="gangilSubmissions.submit('work')">제출</button></div>
+      <div><h3>② 다른 지도 일지 (방과후·교과 지도 등)</h3><p class="opg-muted">다른 수업 및 지도 활동을 확인합니다. 겹칠 수 있는 지도 일지를 모두 선택하세요. 여러 파일을 한 번에 제출할 수 있습니다.</p><label class="gs-dropzone" data-drop="other" tabindex="0" role="button" aria-label="기타 지도 일지 파일 선택 또는 끌어놓기"><span class="gs-dropzone-icon">⇧</span><span class="gs-dropzone-label">여러 파일을 이곳으로 끌어 놓으세요</span><span class="gs-dropzone-hint">또는 클릭하여 파일 선택 · HWP / HWPX / PDF</span><span class="gs-dropzone-selected" id="gsselected-other">선택된 파일 없음</span><input id="gsfile-other" type="file" accept=".hwp,.hwpx,.pdf" multiple aria-label="다른 지도 일지 파일"></label><div class="opg-layout"><button class="opg-btn" onclick="gangilSubmissions.submit('other')">제출</button><button class="opg-btn secondary" onclick="gangilSubmissions.noOther()">해당 없음</button></div></div>
+      <div><h3>③ 기존 지도 일지 파일 (선택)</h3><p class="opg-muted">면접 일지는 4단계에서 직접 작성합니다. 이 파일은 이전 작성본을 별도로 보관할 때만 이용하세요.</p><label class="gs-dropzone" data-drop="log" tabindex="0" role="button" aria-label="기존 면접 지도 일지 파일 선택 또는 끌어놓기"><span class="gs-dropzone-icon">⇧</span><span class="gs-dropzone-label">파일을 이곳으로 끌어 놓으세요</span><span class="gs-dropzone-hint">또는 클릭하여 파일 선택 · HWP / HWPX / PDF</span><span class="gs-dropzone-selected" id="gsselected-log">선택된 파일 없음</span><input id="gsfile-log" type="file" accept=".hwp,.hwpx,.pdf" aria-label="기존 지도 일지 파일"></label><button class="opg-btn" onclick="gangilSubmissions.submit('log')">제출</button></div>
       </div><p class="opg-info">주의: 제출 서버 함수가 배포되지 않았다면 파일 전송은 실패합니다. 실제 개인정보 파일을 업로드하기 전에 서버 접근 권한을 확인하세요.</p><p id="gs-sub-status" class="opg-info">로그인 후 제출 상태를 확인하세요.</p><button class="opg-btn secondary" onclick="gangilSubmissions.refresh(false)">내 제출 상태 새로고침</button><button class="opg-btn secondary" onclick="setGuidanceStep(4)">지도 기록 작성·수정</button></section></div>`;
     }
     function renderTeacherView() {
@@ -2293,8 +2306,8 @@
               </div>
             </td>
             <td class="py-2.5 px-2 text-center whitespace-nowrap">${teacherCellHtml}</td>
-            <td class="py-2.5 px-2 text-center whitespace-nowrap">
-              <input type="text" value="${r.location || '3학년 교무실'}" onchange="updateLocation('${r.id}', this.value)" class="w-24 px-1.5 py-0.5 text-[10px] text-center border border-slate-200 rounded focus:border-brand-purple">
+            <td class="py-2.5 px-2 text-center whitespace-nowrap min-w-[155px]">
+              <input type="text" value="${r.location || '3학년 교무실'}" onchange="updateLocation('${r.id}', this.value)" class="w-full min-w-[135px] px-2 py-1 text-[11px] text-center border border-slate-200 rounded focus:border-brand-purple">
             </td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap min-w-[110px]">
               <div class="flex items-center justify-center space-x-1.5">
@@ -2372,7 +2385,7 @@
 
           <!-- 테이블에 가로 스크롤(overflow-x-auto & min-w-max) 적용하여 잘림 차단 -->
           <div class="w-full rounded-xl border border-slate-200 overflow-x-auto custom-scroll">
-            <table class="w-full text-left border-collapse min-w-[1050px]">
+            <table class="w-full text-left border-collapse min-w-[1290px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600">
                   <th class="py-2.5 px-2 text-center whitespace-nowrap">No</th>
@@ -2976,5 +2989,45 @@
   <style>.opg-subgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));margin:12px 0 22px}.opg-subgrid>div{border:1px solid #dfd9d2;border-radius:12px;background:#faf9f6;padding:18px}.opg-subgrid h3{font-size:17px;font-weight:700;margin-bottom:8px}.opg-subgrid input[type=file]{max-width:100%;display:block;margin:14px 0;padding:8px;border:1px solid #e1dcd5;border-radius:7px;background:white}</style>
   <script type="module" src="./guidance_cloud_secure.js"></script>
   <script type="module" src="./guidance_submissions.js"></script>
+
+<script>
+/* Drag/drop is only an alternative to choosing files. It never uploads automatically. */
+(function(){
+  const accepted={work:/\.(xlsx|xls|csv)$/i,other:/\.(hwp|hwpx|pdf)$/i,log:/\.(hwp|hwpx|pdf)$/i};
+  function updateSelection(type){
+    const input=document.getElementById('gsfile-'+type), text=document.getElementById('gsselected-'+type);
+    if(!input||!text)return;
+    const files=Array.from(input.files||[]);
+    text.textContent=files.length?(files.length===1?files[0].name:files.length+'개 파일 선택: '+files.map(x=>x.name).join(', ')):'선택된 파일 없음';
+  }
+  document.addEventListener('change',e=>{
+    const m=/^gsfile-(work|other|log)$/.exec(e.target?.id||'');if(m)updateSelection(m[1]);
+  });
+  document.addEventListener('keydown',e=>{
+    const zone=e.target.closest?.('.gs-dropzone');
+    if(zone && (e.key==='Enter'||e.key===' ')){e.preventDefault();zone.querySelector('input[type=file]')?.click();}
+  });
+  document.addEventListener('dragover',e=>{
+    const zone=e.target.closest?.('.gs-dropzone');if(!zone)return;
+    e.preventDefault();e.dataTransfer.dropEffect='copy';zone.classList.add('gs-dragover');
+  });
+  document.addEventListener('dragleave',e=>{
+    const zone=e.target.closest?.('.gs-dropzone');if(zone&&!zone.contains(e.relatedTarget))zone.classList.remove('gs-dragover');
+  });
+  document.addEventListener('drop',e=>{
+    const zone=e.target.closest?.('.gs-dropzone');if(!zone)return;
+    e.preventDefault();zone.classList.remove('gs-dragover');
+    const type=zone.dataset.drop,input=zone.querySelector('input[type=file]');
+    if(!input||!accepted[type])return;
+    const files=Array.from(e.dataTransfer?.files||[]);
+    if(!files.length)return;
+    if(type!=='other'&&files.length>1){alert('이 항목은 파일 하나만 선택할 수 있습니다.');return;}
+    const invalid=files.find(f=>!accepted[type].test(f.name));
+    if(invalid){alert('지원하지 않는 파일입니다: '+invalid.name);return;}
+    const dt=new DataTransfer();files.forEach(f=>dt.items.add(f));input.files=dt.files;
+    updateSelection(type);
+  });
+})();
+</script>
 </body>
 </html>
