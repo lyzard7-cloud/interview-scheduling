@@ -1,4 +1,4 @@
-// 19차 실시간 출결: 클라이언트는 Sheets API를 직접 호출하지 않습니다.
+// 20차 실시간 출결: 클라이언트는 Sheets API를 직접 호출하지 않습니다.
 // Firebase Auth와 callable Cloud Function을 통해 승인된 교사 권한을 서버에서 확인합니다.
 const firebaseConfig = {
   apiKey: 'AIzaSyCwPImVGm4Ev1zZbTUXji3LIgDV6Y8f6es',
@@ -17,6 +17,8 @@ const app = getApps().length ? (getApps().find(x=>x.options.projectId==='gangil-
 const auth = getAuth(app);
 const functions = getFunctions(app, 'asia-northeast3');
 window.loadGangilAttendanceV19 = async function () {
+  // Wait until Firebase Auth has restored the saved teacher session.
+  if (typeof auth.authStateReady === 'function') await auth.authStateReady();
   const user = auth.currentUser;
   if (!user) throw new Error('로그인이 필요합니다. 먼저 교사용 개발 화면에서 gw1.kr 계정으로 로그인하세요.');
   const idToken = await user.getIdTokenResult();
