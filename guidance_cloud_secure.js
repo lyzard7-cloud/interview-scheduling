@@ -30,6 +30,11 @@ window.guidanceCloud={
     const path=collection(db,'teacher_guidance_logs',identity.uid,'entries');
     await addDoc(path,{bookingHash:v.bookingHash,teacherName:identity.name,actualDate:v.actualDate,startTime:v.startTime,endTime:v.endTime,content:v.content,verificationStatus:'unverified',source:'teacher_confirmed_entry',createdAt:serverTimestamp()});
   },
+  async loadHistory(){
+    if(!sameUser())throw Error('로그인 및 승인 확인이 필요합니다.');
+    const snap=await getDocs(query(collection(db,'teacher_guidance_logs',identity.uid,'entries'),orderBy('createdAt','asc')));
+    return snap.docs.map(d=>({id:d.id,...d.data()}));
+  },
   async load(){
     if(!sameUser())throw Error('로그인 및 승인 확인이 필요합니다.');
     const snap=await getDocs(query(collection(db,'teacher_guidance_logs',identity.uid,'entries'),orderBy('createdAt','asc')));

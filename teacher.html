@@ -1488,6 +1488,8 @@
     let opGuidanceTeacher = '';
     let opGuidanceSelected = '';
     let opVerifierLoaded = false;
+    const opGuidanceTestKeys = new Set();
+    let opCloudHistoryRows = [];
     let opCloudIdentity = null;
     let opCloudReady = false;
     let opCloudMessage = '서버 저장을 사용하려면 교사 인증 및 별도 보안 DB 설정이 필요합니다.';
@@ -1500,17 +1502,43 @@
     function opCloudStatus(){return opCloudReady&&opCloudIdentity ? '서버 저장 가능 · '+opCloudIdentity.name : opCloudMessage;}
     function opCloudLogin(){if(!window.guidanceCloud){alert('지도 일지 서버 모듈을 불러오지 못했습니다.');return;}window.guidanceCloud.login();}
     function opCloudLogout(){window.guidanceCloud?.logout();}
+    function opIsTestGuidance(content){
+      return /^(?:\s*(?:테스트|시험|TEST)(?:입니다\.?|용| 기록| 데이터| 저장)?[.!\s]*)$/i.test(String(content||'').trim());
+    }
+    function opCloudHistorySummary(){
+      const samples=opCloudHistoryRows.filter(x=>x.isTest).length;
+      return opCloudHistoryRows.length ? `서버 이력 ${opCloudHistoryRows.length}건 · 테스트 의심 ${samples}건 · 모두 미검증` : '서버 이력 미조회';
+    }
+    async function opShowCloudHistory(){
+      if(!opCloudReady||!opCloudIdentity){alert('먼저 승인된 교사 계정으로 로그인하세요.');return;}
+      try{
+        const records=await window.guidanceCloud.loadHistory();
+        const byHash=new Map();const bookings=opBookingsForTeacher();
+        for(const b of bookings)byHash.set(await window.guidanceCloud.hashBooking(b),b);
+        opCloudHistoryRows=records.map(r=>({...r,booking:byHash.get(r.bookingHash)||null,isTest:opIsTestGuidance(r.content)}));
+        const panel=document.getElementById('opCloudHistoryPanel');if(!panel)return;
+        panel.hidden=false;
+        const esc=opSafe;
+        const fmt=t=>t&&typeof t.toDate==='function'?t.toDate().toLocaleString('ko-KR'): '시간 미상';
+        const latest=new Set();
+        panel.innerHTML=`<div class="opg-layout" style="justify-content:space-between"><h3 style="font-size:17px;font-weight:750">서버 기록 이력</h3><span class="opg-muted">${esc(opCloudHistorySummary())}</span></div>
+        <p class="opg-info">이력은 원본 그대로 보관합니다. ‘테스트 의심’은 실제 실시 증빙에서 제외할 항목으로 표시한 것이며, 자동 삭제되지 않습니다. 충돌 미검증 기록은 실적 확정용으로 사용할 수 없습니다.</p>
+        <div class="opg-tablewrap"><table><thead><tr><th>저장 시각</th><th>예약</th><th>실제 실시일·시각</th><th>분류</th><th>내용</th></tr></thead><tbody>${opCloudHistoryRows.slice().reverse().map(r=>{const b=r.booking; const tag=r.isTest?'테스트 의심 · 제외':r.booking?'미검증':'예약 매칭 불가';return `<tr><td>${esc(fmt(r.createdAt))}</td><td>${b?esc(b.num+' '+b.name+' / '+b.date):'예약 확인 필요'}</td><td>${esc(r.actualDate)} ${esc(r.startTime)}~${esc(r.endTime)}</td><td>${esc(tag)}</td><td style="max-width:280px;overflow-wrap:anywhere">${esc(r.content)}</td></tr>`}).join('')||'<tr><td colspan="5">저장 이력이 없습니다.</td></tr>'}</tbody></table></div>`;
+      }catch(err){alert('서버 이력 확인 실패: '+(err.code||err.message));}
+    }
     async function opCloudLoad(){
       if(!opCloudReady||!opCloudIdentity){alert('승인된 교사 로그인 후 사용할 수 있습니다.');return;}
       try{let records=await window.guidanceCloud.load();const bookingMap=new Map();
         for(const r of opBookingsForTeacher())bookingMap.set(await window.guidanceCloud.hashBooking(r),r.__key);
-        let count=0,skipped=0;for(const record of records){const key=bookingMap.get(record.bookingHash);
+        let count=0,skipped=0,testCount=0;for(const record of records){const key=bookingMap.get(record.bookingHash);
           if(!key){skipped++;continue;}
+          if(opIsTestGuidance(record.content)){opGuidanceTestKeys.add(key);testCount++;continue;}
+          opGuidanceTestKeys.delete(key);
           const val={actualDate:record.actualDate,startTime:record.startTime,endTime:record.endTime,content:record.content};
           if(!/^\d{4}-\d{2}-\d{2}$/.test(val.actualDate)||!/^\d\d:\d\d$/.test(val.startTime)||!/^\d\d:\d\d$/.test(val.endTime)||typeof val.content!=='string')continue;
           opGuidanceDrafts.set(key,val);count++;
         }
-        renderGuidanceOperational();alert('서버 기록 '+count+'건을 불러왔습니다. 현재 예약과 일치하지 않는 '+skipped+'건은 제외했습니다.');
+        renderGuidanceOperational();alert('서버 최신 기록 '+count+'건을 반영했습니다. 테스트 의심 '+testCount+'건과 예약 불일치 '+skipped+'건은 반영하지 않았습니다. 전체 이력은 서버 이력 보기에서 확인할 수 있습니다.');
       }catch(err){console.warn('Cloud log read failed',err);alert('서버 기록 읽기 실패: '+(err.code||err.message));}
     }
     async function opCloudSaveCurrent(){
@@ -1522,7 +1550,7 @@
       if(!val.actualDate||!val.startTime||!val.endTime||!val.content||val.startTime>=val.endTime||val.content.length>1000){alert('실제 실시일, 올바른 시간, 1000자 이하 지도 내용을 입력하세요.');return;}
       if(!confirm('실제 실시한 지도 기록만 저장하세요. 서버에는 새 변경 이력이 추가되고 이전 이력은 지워지지 않습니다. 계속할까요?'))return;
       try{const bookingHash=await window.guidanceCloud.hashBooking(r);await window.guidanceCloud.save({...val,bookingHash});
-        opGuidanceDrafts.set(opGuidanceSelected,val);renderGuidanceOperational();alert('서버에 새 지도 기록 이력이 저장되었습니다. 실제 실시 여부와 출결 검증은 별도 확인이 필요합니다.');
+        opGuidanceDrafts.set(opGuidanceSelected,val);if(opIsTestGuidance(val.content))opGuidanceTestKeys.add(opGuidanceSelected);else opGuidanceTestKeys.delete(opGuidanceSelected);renderGuidanceOperational();alert('서버에 새 지도 기록 이력이 저장되었습니다. 실제 실시 여부와 출결 검증은 별도 확인이 필요합니다.');
       }catch(err){console.warn('Cloud log save failed',err);alert('서버 저장 실패: '+(err.code||err.message));}
     }
     function opSafe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1544,10 +1572,10 @@
       <section class="opg-panel"><div class="opg-layout" style="justify-content:space-between">
        <div class="opg-layout"><label for="opTeacherSelect">담당 교사</label><select id="opTeacherSelect" onchange="opGuidanceSync()" ${opCloudIdentity?'disabled':''}><option value="">전체 교사</option>${teachers.map(t=>`<option value="${opSafe(t)}" ${opGuidanceTeacher===t?'selected':''}>${opSafe(t)}</option>`).join('')}</select></div>
        <div class="opg-layout"><span class="opg-muted">예약 기록</span><span class="opg-stat">${regs.length}</span><button type="button" class="opg-btn secondary" onclick="opExportBookingCsv()">예약 목록 CSV</button><button type="button" class="opg-btn" onclick="opExportDraftCsv()">작성 기록 CSV 저장</button><button type="button" class="opg-btn secondary" onclick="opExportEncryptedDrafts()">암호화 백업</button><button type="button" class="opg-btn secondary" onclick="document.getElementById('opRestoreFile').click()">백업 불러오기</button><input type="file" id="opRestoreFile" accept=".json,.glog" hidden onchange="opImportEncryptedDrafts(this)"></div></div>
-       <div class="opg-layout" style="margin-top:14px;border-top:1px solid #e5ddd2;padding-top:14px"><span class="opg-muted" style="flex:1">🔒 ${opSafe(opCloudStatus())}</span><button type="button" class="opg-btn secondary" onclick="opCloudLogin()" ${opCloudIdentity?'disabled':''}>교사 로그인</button><button type="button" class="opg-btn secondary" onclick="opCloudLoad()" ${opCloudReady?'':'disabled'}>서버 기록 불러오기</button><button type="button" class="opg-btn secondary" onclick="opCloudLogout()" ${opCloudIdentity?'':'disabled'}>로그아웃</button></div>
-       <p class="opg-info" style="margin-top:15px">예약 기록은 실제 면접 실시 증거가 아닙니다. 임시 기록은 새로고침하면 사라집니다. 서버 저장은 승인 교사 인증과 별도 보안 데이터베이스 설정 후에만 사용 가능합니다. 실제 실시 사실을 확인하고 암호화 백업도 보관하세요. CSV는 암호화되지 않으므로 외부 공유를 피하세요. 운영 중인 예약이나 학생 자료를 수정하지 않습니다.</p></section>
+       <div class="opg-layout" style="margin-top:14px;border-top:1px solid #e5ddd2;padding-top:14px"><span class="opg-muted" style="flex:1">🔒 ${opSafe(opCloudStatus())}</span><button type="button" class="opg-btn secondary" onclick="opCloudLogin()" ${opCloudIdentity?'disabled':''}>교사 로그인</button><button type="button" class="opg-btn secondary" onclick="opCloudLoad()" ${opCloudReady?'':'disabled'}>서버 기록 불러오기</button><button type="button" class="opg-btn secondary" onclick="opShowCloudHistory()" ${opCloudReady?'':'disabled'}>서버 이력 보기</button><button type="button" class="opg-btn secondary" onclick="opCloudLogout()" ${opCloudIdentity?'':'disabled'}>로그아웃</button></div>
+       <p class="opg-info" style="margin-top:15px">예약 기록은 실제 면접 실시 증거가 아닙니다. 임시 기록은 새로고침하면 사라집니다. 서버 저장은 승인 교사 인증과 별도 보안 데이터베이스 설정 후에만 사용 가능합니다. 실제 실시 사실을 확인하고 암호화 백업도 보관하세요. CSV는 암호화되지 않으므로 외부 공유를 피하세요. 운영 중인 예약이나 학생 자료를 수정하지 않습니다.</p><div id="opCloudHistoryPanel" style="margin-top:14px" hidden></div></section>
       <section class="opg-panel"><div class="opg-layout" style="justify-content:space-between;margin-bottom:12px"><h3 style="font-size:18px;font-weight:750">지도 일지 대상 예약</h3><span class="opg-stamp">확인<br>필요</span></div><div class="opg-tablewrap"><table><thead><tr><th>배정일</th><th>교시</th><th>학생</th><th>담당 교사 2명</th><th>대학·학과</th><th>기록 상태</th><th>기록</th></tr></thead><tbody>
-      ${regs.length?regs.map(r=>`<tr><td>${opSafe(r.date)}</td><td>${opSafe(r.period)}교시</td><td>${opSafe(r.num)} ${opSafe(r.name)}</td><td>${opSafe(r.teacher1)} / ${opSafe(r.teacher2)}</td><td>${opSafe(r.univ)} ${opSafe(r.dept)}</td><td>${opGuidanceDrafts.has(r.__key)?'작성 중 · 미검증':'미작성'}</td><td><button type="button" class="opg-btn secondary" data-opid="${opSafe(r.__key)}" onclick="opOpenGuidance(this.dataset.opid)">작성</button></td></tr>`).join(''):`<tr><td colspan="7" style="color:#7b756e;text-align:center;padding:30px">예약 기록이 없습니다. Firebase 연결 및 담당 교사 선택을 확인하세요.</td></tr>`}</tbody></table></div>
+      ${regs.length?regs.map(r=>`<tr><td>${opSafe(r.date)}</td><td>${opSafe(r.period)}교시</td><td>${opSafe(r.num)} ${opSafe(r.name)}</td><td>${opSafe(r.teacher1)} / ${opSafe(r.teacher2)}</td><td>${opSafe(r.univ)} ${opSafe(r.dept)}</td><td>${opGuidanceTestKeys.has(r.__key)?'테스트 의심 · 내보내기 제외':opGuidanceDrafts.has(r.__key)?'작성 중 · 미검증':'미작성'}</td><td><button type="button" class="opg-btn secondary" data-opid="${opSafe(r.__key)}" onclick="opOpenGuidance(this.dataset.opid)">작성</button></td></tr>`).join(''):`<tr><td colspan="7" style="color:#7b756e;text-align:center;padding:30px">예약 기록이 없습니다. Firebase 연결 및 담당 교사 선택을 확인하세요.</td></tr>`}</tbody></table></div>
       <div id="opGuidanceEditor" class="opg-editor" hidden></div></section></div>`;
     }
     function opOpenGuidance(id){
@@ -1565,7 +1593,7 @@
       if(!opGuidanceSelected)return;const actualDate=document.getElementById('opActualDate').value,startTime=document.getElementById('opStartTime').value,endTime=document.getElementById('opEndTime').value,content=document.getElementById('opContent').value.trim();
       if(!actualDate||!startTime||!endTime||!content){alert('실제 실시일·시작·종료·지도 내용을 모두 입력하세요.');return;}
       if(startTime>=endTime){alert('종료 시각은 시작 시각보다 뒤여야 합니다.');return;}
-      opGuidanceDrafts.set(opGuidanceSelected,{actualDate,startTime,endTime,content});renderGuidanceOperational();
+      opGuidanceDrafts.set(opGuidanceSelected,{actualDate,startTime,endTime,content});if(opIsTestGuidance(content))opGuidanceTestKeys.add(opGuidanceSelected);else opGuidanceTestKeys.delete(opGuidanceSelected);renderGuidanceOperational();
       alert('임시 반영했습니다. 서버 저장은 되지 않습니다. 상단의 암호화 백업 버튼으로 안전하게 보관하세요.');
     }
     // 지도 기록은 운영 Firebase와 별도로 보관합니다. 백업 파일에만 암호화하여 저장합니다.
@@ -1635,8 +1663,8 @@
       opDownload('면접배정_지도일지검증용.csv',opCsv(rows));
     }
     function opExportDraftCsv(){
-      const rows=[['배정일','배정교시','학번','학생명','교사1','교사2','대학','학과','실제실시일','시작시각','종료시각','실제지도내용','검증상태'],...opBookingsForTeacher().filter(r=>opGuidanceDrafts.has(r.__key)).map(r=>{let v=opGuidanceDrafts.get(r.__key);return [r.date,r.period,r.num,r.name,r.teacher1,r.teacher2,r.univ,r.dept,v.actualDate,v.startTime,v.endTime,v.content,'미검증'];})];
-      if(rows.length===1){alert('작성한 지도 기록이 없습니다.');return;}opDownload('지도일지_임시작성기록.csv',opCsv(rows));
+      const rows=[['배정일','배정교시','학번','학생명','교사1','교사2','대학','학과','실제실시일','시작시각','종료시각','실제지도내용','검증상태'],...opBookingsForTeacher().filter(r=>opGuidanceDrafts.has(r.__key)&&!opGuidanceTestKeys.has(r.__key)).map(r=>{let v=opGuidanceDrafts.get(r.__key);return [r.date,r.period,r.num,r.name,r.teacher1,r.teacher2,r.univ,r.dept,v.actualDate,v.startTime,v.endTime,v.content,'미검증'];})];
+      if(rows.length===1){alert('내보낼 일반 작성 기록이 없습니다. 테스트 의심 기록은 CSV에서 제외됩니다.');return;}opDownload('지도일지_임시작성기록.csv',opCsv(rows));
     }
     function renderVerifierOperational(){
       const main=document.getElementById('mainContent');if(!main)return;
