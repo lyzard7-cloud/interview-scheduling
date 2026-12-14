@@ -1784,21 +1784,20 @@ body.g-locked{background:#f7f5f4}
     }
     function guidanceWorkflowShell(content){
       const admin=opCloudIdentity?.role==='admin';
-      const tabs=[['자료 제출','교사'],['제출 현황','관리자'],['일정 검토','관리자'],['기록 수정','교사'],['인쇄 승인','관리자'],['지도 일지 인쇄','교사']];
+      const tabs=[['자료 제출','교사'],['제출 현황',admin?'관리자':'교사'],['일정 검토','관리자'],['기록 수정','교사'],['인쇄 승인','관리자'],['지도 일지 인쇄','교사']];
       const steps=tabs.map(([label,role],i)=>{
         const num=i+1, active=num===guidanceWorkflowStep;
         return `<button type="button" class="gw-step ${active?'active':''}" onclick="setGuidanceStep(${num})" aria-current="${active?'step':'false'}"><span class="gw-stepnum">${String(num).padStart(2,'0')}</span><span class="gw-steptext">${label}<small class="gw-role">${role}</small></span></button>`;
       }).join('');
-      const stepNote={1:'교사 근무상황표와 겹칠 수 있는 다른 지도 일지를 제출합니다. 면접 지도 기록은 4단계에서 직접 확인합니다.',2:'관리자는 승인된 교사들의 제출 여부를 확인합니다. 파일 제출과 일정 검증은 서로 다른 절차입니다.',3:'제출 자료와 실제 지도 기록의 시간 중복을 확인합니다. 전체 자동 검토 및 결과 배부는 아직 연동 전입니다.',4:'면접 예약을 실제 실시 여부와 비교하고 지도 내용을 작성·수정합니다. 수정 이력은 서버에 누적됩니다.',5:'관리자 전체 재검증과 인쇄 승인 기능은 서버 연동 전이므로 비활성화되어 있습니다.',6:'학교 지도 일지 서식의 인쇄 미리보기입니다. 최종 승인 인쇄 기능은 아직 잠겨 있습니다.'}[guidanceWorkflowStep];
-      return `<div class="gw-page"><header class="gw-head"><div><h1>지도 일지</h1>${guidanceWorkflowStep===1?'':'<p>자료 제출부터 검토 · 수정 · 인쇄까지 한 곳에서 관리합니다.</p>'}</div></header><nav class="gw-steps" aria-label="지도 일지 6단계">${steps}</nav>${guidanceWorkflowStep===1?'':`<section class="gw-stage-intro"><strong>${guidanceWorkflowStep}단계 · ${tabs[guidanceWorkflowStep-1][0]}</strong><p>${stepNote}</p></section>`}${content}</div>`;
+      const stepNote={1:'교사 근무상황표와 겹칠 수 있는 다른 지도 일지를 제출합니다. 면접 지도 기록은 4단계에서 직접 확인합니다.',2:'',3:'제출 자료와 실제 지도 기록의 시간 중복을 확인합니다. 전체 자동 검토 및 결과 배부는 아직 연동 전입니다.',4:'면접 예약을 실제 실시 여부와 비교하고 지도 내용을 작성·수정합니다. 수정 이력은 서버에 누적됩니다.',5:'관리자 전체 재검증과 인쇄 승인 기능은 서버 연동 전이므로 비활성화되어 있습니다.',6:'학교 지도 일지 서식의 인쇄 미리보기입니다. 최종 승인 인쇄 기능은 아직 잠겨 있습니다.'}[guidanceWorkflowStep];
+      return `<div class="gw-page"><header class="gw-head"><div><h1>지도 일지</h1>${guidanceWorkflowStep<=2?'':'<p>자료 제출부터 검토 · 수정 · 인쇄까지 한 곳에서 관리합니다.</p>'}</div></header><nav class="gw-steps" aria-label="지도 일지 6단계">${steps}</nav>${guidanceWorkflowStep<=2?'':`<section class="gw-stage-intro"><strong>${guidanceWorkflowStep}단계 · ${tabs[guidanceWorkflowStep-1][0]}</strong><p>${stepNote}</p></section>`}${content}</div>`;
     }
     function renderGuidanceWorkflow(){
       const main=document.getElementById('mainContent');if(!main)return;
       const step=guidanceWorkflowStep,admin=opCloudIdentity?.role==='admin';
       if(step===1)renderGuidanceSubmissionView(false);
       else if(step===2){
-        if(admin)renderGuidanceSubmissionView(true);
-        else main.innerHTML='<section class="opg-panel"><h3>관리자 제출 현황</h3><p class="opg-info">관리자로 승인된 계정에서만 전체 교사 제출 현황을 조회할 수 있습니다. 일반 교사는 다른 교사 자료를 조회할 수 없습니다.</p></section>';
+        main.innerHTML=`<section class="gsd-dashboard" id="gsd-dashboard" data-scope="${admin?'all':'self'}"><div class="gsd-head"><div><h2>${admin?'자료 제출 현황':'나의 자료 제출 현황'}</h2><p>2026학년도 · 모의면접 지도 일지</p></div><button type="button" class="gsd-refresh" data-gsd-refresh><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> 새로고침</button></div><div id="gsd-content" aria-live="polite"><p class="gsd-note">제출 현황을 불러오는 중입니다…</p></div></section>`;
       }
       else if(step===3){
         if(admin)renderVerifierOperational();
@@ -1812,6 +1811,7 @@ body.g-locked{background:#f7f5f4}
       inside=inside.replace(/<section class="opg-hero">[\s\S]*?<\/section>/,'');
       main.innerHTML=guidanceWorkflowShell(inside);
       if(step===1) setTimeout(()=>window.gangilSubmissions?.refresh(false),0);
+      if(step===2) setTimeout(()=>{const panel=document.getElementById('gsd-dashboard');if(panel)window.gangilSubmissions?.mountDashboard(panel,admin?opTeacherNames():[]);},0);
     }
     let opGuidanceTeacher = '';
     let opGuidanceSelected = '';
@@ -2102,6 +2102,9 @@ body.g-locked{background:#f7f5f4}
 @media(max-width:900px){.gw-page .gw-steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:6px}.gw-page .gw-step:nth-child(4)::before{clip-path:polygon(0 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,0 100%);border-radius:7px 0 0 7px}.gw-page .gw-step:nth-child(4){padding-left:10px}}
 @media(max-width:560px){.gw-submission .gw-two-uploads{grid-template-columns:1fr}.gw-submission #gsSubmitAllButton{width:100%;font-size:15px}.gw-submission .gs-dropzone{min-height:190px}.gw-page .gw-step{min-height:65px;padding:8px 14px 8px 20px}.gw-page .gw-steptext{font-size:12px}.gw-page .gw-stepnum{font-size:11px}.gw-page .gw-steptext .gw-role{font-size:9px}}
 </style>
+
+
+
 
 </body></html>`;
       const popup=window.open('','_blank');if(!popup){alert('브라우저 팝업 허용 후 다시 눌러 주세요.');return;}
@@ -3430,7 +3433,7 @@ body.g-locked{background:#f7f5f4}
   </script>
   <style>.opg-subgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));margin:12px 0 22px}.opg-subgrid>div{border:1px solid #dfd9d2;border-radius:12px;background:#faf9f6;padding:18px}.opg-subgrid h3{font-size:17px;font-weight:700;margin-bottom:8px}.opg-subgrid input[type=file]{max-width:100%;display:block;margin:14px 0;padding:8px;border:1px solid #e1dcd5;border-radius:7px;background:white}</style>
   <script type="module" src="./guidance_cloud_secure.js"></script>
-  <script type="module" src="./guidance_submissions.js"></script>
+  <script type="module" src="./guidance_submissions.js?v=step2-dashboard-1"></script>
 
 <script>
 /* Drag/drop is only an alternative to choosing files. It never uploads automatically. */
@@ -3589,5 +3592,11 @@ body.g-locked{background:#f7f5f4}
 @media(max-width:560px){.gw-submission .gs-dropzone{min-height:220px}.gw-submission .gw-two-uploads>.gw-upload-card{grid-template-rows:auto minmax(220px,1fr) auto auto}}
 </style>
 
+<style id="gangil-step2-dashboard-style">
+.gsd-dashboard{background:#fff;border:1px solid #eee7eb;border-radius:16px;padding:clamp(18px,2.2vw,32px);color:#29242c;font-size:14px;min-width:0;box-shadow:0 3px 16px #40303a05}
+.gsd-dashboard *{box-sizing:border-box}.gsd-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.gsd-head h2{font-size:clamp(20px,1.8vw,26px);font-weight:750;letter-spacing:-.04em;margin:0}.gsd-head p{font-size:12px;color:#827884;margin:5px 0 0}.gsd-dashboard button{font:inherit;cursor:pointer}.gsd-dashboard button:disabled{cursor:default;opacity:.6}.gsd-refresh,.gsd-action{border:1px solid #e2dce1;border-radius:8px;padding:9px 14px;background:#fff;color:#534852;font-weight:650!important;white-space:nowrap}.gsd-refresh:hover,.gsd-action:hover{border-color:#ed94b1;color:#a52d52}.gsd-dashboard button:focus-visible{outline:2px solid #ab2453;outline-offset:2px}
+.gsd-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.gsd-metric{border:1px solid #ece7ec;border-radius:12px;padding:18px 20px;background:#fff}.gsd-metric-label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#7b737d}.gsd-metric strong{display:block;margin-top:10px;font-size:30px;line-height:1.2;font-weight:750;font-variant-numeric:tabular-nums}.gsd-metric strong small{font-size:13px;font-weight:500;margin-left:3px}.gsd-green{color:#197c53}.gsd-pink{color:#d82e64}.gsd-amber{color:#956318}.gsd-progress{border:1px solid #ece7ec;border-radius:12px;padding:16px 20px;margin:0 0 22px}.gsd-progress-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:650}.gsd-progress-head strong{color:#dd2e66;font-size:21px}.gsd-bar{height:10px;border-radius:20px;background:#f2edf1;overflow:hidden;margin:12px 0 8px}.gsd-bar span{display:block;background:linear-gradient(100deg,#e72f68,#ff3b75);height:100%;border-radius:20px}.gsd-note{color:#807782;font-size:12px;line-height:1.65;margin:6px 0}.gsd-alert{padding:12px 15px;border-left:3px solid #d6a657;background:#fffaf2;color:#79531b;font-size:12px;line-height:1.65;margin:0 0 16px;overflow-wrap:anywhere}.gsd-filters{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}.gsd-filters button{border:0;background:#f3f0f3;color:#6e6570;border-radius:8px;padding:9px 15px;font-weight:600}.gsd-filters button[aria-pressed=true]{background:#ff3b75;color:white}.gsd-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;color:#302a31}.gsd-table th{background:#f8f5f7;color:#6a606b;font-weight:650;padding:13px 8px;border-bottom:1px solid #e9e2e7}.gsd-table td{padding:12px 8px;border-bottom:1px solid #eee9ed;height:58px}.gsd-table th,.gsd-table td{text-align:center;vertical-align:middle}.gsd-table th:first-child,.gsd-table td:first-child{text-align:left;padding-left:16px;width:24%}.gsd-name{font-weight:650;overflow-wrap:anywhere}.gsd-dash{color:#a8a2ab;font-size:20px;line-height:1}.gsd-file{border:0;background:#eaf6ef;color:#197c53;border-radius:7px;padding:7px 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px!important;font-weight:650!important}.gsd-file:hover{background:#d8eee1}.gsd-none{color:#716975;font-size:13px}.gsd-status{font-weight:650;font-size:13px}.gsd-detail{margin-top:16px;border:1px solid #e6dfe5;border-radius:12px;padding:18px;background:#fdfcfd}.gsd-detail h3{font-size:16px;font-weight:700;margin:0}.gsd-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.gsd-doc{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #eee8ed}.gsd-doc:last-child{border-bottom:0}.gsd-doc-icon{font-size:23px;color:#277c57}.gsd-doc-info{flex:1;min-width:0;overflow-wrap:anywhere}.gsd-doc-info strong{font-weight:650}.gsd-doc-info small{display:block;color:#807782;margin-top:4px;font-size:12px}.gsd-footer{display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:24px}.gsd-verify{padding:15px 24px;background:#f0edf0;color:#827984;border:1px solid #e6e1e6;border-radius:10px;width:min(100%,620px);font-weight:700!important;opacity:1!important}.gsd-self{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.gsd-self-card{padding:20px;border:1px solid #e8e2e7;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}.gsd-self-card h3{font-size:15px;font-weight:700;margin:0}.gsd-wait{text-align:center;padding:26px 10px;margin-top:14px;background:#faf8fa;border-radius:12px}.gsd-wait i{font-size:27px;color:#c18c4f}.gsd-wait h3{font-size:18px;font-weight:700;margin:10px 0 6px}.gsd-error{color:#a92c33;font-size:13px;overflow-wrap:anywhere}.gsd-empty{text-align:center!important;color:#827984;font-size:13px}
+@media(max-width:850px){.gsd-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.gsd-metric{padding:12px}.gsd-table{font-size:12px}.gsd-table td,.gsd-table th{padding:9px 4px}.gsd-table th:first-child,.gsd-table td:first-child{padding-left:5px}.gsd-file{font-size:11px!important;padding:6px;gap:4px}.gsd-file .fa-chevron-right{display:none}.gsd-status{font-size:12px}.gsd-doc{flex-wrap:wrap}.gsd-self{grid-template-columns:1fr}}
+</style>
 </body>
 </html>
