@@ -359,6 +359,8 @@ body.g-locked{background:#f7f5f4}
 .ga-request-entry{width:100%;margin-top:24px;border-top:1px solid #eadfe3;padding-top:19px;display:grid;gap:10px;color:#6f6268;font-size:13px;text-align:center}
 .ga-secondary{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:42px;padding:9px 14px;border:1px solid #dec1ca;border-radius:9px;background:white;color:#922b47;font-size:14px;font-weight:650;cursor:pointer}.ga-secondary:hover{background:#fff2f6}.ga-secondary:disabled{opacity:.5;cursor:not-allowed}
 .ga-request-panel{width:100%;text-align:left;margin-top:18px;padding:20px;border:1px solid #ead7de;border-radius:14px;background:#fff8fa;box-sizing:border-box}.ga-request-panel[hidden],.ga-request-entry[hidden],#gaRequestForm[hidden],#teacherLoginGateButton[hidden]{display:none!important}.ga-request-panel h3{font-size:19px;color:#87243f;font-weight:750;margin:0 0 8px}.ga-request-panel p{font-size:13px;line-height:1.6;margin:8px 0;color:#51444a}.ga-email{overflow-wrap:anywhere;font-weight:650}.ga-request-panel label{display:block;font-weight:650;font-size:13px;margin:13px 0 6px}.ga-request-panel input{width:100%;box-sizing:border-box;border:1px solid #d4c6cc;padding:11px;border-radius:8px;background:white;font-size:16px;margin-bottom:12px}.ga-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ga-actions button{flex:1;font-size:12px}.ga-admin-panel{border:1px solid #eadbe0;border-radius:14px;padding:20px;margin-bottom:20px;background:#fff}.ga-admin-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px}.ga-admin-head h3{font-size:19px;font-weight:750;color:#76253e}.ga-admin-panel p{font-size:13px;line-height:1.6}.ga-admin-panel table{width:100%;border-collapse:collapse;font-size:14px}.ga-admin-panel th,.ga-admin-panel td{padding:10px 9px;border-bottom:1px solid #eee6e9;text-align:left;overflow-wrap:anywhere}.ga-admin-panel th{background:#faf5f7;font-size:13px}.ga-admin-panel .ga-approve{background:#9b2d4a;color:#fff;border-color:#9b2d4a}.ga-admin-panel .ga-approve:hover{background:#7d203a}.ga-admin-panel .ga-row-actions{display:flex;gap:6px;flex-wrap:wrap}.ga-admin-panel .ga-row-actions button{min-height:34px;font-size:12px}.ga-admin-panel h4{font-weight:700;font-size:15px;margin:18px 0 8px}.ga-admin-scroll{overflow:auto}.ga-admin-panel .ga-count{color:#962c48;font-weight:750}
+
+.ga-admin-panel .ga-access-status{display:inline-flex;align-items:center;white-space:nowrap;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:650}.ga-admin-panel .ga-access-active{background:#e7f5ed;color:#216b45}.ga-admin-panel .ga-access-revoked{background:#f3f1f2;color:#6d6065}.ga-admin-panel .ga-revoke{color:#a22a45;border-color:#ebc6d1;background:#fff8fa}.ga-admin-panel .ga-revoke:hover{background:#fce7ed}.ga-admin-panel .ga-access-protected{color:#887b81;font-size:12px;white-space:nowrap}.ga-admin-panel .ga-row-actions button{min-height:34px;padding:6px 12px;white-space:nowrap;font-size:12px}
 </style>
 </head>
 <body class="g-locked bg-white text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-brand-purple/20">
@@ -1881,7 +1883,7 @@ body.g-locked{background:#f7f5f4}
       const start=document.getElementById('gaRequestStart');start.disabled=!window.guidanceCloud;
       document.getElementById('teacherLoginGateButton').hidden=show;
       if(!show){document.getElementById('gaRequestName').value='';document.getElementById('gaRequestFeedback').textContent='';return;}
-      const text={new:['관리자 승인이 필요합니다','성명을 입력하고 승인 요청을 보내 주세요.'],pending:['승인 요청이 접수되었습니다','관리자 승인 후 ‘승인 상태 확인’을 누르면 접속할 수 있습니다.'],rejected:['승인 요청이 반려되었습니다','관리자에게 문의하거나 성명을 확인한 후 다시 요청해 주세요.'],approved:['승인 정보 확인 필요','관리자에게 문의하거나 승인 상태를 다시 확인해 주세요.'],blocked:['계정 접근 권한 확인 필요','이미 등록된 계정입니다. 관리자에게 등록 정보를 확인해 달라고 요청해 주세요.']}[q.status]||['승인 정보 확인 필요','관리자에게 문의해 주세요.'];
+      const text={new:['관리자 승인이 필요합니다','성명을 입력하고 승인 요청을 보내 주세요.'],pending:['승인 요청이 접수되었습니다','관리자 승인 후 ‘승인 상태 확인’을 누르면 접속할 수 있습니다.'],rejected:['승인 요청이 반려되었습니다','관리자에게 문의하거나 성명을 확인한 후 다시 요청해 주세요.'],approved:['승인 정보 확인 필요','관리자에게 문의하거나 승인 상태를 다시 확인해 주세요.'],revoked:['접속 권한이 해제되었습니다','관리자에게 재승인을 요청해 주세요. 기존 기록은 보존됩니다. 승인 후 승인 상태 확인을 눌러 주세요.'],blocked:['계정 접근 권한 확인 필요','이미 등록된 계정입니다. 관리자에게 등록 정보를 확인해 달라고 요청해 주세요.']}[q.status]||['승인 정보 확인 필요','관리자에게 문의해 주세요.'];
       document.getElementById('gaRequestTitle').textContent=text[0];document.getElementById('gaRequestDescription').textContent=text[1];document.getElementById('gaRequestEmail').textContent=q.email;
       document.getElementById('gaRequestForm').hidden=!['new','rejected'].includes(q.status);
       document.getElementById('gaRequestName').value=q.name||'';
@@ -1890,7 +1892,7 @@ body.g-locked{background:#f7f5f4}
     async function gaSubmitRequest(event){event.preventDefault();const btn=document.getElementById('gaRequestSubmit'), feedback=document.getElementById('gaRequestFeedback');btn.disabled=true;feedback.textContent='요청을 접수하는 중입니다…';try{await window.guidanceCloud.requestApproval(document.getElementById('gaRequestName').value);feedback.textContent='승인 요청을 저장했습니다.';}catch(e){feedback.textContent='요청 실패: '+(e.code||e.message);}finally{btn.disabled=false;}}
     function gaMountAdmin(main){
       if(opCloudIdentity?.role!=='admin')return;
-      const panel=document.createElement('section');panel.className='ga-admin-panel';panel.innerHTML='<div class="ga-admin-head"><h3>교사 계정 승인 관리 <span class="ga-count" id="gaPendingCount"></span></h3><button type="button" class="ga-secondary" id="gaRefreshList">새로고침</button></div><p>학교 교사 명단과 성명·Google 계정을 확인한 후 승인해 주세요. 신규 계정은 일반 교사 권한으로 등록됩니다.</p><p id="gaAdminStatus" role="status" aria-live="polite"></p><div id="gaAdminLists"></div>';
+      const panel=document.createElement('section');panel.className='ga-admin-panel';panel.innerHTML='<div class="ga-admin-head"><h3>교사 계정 승인 관리 <span class="ga-count" id="gaPendingCount"></span></h3><button type="button" class="ga-secondary" id="gaRefreshList">새로고침</button></div><p>학교 교사 명단과 성명·Google 계정을 확인한 후 승인해 주세요. 신규 계정은 일반 교사 권한으로 등록됩니다. 권한 해제 후에도 기존 지도 일지는 보존되며 필요한 경우 재승인할 수 있습니다.</p><p id="gaAdminStatus" role="status" aria-live="polite"></p><div id="gaAdminLists"></div>';
       main.prepend(panel);
       panel.querySelector('#gaRefreshList').onclick=()=>gaLoadAdmin(panel);
       void gaLoadAdmin(panel);
@@ -1906,7 +1908,24 @@ body.g-locked{background:#f7f5f4}
         const action=r=>{const box=document.createElement('div');box.className='ga-row-actions';for(const [decision,label] of [['approved','승인'],['rejected','거절']]){const b=document.createElement('button');b.type='button';b.className='ga-secondary'+(decision==='approved'?' ga-approve':'');b.textContent=label;b.onclick=async()=>{if(!confirm(r.name+' ('+r.email+') 계정의 요청을 '+label+'하시겠습니까?'))return;for(const x of box.querySelectorAll('button'))x.disabled=true;try{await window.guidanceCloud.reviewApproval(r.uid,decision,r);await gaLoadAdmin(panel);}catch(e){status.textContent='처리 실패: '+(e.code||e.message);for(const x of box.querySelectorAll('button'))x.disabled=false;}};box.append(b);}return box;};
         const time=t=>t?.toDate?.().toLocaleString('ko-KR')||'확인 필요';
         table('승인 대기 요청',['성명','Google 계정','요청 일시','관리'],pending.map(r=>[r.name,r.email,time(r.requestedAt),action(r)]));
-        table('등록된 교사 계정',['성명','Google 계정','권한','승인 상태'],result.accounts.map(r=>[r.name,r.email,r.role==='admin'?'관리자':'교사',r.approved===true?'승인됨':'미승인']));
+        const accountStatus=r=>{const el=document.createElement('span');el.className='ga-access-status '+(r.approved===true?'ga-access-active':'ga-access-revoked');el.textContent=r.approved===true?'승인됨':r.approved===false?'권한 해제':'확인 필요';return el;};
+        const accountAction=r=>{
+          const box=document.createElement('div');box.className='ga-row-actions';
+          if(r.role!=='teacher'||r.uid===opCloudIdentity?.uid||typeof r.approved!=='boolean'){
+            const s=document.createElement('span');s.className='ga-access-protected';s.textContent=r.role==='admin'?'관리자 보호':'변경 불가';box.append(s);return box;
+          }
+          const b=document.createElement('button'), enabled=!r.approved, label=enabled?'재승인':'권한 해제';
+          b.type='button';b.className='ga-secondary '+(enabled?'ga-approve':'ga-revoke');b.textContent=label;
+          b.onclick=async()=>{
+            if(!confirm(r.name+' ('+r.email+') 계정을 '+label+'하시겠습니까?\n'+(enabled?'교사용 사이트 접근 권한이 복원됩니다.':'교사용 사이트 접속 및 지도 일지 저장 권한이 해제됩니다. 계정과 기존 지도 기록은 삭제되지 않습니다.')))return;
+            b.disabled=true;refresh.disabled=true;status.textContent=label+' 처리 중입니다…';
+            try{await window.guidanceCloud.setTeacherAccess(r.uid,enabled,r);await gaLoadAdmin(panel);if(panel.isConnected&&status.textContent==='서버 조회 완료')status.textContent=r.name+' 선생님 '+label+' 완료';}
+            catch(e){status.textContent=label+' 실패: '+(e.code||e.message);b.disabled=false;}
+            finally{refresh.disabled=false;}
+          };box.append(b);return box;
+        };
+        const sortedAccounts=[...result.accounts].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko')||String(a.email||'').localeCompare(String(b.email||'')));
+        table('등록된 교사 계정',['성명','Google 계정','권한','승인 상태','관리'],sortedAccounts.map(r=>[r.name,r.email,r.role==='admin'?'관리자':'교사',accountStatus(r),accountAction(r)]));
         table('반려된 요청',['성명','Google 계정','처리 일시'],result.requests.filter(r=>r.status==='rejected').map(r=>[r.name,r.email,time(r.reviewedAt)]));
         status.textContent='서버 조회 완료';
       }catch(e){status.textContent='조회 실패: '+(e.code||e.message)+' · guidance-secure 규칙 게시 여부를 확인하세요.';}finally{refresh.disabled=false;}

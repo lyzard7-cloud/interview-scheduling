@@ -2,11 +2,11 @@
 // 보안 DB 및 규칙 설치가 완료되기 전에는 cloud save UI가 비활성화됩니다.
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getIdTokenResult} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
-import {getFirestore,doc,getDocFromServer,collection,addDoc,getDocs,getDocsFromServer,query,orderBy,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+import {getFirestore,doc,getDocFromServer,collection,addDoc,getDocs,getDocsFromServer,query,orderBy,serverTimestamp,runTransaction,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
 const config={apiKey:'AIzaSyD7xuekPxP9C_JIo586h-XvsbWMM7Lzle0',authDomain:'interview-system-b3b6e.firebaseapp.com',projectId:'interview-system-b3b6e',storageBucket:'interview-system-b3b6e.firebasestorage.app',messagingSenderId:'1017259873467',appId:'1:1017259873467:web:27440e2d6d496938c6c59e'};
 const DATABASE_ID='guidance-secure';
-let identity=null,auth,db,epoch=0,approvalInfo=null;
+let identity=null,auth,db,epoch=0,approvalInfo=null,stopAccessWatch=null;
 const notify=message=>window.opCloudViewChanged?.({identity,ready:!!identity,message,approvalInfo});
 const approvalRef=uid=>doc(db,'teacher_approval_requests',uid);
 const accessRef=uid=>doc(db,'teacher_access',uid);
@@ -16,19 +16,32 @@ async function verifiedGoogle(user){
   return t.signInProvider==='google.com' && t.claims.email_verified===true;
 }
 async function refreshIdentity(user=auth.currentUser){
-  const n=++epoch; identity=null;approvalInfo=null;
+  const n=++epoch; if(stopAccessWatch){stopAccessWatch();stopAccessWatch=null;} identity=null;approvalInfo=null;
   if(!user){notify('로그아웃됨');return;}
   notify('교사 계정 확인 중입니다.');
   try{
     if(!await verifiedGoogle(user))throw Error('이메일이 확인된 Google 계정으로 로그인해 주세요.');
     const next=await approved(user);
     if(n!==epoch||auth.currentUser?.uid!==user.uid)return;
-    if(next){identity=next;notify('승인된 교사 계정: '+next.name);return;}
+    if(next){
+      identity=next;notify('승인된 교사 계정: '+next.name);
+      // Watch the authoritative access record, including while a teacher is signed in.
+      stopAccessWatch=onSnapshot(accessRef(user.uid),{includeMetadataChanges:true},snap=>{
+        if(n!==epoch||auth.currentUser?.uid!==user.uid||snap.metadata.fromCache)return;
+        const d=snap.data();
+        if(!snap.exists()||d.approved!==true||d.email!==next.email||String(d.name||'').trim()!==next.name||d.role!==next.role){void refreshIdentity(user);}
+      },error=>{
+        if(n!==epoch||auth.currentUser?.uid!==user.uid)return;
+        if(stopAccessWatch){stopAccessWatch();stopAccessWatch=null;}
+        ++epoch;identity=null;approvalInfo=null;notify('서버 권한 확인 실패: '+(error.code||error.message));
+      });
+      return;
+    }
     const existing=await getDocFromServer(accessRef(user.uid));
     const pending=await getDocFromServer(approvalRef(user.uid));
     if(n!==epoch||auth.currentUser?.uid!==user.uid)return;
-    approvalInfo={email:user.email,name:pending.data()?.name||'',status:existing.exists()?'blocked':(pending.data()?.status||'new')};
-    notify('관리자 승인이 필요합니다.');
+    approvalInfo={email:user.email,name:pending.data()?.name||'',status:existing.exists()?(existing.data().approved===false?'revoked':'blocked'):(pending.data()?.status||'new')};
+    notify(approvalInfo.status==='revoked'?'접속 권한이 해제되었습니다.':'관리자 승인이 필요합니다.');
   }catch(e){if(n===epoch){approvalInfo=null;notify('서버 권한 확인 실패: '+(e.code||e.message));}}
 }
 function isEmail(email){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/i.test(email||'');}
@@ -79,6 +92,16 @@ window.guidanceCloud={
       tx.update(approvalRef(uid),{status:decision,reviewedAt:serverTimestamp(),reviewedBy:reviewer});
     });
   },
+  async setTeacherAccess(uid,enabled,expected){
+    if(!sameUser()||identity.role!=='admin'||typeof enabled!=='boolean'||typeof uid!=='string'||!uid||uid===identity.uid)throw Error('관리자 권한이 필요합니다.');
+    const reviewer=identity.uid;
+    await runTransaction(db,async tx=>{
+      const ref=accessRef(uid), snap=await tx.get(ref), d=snap.data();
+      if(!snap.exists()||d.role!=='teacher'||typeof d.approved!=='boolean')throw Error('일반 교사 계정만 변경할 수 있습니다.');
+      if(d.name!==expected.name||d.email!==expected.email||d.approved!==expected.approved||d.approved===enabled)throw Error('계정 정보가 변경되었습니다. 새로고침 후 다시 확인해 주세요.');
+      tx.update(ref,{approved:enabled,accessChangedAt:serverTimestamp(),accessChangedBy:reviewer});
+    });
+  },
   hashBooking,
   async save(v){
     if(!sameUser())throw Error('로그인 및 승인 확인이 필요합니다.');
@@ -88,12 +111,12 @@ window.guidanceCloud={
   },
   async loadHistory(){
     if(!sameUser())throw Error('로그인 및 승인 확인이 필요합니다.');
-    const snap=await getDocs(query(collection(db,'teacher_guidance_logs',identity.uid,'entries'),orderBy('createdAt','asc')));
+    const snap=await getDocsFromServer(query(collection(db,'teacher_guidance_logs',identity.uid,'entries'),orderBy('createdAt','asc')));
     return snap.docs.map(d=>({id:d.id,...d.data()}));
   },
   async load(){
     if(!sameUser())throw Error('로그인 및 승인 확인이 필요합니다.');
-    const snap=await getDocs(query(collection(db,'teacher_guidance_logs',identity.uid,'entries'),orderBy('createdAt','asc')));
+    const snap=await getDocsFromServer(query(collection(db,'teacher_guidance_logs',identity.uid,'entries'),orderBy('createdAt','asc')));
     const latest=new Map();snap.forEach(doc=>{const d=doc.data();if(d.bookingHash)latest.set(d.bookingHash,d);});
     return [...latest.values()];
   }
