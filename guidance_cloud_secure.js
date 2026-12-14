@@ -8,7 +8,7 @@ const config={apiKey:'AIzaSyD7xuekPxP9C_JIo586h-XvsbWMM7Lzle0',authDomain:'inter
 const DATABASE_ID='guidance-secure';
 let identity=null,auth,db;
 const notify=message=>window.opCloudViewChanged?.({identity,ready:!!identity,message});
-function isEmail(email){return /^[^@\s]+@gw1\.kr$/i.test(email||'');}
+function isEmail(email){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/i.test(email||'');}
 function normalizedBooking(r){return [r.id||r.registrationId||'',r.date||'',r.period||'',r.num||'',r.name||'',r.teacher1||'',r.teacher2||''].map(x=>String(x).trim()).join('|');}
 async function hashBooking(r){const bytes=new TextEncoder().encode('gangil-guidance-booking-v1|'+normalizedBooking(r));const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');}
 async function approved(user){
@@ -21,7 +21,7 @@ async function approved(user){
 }
 const sameUser=()=>auth.currentUser&&identity&&auth.currentUser.uid===identity.uid;
 window.guidanceCloud={
-  async login(){try{const p=new GoogleAuthProvider();p.setCustomParameters({hd:'gw1.kr',prompt:'select_account'});await signInWithPopup(auth,p);}catch(e){notify('로그인 오류: '+(e.code||e.message));}},
+  async login(){try{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await signInWithPopup(auth,p);}catch(e){notify('로그인 오류: '+(e.code||e.message));}},
   async logout(){await signOut(auth);},
   hashBooking,
   async save(v){
@@ -48,7 +48,7 @@ try{
   onAuthStateChanged(auth,async user=>{
     identity=null;
     if(!user){notify('로그아웃됨 · 서버 저장을 사용하려면 교사 인증이 필요합니다.');return;}
-    if(!isEmail(user.email)){await signOut(auth);notify('gw1.kr 교육청 교사 계정만 허용됩니다.');return;}
+    if(!isEmail(user.email)){await signOut(auth);notify('유효한 Google 계정 이메일이 필요합니다.');return;}
     try{identity=await approved(user);notify(identity?'승인된 교사 계정: '+identity.name:'교사 승인 정보가 없거나 보안 DB가 준비되지 않았습니다.');}
     catch(e){notify('서버 권한 확인 실패: '+(e.code||e.message));}
   });
