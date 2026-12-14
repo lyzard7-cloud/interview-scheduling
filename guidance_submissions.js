@@ -37,12 +37,13 @@ function mark(type,state,message){
  if(feedback){feedback.textContent=message||'';feedback.dataset.state=state;feedback.setAttribute('role',state==='error'?'alert':'status');}
 }
 function applyServer(type,entry){
+ if(type==='other'&&document.getElementById('gsNoOtherCheck')?.checked){mark(type,'pending','');return;}
  const state=entry?.status==='submitted'?'success':entry?.status==='none'?'none':'empty';
  const selected=!!document.getElementById('gsfile-'+type)?.files?.length;
  if(selected && state==='empty')return;
  const suffix=entry?.count!=null?' · '+entry.count+'건 서버 기록 확인':'';
- if(selected && state==='success'){mark(type,'pending','서버에 기존 제출 기록이 있습니다. 새로 선택한 파일은 아직 제출하지 않았습니다.');return;}
- mark(type,state,state==='success'?'서버에서 제출 상태를 확인했습니다'+suffix:state==='none'?'기타 지도 활동 해당 없음이 서버에 등록되어 있습니다.': '서버에 제출된 기록이 없습니다.');
+ if(selected && state==='success'){mark(type,'pending','새 파일 제출 대기');return;}
+ mark(type,state,state==='success'?(entry?.count!=null?entry.count+'건 제출 확인':'서버 제출 확인'):'');
 }
 async function sendSelected(type,files,statusEl){
  let count=0;
@@ -63,7 +64,10 @@ window.gangilSubmissions={
   const button=document.getElementById('gsSubmitAllButton');
   const picked={work:[...(document.getElementById('gsfile-work')?.files||[])],other:[...(document.getElementById('gsfile-other')?.files||[])]};
   const types=Object.keys(picked).filter(type=>picked[type].length);
-  if(!types.length){if(statusEl)statusEl.textContent='제출할 파일을 먼저 선택하세요. 기타 지도 활동이 없다면 해당 없음을 선택할 수 있습니다.';return;}
+  const noneBox=document.getElementById('gsNoOtherCheck');
+  const declareNone=!!noneBox?.checked;
+  if(declareNone&&picked.other.length){mark('other','error','다른 지도 일지 파일과 해당 없음을 함께 제출할 수 없습니다.');return;}
+  if(!types.length&&!declareNone){if(statusEl)statusEl.textContent='제출할 파일을 먼저 선택하세요. 기타 지도 활동이 없다면 해당 없음을 선택할 수 있습니다.';return;}
   const formats={work:/\.(xlsx|xls|csv)$/i,other:/\.(hwp|hwpx|pdf)$/i};
   for(const type of types){
    if(type==='work'&&picked[type].length!==1){mark(type,'error','근무상황표는 하나만 선택할 수 있습니다.');return;}
@@ -73,8 +77,10 @@ window.gangilSubmissions={
     }
    }
   }
-  if(!confirm('선택한 '+types.map(t=>title[t]+' '+picked[t].length+'개').join(', ')+'를 서버에 제출하시겠습니까?'))return;
-  busy=true;if(button)button.disabled=true;
+  const summary=types.map(t=>title[t]+' '+picked[t].length+'개');
+  if(declareNone)summary.push('다른 지도 일지 해당 없음 (기존 기타 제출 목록이 있다면 해당 없음으로 대체됨)');
+  if(!confirm(summary.join(' · ')+'을 서버에 제출하시겠습니까?'))return;
+  busy=true;if(button)button.disabled=true;if(noneBox)noneBox.disabled=true;
   const completed=[];
   try{
    for(const type of types){
@@ -90,11 +96,16 @@ window.gangilSubmissions={
       throw e;
     }
    }
+   if(declareNone){
+    mark('other','uploading','해당 없음 등록 중…');
+    try{await call('declareNoOtherGuidance',{confirm:true});if(noneBox)noneBox.checked=false;mark('other','none','서버 등록 확인');}
+    catch(e){mark('other','error','해당 없음 등록 실패: '+(e.message||e));throw e;}
+   }
    if(statusEl)statusEl.textContent='서버 저장 요청이 끝났습니다. 제출 상태를 확인합니다.';
    await this.refresh(false);
   }catch(e){
    if(statusEl)statusEl.textContent='서버 제출에 실패했습니다: '+(e.message||e)+'. 앞서 성공한 항목은 서버에 남아 있을 수 있습니다. 제출 현황을 확인하세요.';
-  }finally{busy=false;if(button)button.disabled=false;}
+  }finally{busy=false;if(button)button.disabled=false;if(noneBox)noneBox.disabled=false;}
  },
  async noOther(){if(!confirm('해당 운영 기간에 겹칠 수 있는 다른 방과후 지도 일지가 없음을 확인하셨습니까?'))return;try{await call('declareNoOtherGuidance',{confirm:true});mark('other','none','기타 지도 활동 해당 없음이 서버에 등록되었습니다.');await this.refresh(false);}catch(e){mark('other','error','해당 없음 등록 실패: '+(e.message||e));}},
  async refresh(all){

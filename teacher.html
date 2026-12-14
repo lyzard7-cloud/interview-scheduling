@@ -432,7 +432,7 @@ body.g-locked{background:#f7f5f4}
 
   <div id="mainDashboardContainer" class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-8 flex-1 flex flex-col md:flex-row gap-6 md:gap-8 no-print">
     <aside class="w-full md:w-64 shrink-0 space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2">
+      <div class="g-sidebar-flat">
         <nav class="space-y-1 text-xs sm:text-sm font-medium pt-2" id="sidebarNav"></nav>
       </div>
 
@@ -1787,10 +1787,10 @@ body.g-locked{background:#f7f5f4}
       const tabs=[['자료 제출','교사'],['제출 현황','관리자'],['일정 검토','관리자'],['기록 수정','교사'],['인쇄 승인','관리자'],['지도 일지 인쇄','교사']];
       const steps=tabs.map(([label,role],i)=>{
         const num=i+1, active=num===guidanceWorkflowStep;
-        return `<button type="button" class="gw-step ${active?'active':''}" onclick="setGuidanceStep(${num})" aria-current="${active?'step':'false'}"><span class="gw-stepnum">${num}</span><span class="gw-steptext">${label}<small>${role}</small></span></button>`;
+        return `<button type="button" class="gw-step ${active?'active':''}" onclick="setGuidanceStep(${num})" aria-current="${active?'step':'false'}"><span class="gw-stepnum">${String(num).padStart(2,'0')}</span><span class="gw-steptext">${label}<small class="gw-role">${role}</small></span></button>`;
       }).join('');
       const stepNote={1:'교사 근무상황표와 겹칠 수 있는 다른 지도 일지를 제출합니다. 면접 지도 기록은 4단계에서 직접 확인합니다.',2:'관리자는 승인된 교사들의 제출 여부를 확인합니다. 파일 제출과 일정 검증은 서로 다른 절차입니다.',3:'제출 자료와 실제 지도 기록의 시간 중복을 확인합니다. 전체 자동 검토 및 결과 배부는 아직 연동 전입니다.',4:'면접 예약을 실제 실시 여부와 비교하고 지도 내용을 작성·수정합니다. 수정 이력은 서버에 누적됩니다.',5:'관리자 전체 재검증과 인쇄 승인 기능은 서버 연동 전이므로 비활성화되어 있습니다.',6:'학교 지도 일지 서식의 인쇄 미리보기입니다. 최종 승인 인쇄 기능은 아직 잠겨 있습니다.'}[guidanceWorkflowStep];
-      return `<div class="gw-page"><header class="gw-head"><div><h1>지도 일지</h1><p>자료 제출부터 검토 · 수정 · 인쇄까지 한 곳에서 관리합니다.</p></div></header><nav class="gw-steps" aria-label="지도 일지 6단계">${steps}</nav><section class="gw-stage-intro"><strong>${guidanceWorkflowStep}단계 · ${tabs[guidanceWorkflowStep-1][0]}</strong><p>${stepNote}</p></section>${content}</div>`;
+      return `<div class="gw-page"><header class="gw-head"><div><h1>지도 일지</h1>${guidanceWorkflowStep===1?'':'<p>자료 제출부터 검토 · 수정 · 인쇄까지 한 곳에서 관리합니다.</p>'}</div></header><nav class="gw-steps" aria-label="지도 일지 6단계">${steps}</nav>${guidanceWorkflowStep===1?'':`<section class="gw-stage-intro"><strong>${guidanceWorkflowStep}단계 · ${tabs[guidanceWorkflowStep-1][0]}</strong><p>${stepNote}</p></section>`}${content}</div>`;
     }
     function renderGuidanceWorkflow(){
       const main=document.getElementById('mainContent');if(!main)return;
@@ -2046,7 +2046,64 @@ body.g-locked{background:#f7f5f4}
       <table class="approval"><tr><th rowspan="2">결<br>재</th><th>계</th><th>연구부장</th></tr><tr><td></td><td></td></tr></table><div style="clear:both"></div>
       <table class="meta"><tr><td class="k">운영 과목</td><td colspan="3">2027 대입 수시 대학별고사 면접</td></tr><tr><td class="k">지도교사</td><td>${esc(teacher)}</td><td class="k">운영 대상</td><td>3학년 재학생 중 해당 전형 지원 및 희망자</td></tr><tr><td class="k">배정 시수</td><td>17</td><td class="k">운영 기간</td><td>${esc(start)} ~ ${esc(end)}</td></tr></table>
       <table class="sessions"><thead><tr><th class="num">차시</th><th class="date">실시일(요일)</th><th class="time">시간</th><th class="student">대상</th><th class="content">지도 내용</th></tr></thead><tbody>
-      ${Array.from({length:17},(_,j)=>{const item=page[j];return item?`<tr><td class="num">${pi*17+j+1}</td><td>${esc(dateLabel(item.d.actualDate))}</td><td>${esc(item.d.startTime)}~${esc(item.d.endTime)}</td><td>${esc(item.r.num)} ${esc(item.r.name)}</td><td>* ${esc(item.r.univ||'')} ${esc(item.r.dept||'')}<br>* ${esc(item.d.content)}</td></tr>`:`<tr><td class="num">${pi*17+j+1}</td><td></td><td></td><td></td><td></td></tr>`;}).join('')}</tbody></table><div class="special">* 기타 및 특이사항</div><p class="footnote">인쇄 미리보기 · 데이터 충돌 검사 및 관리자 최종 승인 미완료 · 이 문서는 실제 실시 증빙으로 확정되지 않았습니다.</p></section>`).join('')}</body></html>`;
+      ${Array.from({length:17},(_,j)=>{const item=page[j];return item?`<tr><td class="num">${pi*17+j+1}</td><td>${esc(dateLabel(item.d.actualDate))}</td><td>${esc(item.d.startTime)}~${esc(item.d.endTime)}</td><td>${esc(item.r.num)} ${esc(item.r.name)}</td><td>* ${esc(item.r.univ||'')} ${esc(item.r.dept||'')}<br>* ${esc(item.d.content)}</td></tr>`:`<tr><td class="num">${pi*17+j+1}</td><td></td><td></td><td></td><td></td></tr>`;}).join('')}</tbody></table><div class="special">* 기타 및 특이사항</div><p class="footnote">인쇄 미리보기 · 데이터 충돌 검사 및 관리자 최종 승인 미완료 · 이 문서는 실제 실시 증빙으로 확정되지 않았습니다.</p></section>`).join('')}
+<style id="gangil-guidance-arrow-clean-2026">
+/* Only sidebar frame and guidance workflow: preserve existing header/booking/login styles. */
+#mainDashboardContainer aside{border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;background:transparent!important}
+#mainDashboardContainer aside>.g-sidebar-flat,#mainDashboardContainer aside>div:first-child{padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;background:transparent!important}
+#mainDashboardContainer aside>div:first-child>#sidebarNav{border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;background:transparent!important}
+#sidebarNav .g-school-nav-item{border-radius:0!important;box-shadow:none!important;border-top:0!important;border-left:0!important;border-right:0!important;border-bottom:1px solid #d4d4d4!important}
+#sidebarNav .g-school-nav-item.is-active{border-bottom-color:#ff3b75!important}
+.gw-page .gw-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:0 0 24px;align-items:stretch}
+.gw-page .gw-step{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:76px;padding:11px 19px 11px 25px;text-align:center;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:#54505a;cursor:pointer;line-height:1.25}
+.gw-page .gw-step::before{content:'';position:absolute;inset:0;z-index:-1;background:#f0edf1;clip-path:polygon(0 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,0 100%,17px 50%);transition:background .15s ease}
+.gw-page .gw-step:first-child::before{clip-path:polygon(0 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,0 100%);border-radius:7px 0 0 7px}
+.gw-page .gw-step:first-child{padding-left:10px}
+.gw-page .gw-step.active{color:#fff!important}
+.gw-page .gw-step.active::before{background:linear-gradient(115deg,#e93369,#ff3b75)}
+.gw-page .gw-step:not(.active):hover::before{background:#fce4ed}
+.gw-page .gw-step:focus-visible{outline:2px solid #a32651;outline-offset:2px;z-index:2}
+.gw-page .gw-stepnum,.gw-page .gw-step.active .gw-stepnum{display:block;background:transparent!important;border-radius:0;width:auto;height:auto;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#807783;line-height:1.1}
+.gw-page .gw-step.active .gw-stepnum{color:#fff}
+.gw-page .gw-steptext{font-size:clamp(12px,1.05vw,15px);font-weight:750;color:inherit;white-space:normal;word-break:keep-all;line-height:1.3}
+.gw-page .gw-steptext .gw-role{font-size:10px;line-height:1;color:#807783;font-weight:500;margin-top:4px}
+.gw-page .gw-step.active .gw-role{color:#fff0f4}
+.gw-page:has(#gsstate-work[data-state="success"]):has(#gsstate-other:is([data-state="success"],[data-state="none"])) .gw-step:first-child .gw-stepnum::after{content:' ✓';font-weight:800}
+.gw-submission .gw-submit-panel{margin:0;padding:clamp(18px,2.4vw,36px);border:1px solid #ebe5e9;border-radius:16px;background:#fff;box-shadow:0 6px 22px rgba(74,35,55,.035)}
+.gw-submission .gw-two-uploads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,26px);margin:0;align-items:stretch}
+.gw-submission .gw-two-uploads>.gw-upload-card{display:grid;grid-template-rows:auto 1fr auto;min-width:0;background:transparent;border:0;border-radius:0;padding:0;gap:11px}
+.gw-submission .gw-upload-card h3{font-size:17px;letter-spacing:-.035em;font-weight:750;margin:0;color:#2e2930}
+.gw-submission .gs-dropzone{position:relative;box-sizing:border-box;margin:0;min-height:235px;height:100%;padding:27px 15px;gap:7px;border:2px dashed #dfb5c4;border-radius:13px;background:#fff;align-items:center;justify-content:center;cursor:pointer}
+.gw-submission .gs-dropzone:hover,.gw-submission .gs-dropzone:focus-within,.gw-submission .gs-dropzone.gs-dragover{border-color:#f23e77;background:#fff5f9}
+.gw-submission .gs-dropzone-icon{font-size:32px;line-height:1;color:#d63a69;margin:0 0 9px}
+.gw-submission .gs-dropzone-label{font-size:15px;font-weight:700;color:#302a31}
+.gw-submission .gs-dropzone-hint{font-size:12px;color:#827780;font-weight:500}
+.gw-submission .gs-file-format{font-size:11px;font-weight:500;color:#9c9199;letter-spacing:.045em}
+.gw-submission .gs-dropzone-selected{font-size:12px;font-weight:600;overflow-wrap:anywhere;margin-top:6px;color:#a63454}
+.gw-submission .gs-file-state{margin-top:2px}
+.gw-submission .gs-upload-feedback{font-size:12px;min-height:0;margin:0;color:#777078;text-align:center;line-height:1.55}
+.gw-submission .gs-upload-feedback:empty{display:none}
+.gw-submission .gs-upload-feedback[data-state="error"],.gw-submission .gs-upload-feedback[role="alert"]{color:#a92c33}
+.gw-submission .gs-upload-feedback[data-state="success"]{color:#17683c}
+.gw-submission .gs-dropzone.gs-success{border-color:#45a477;background:#f2fcf5}
+.gw-submission .gs-dropzone.gs-pending{border-color:#e0a44d;background:#fffcf5}
+.gw-submission .gs-dropzone.gs-error{border-color:#cf5b4d;background:#fff7f6}
+.gw-submission .gw-none-row{display:flex;justify-content:flex-end;margin:16px 0 0}
+.gw-submission .gw-none-row label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;cursor:pointer;color:#635963}
+.gw-submission .gw-none-row input{appearance:auto;min-height:0!important;width:17px;height:17px;margin:0;padding:0;accent-color:#ff3b75}
+.gw-submission .gw-upload-actions{border:0!important;background:transparent!important;display:flex;justify-content:center;align-items:center;padding:0;margin:28px 0 0;gap:0}
+.gw-submission #gsSubmitAllButton{display:flex;align-items:center;justify-content:center;gap:10px;width:75%;max-width:640px;min-width:0;min-height:62px;padding:15px 18px;background:linear-gradient(110deg,#ed3269,#ff3b75);color:white;border:0;border-radius:12px;font-size:17px;font-weight:750;letter-spacing:-.025em;box-shadow:0 5px 15px rgba(238,51,105,.17);transition:filter .15s,transform .15s}
+.gw-submission #gsSubmitAllButton:hover:not(:disabled){filter:brightness(.96);transform:translateY(-1px)}
+.gw-submission #gsSubmitAllButton:focus-visible{outline:3px solid #f6a7c0;outline-offset:3px}
+.gw-submission #gsSubmitAllButton:disabled{opacity:.55;cursor:wait}
+.gw-submission .gw-submit-status{display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;margin-top:16px;text-align:center;font-size:12px;color:#80747c;overflow-wrap:anywhere}
+.gw-submission #gs-sub-status{margin:0;font-size:12px;line-height:1.5}
+.gw-submission .gw-refresh-link{background:none;border:0;padding:3px 0;color:#885267;text-decoration:underline;text-underline-offset:3px;font-weight:600;cursor:pointer;font-size:12px}
+@media(max-width:900px){.gw-page .gw-steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:6px}.gw-page .gw-step:nth-child(4)::before{clip-path:polygon(0 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,0 100%);border-radius:7px 0 0 7px}.gw-page .gw-step:nth-child(4){padding-left:10px}}
+@media(max-width:560px){.gw-submission .gw-two-uploads{grid-template-columns:1fr}.gw-submission #gsSubmitAllButton{width:100%;font-size:15px}.gw-submission .gs-dropzone{min-height:190px}.gw-page .gw-step{min-height:65px;padding:8px 14px 8px 20px}.gw-page .gw-steptext{font-size:12px}.gw-page .gw-stepnum{font-size:11px}.gw-page .gw-steptext .gw-role{font-size:9px}}
+</style>
+
+</body></html>`;
       const popup=window.open('','_blank');if(!popup){alert('브라우저 팝업 허용 후 다시 눌러 주세요.');return;}
       popup.document.open();popup.document.write(html);popup.document.close();
     }
@@ -2203,11 +2260,21 @@ body.g-locked{background:#f7f5f4}
     function renderGuidanceSubmissionView(adminMode){
       const main=document.getElementById('mainContent');if(!main)return;
       if(adminMode){main.innerHTML=`<div class="opg"><section class="opg-hero"><h2>교사별 자료 제출 현황</h2><p>관리자 계정으로 로그인한 후 전체 교사의 제출 여부를 확인합니다.</p></section><section class="opg-panel"><div class="opg-layout"><button class="opg-btn" onclick="window.gangilSubmissions?.refresh(true)">제출 현황 새로고침</button><button class="opg-btn secondary" disabled title="모든 자료 파싱과 검증 엔진 연결 후 활성화">전체 검증 (구현 예정)</button></div><div id="gs-admin-results" class="opg-muted" style="margin-top:18px">새로고침 버튼을 눌러 조회하세요.</div></section></div>`;return;}
-      main.innerHTML=`<div class="opg"><section class="opg-hero"><h2>검증 자료 제출</h2><p>근무상황표와 다른 지도 일지를 제출하세요. 면접 지도 기록은 4단계에서 작성합니다.</p></section>
-      <section class="opg-panel"><div class="opg-subgrid gw-two-uploads">
-      <div><h3>① 교사 근무상황표</h3><p class="opg-muted">나이스 개인 근무상황부 · XLSX / XLS / CSV</p><label class="gs-dropzone" data-drop="work" tabindex="0" role="button" aria-label="근무상황표 파일 선택 또는 끌어놓기"><span class="gs-dropzone-icon">⇧</span><span class="gs-dropzone-label">파일을 이곳으로 끌어 놓으세요</span><span class="gs-dropzone-hint">또는 클릭하여 파일 선택 · XLSX / XLS / CSV</span><span class="gs-dropzone-selected" id="gsselected-work">선택된 파일 없음</span><span class="gs-file-state" id="gsstate-work" data-state="empty" aria-live="polite">○ 미제출</span><input id="gsfile-work" type="file" accept=".xlsx,.xls,.csv" aria-label="교사 근무상황표 파일"></label><p class="gs-upload-feedback" id="gsfeedback-work" aria-live="polite">파일을 선택한 다음 제출 버튼을 누르세요.</p></div>
-      <div><h3>② 다른 지도 일지 (방과후·교과 지도 등)</h3><p class="opg-muted">다른 수업 및 지도 활동을 확인합니다. 겹칠 수 있는 지도 일지를 모두 선택하세요. 여러 파일을 한 번에 제출할 수 있습니다.</p><label class="gs-dropzone" data-drop="other" tabindex="0" role="button" aria-label="기타 지도 일지 파일 선택 또는 끌어놓기"><span class="gs-dropzone-icon">⇧</span><span class="gs-dropzone-label">여러 파일을 이곳으로 끌어 놓으세요</span><span class="gs-dropzone-hint">또는 클릭하여 파일 선택 · HWP / HWPX / PDF</span><span class="gs-dropzone-selected" id="gsselected-other">선택된 파일 없음</span><span class="gs-file-state" id="gsstate-other" data-state="empty" aria-live="polite">○ 미제출</span><input id="gsfile-other" type="file" accept=".hwp,.hwpx,.pdf" multiple aria-label="다른 지도 일지 파일"></label><p class="gs-upload-feedback" id="gsfeedback-other" aria-live="polite">파일을 선택한 다음 제출 버튼을 누르세요.</p><div class="opg-layout"><button class="opg-btn secondary" onclick="gangilSubmissions.noOther()">해당 없음</button></div></div>
-      </div><div class="gw-upload-actions"><p>근무상황표와 다른 지도 일지를 선택한 뒤 한 번에 제출합니다. 다른 지도 활동이 없다면 <b>해당 없음</b>을 선택하세요.</p><button class="opg-btn" id="gsSubmitAllButton" type="button" onclick="window.gangilSubmissions?.submitAll()"><i class="fa-solid fa-cloud-arrow-up" style="margin-right:7px"></i>선택한 파일 한 번에 제출</button></div><p class="opg-info">주의: 제출 서버 함수가 배포되지 않았다면 파일 전송은 실패합니다. 실제 개인정보 파일을 업로드하기 전에 서버 접근 권한을 확인하세요.</p><p id="gs-sub-status" class="opg-info">로그인 후 제출 상태를 확인하세요.</p><button class="opg-btn secondary" onclick="gangilSubmissions.refresh(false)">제출 현황 새로고침</button><button class="opg-btn secondary" onclick="setGuidanceStep(4)">지도 기록 작성·수정</button></section></div>`;
+      main.innerHTML=`<div class="opg gw-submission"><section class="opg-panel gw-submit-panel" aria-label="1단계 자료 제출">
+      <div class="opg-subgrid gw-two-uploads">
+        <div class="gw-upload-card"><h3>① 교사 근무상황표</h3>
+          <label class="gs-dropzone" data-drop="work" tabindex="0" role="button" aria-label="근무상황표 파일 선택 또는 끌어놓기"><span class="gs-dropzone-icon"><i class="fa-solid fa-file-excel" aria-hidden="true"></i></span><span class="gs-dropzone-label">파일을 끌어 놓으세요</span><span class="gs-dropzone-hint">또는 클릭하여 선택</span><span class="gs-file-format">XLSX · XLS · CSV</span><span class="gs-dropzone-selected" id="gsselected-work">선택된 파일 없음</span><span class="gs-file-state" id="gsstate-work" data-state="empty" aria-live="polite">○ 미제출</span><input id="gsfile-work" type="file" accept=".xlsx,.xls,.csv" aria-label="교사 근무상황표 파일"></label>
+          <p class="gs-upload-feedback" id="gsfeedback-work" aria-live="polite"></p>
+        </div>
+        <div class="gw-upload-card"><h3>② 다른 지도 일지</h3>
+          <label class="gs-dropzone" data-drop="other" tabindex="0" role="button" aria-label="방과후·교과 지도 일지 파일 선택 또는 끌어놓기"><span class="gs-dropzone-icon"><i class="fa-solid fa-copy" aria-hidden="true"></i></span><span class="gs-dropzone-label">파일을 끌어 놓으세요</span><span class="gs-dropzone-hint">또는 클릭하여 선택 · 여러 파일 가능</span><span class="gs-file-format">HWP · HWPX · PDF</span><span class="gs-dropzone-selected" id="gsselected-other">선택된 파일 없음</span><span class="gs-file-state" id="gsstate-other" data-state="empty" aria-live="polite">○ 미제출</span><input id="gsfile-other" type="file" accept=".hwp,.hwpx,.pdf" multiple aria-label="다른 지도 일지 파일"></label>
+          <p class="gs-upload-feedback" id="gsfeedback-other" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="gw-none-row"><label for="gsNoOtherCheck"><input id="gsNoOtherCheck" type="checkbox"> 다른 지도 일지 해당 없음</label></div>
+      <div class="gw-upload-actions"><button class="opg-btn" id="gsSubmitAllButton" type="button" onclick="window.gangilSubmissions ? window.gangilSubmissions.submitAll() : alert('자료 제출 모듈을 불러오지 못했습니다. 새로고침해 주세요.')"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> 선택한 파일 한 번에 제출</button></div>
+      <div class="gw-submit-status"><p id="gs-sub-status" role="status" aria-live="polite">제출 상태 확인 중…</p><button class="gw-refresh-link" type="button" onclick="window.gangilSubmissions?.refresh(false)">상태 새로고침</button></div>
+      </section></div>`;
     }
     function renderTeacherView() {
       if (state.teacherTab === 'guidance') { renderGuidanceWorkflow(); return; }
@@ -3375,14 +3442,24 @@ body.g-locked{background:#f7f5f4}
     const files=Array.from(input.files||[]);
     text.textContent=files.length?(files.length===1?files[0].name:files.length+'개 파일 선택: '+files.map(x=>x.name).join(', ')):'선택된 파일 없음';
     if(files.length){
+      if(type==='other'){const none=document.getElementById('gsNoOtherCheck');if(none)none.checked=false;}
       document.getElementById('gsstate-'+type)?.setAttribute('data-state','pending');
       const st=document.getElementById('gsstate-'+type);if(st)st.textContent='◷ 업로드 대기';
       const zone=input.closest('.gs-dropzone');zone?.classList.remove('gs-success','gs-error');zone?.classList.add('gs-pending');
-      const fb=document.getElementById('gsfeedback-'+type);if(fb){fb.textContent='선택만 완료되었습니다. 서버 저장은 아래 버튼을 눌러야 완료됩니다.';fb.dataset.state='pending';}
+      const fb=document.getElementById('gsfeedback-'+type);if(fb){fb.textContent='';fb.dataset.state='pending';}
     }
   }
   document.addEventListener('change',e=>{
     const m=/^gsfile-(work|other)$/.exec(e.target?.id||'');if(m)updateSelection(m[1]);
+    if(e.target?.id==='gsNoOtherCheck'){
+      const input=document.getElementById('gsfile-other');
+      if(e.target.checked){
+        if(input?.files?.length){if(!confirm('선택한 다른 지도 일지 파일을 취소하고 해당 없음으로 제출하시겠습니까?')){e.target.checked=false;return;}input.value='';updateSelection('other');}
+        const st=document.getElementById('gsstate-other');if(st){st.dataset.state='pending';st.textContent='◷ 해당 없음 제출 대기';}
+        const zone=input?.closest('.gs-dropzone');zone?.classList.remove('gs-success','gs-error');zone?.classList.add('gs-pending');
+        const fb=document.getElementById('gsfeedback-other');if(fb)fb.textContent='';
+      }else{window.gangilSubmissions?.refresh(false);}
+    }
   });
   document.addEventListener('keydown',e=>{
     const zone=e.target.closest?.('.gs-dropzone');
@@ -3410,5 +3487,62 @@ body.g-locked{background:#f7f5f4}
   });
 })();
 </script>
+
+<style id="gangil-guidance-arrow-clean-2026">
+/* Only sidebar frame and guidance workflow: preserve existing header/booking/login styles. */
+#mainDashboardContainer aside{border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;background:transparent!important}
+#mainDashboardContainer aside>.g-sidebar-flat,#mainDashboardContainer aside>div:first-child{padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;background:transparent!important}
+#mainDashboardContainer aside>div:first-child>#sidebarNav{border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;background:transparent!important}
+#sidebarNav .g-school-nav-item{border-radius:0!important;box-shadow:none!important;border-top:0!important;border-left:0!important;border-right:0!important;border-bottom:1px solid #d4d4d4!important}
+#sidebarNav .g-school-nav-item.is-active{border-bottom-color:#ff3b75!important}
+.gw-page .gw-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:0 0 24px;align-items:stretch}
+.gw-page .gw-step{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:76px;padding:11px 19px 11px 25px;text-align:center;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:#54505a;cursor:pointer;line-height:1.25}
+.gw-page .gw-step::before{content:'';position:absolute;inset:0;z-index:-1;background:#f0edf1;clip-path:polygon(0 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,0 100%,17px 50%);transition:background .15s ease}
+.gw-page .gw-step:first-child::before{clip-path:polygon(0 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,0 100%);border-radius:7px 0 0 7px}
+.gw-page .gw-step:first-child{padding-left:10px}
+.gw-page .gw-step.active{color:#fff!important}
+.gw-page .gw-step.active::before{background:linear-gradient(115deg,#e93369,#ff3b75)}
+.gw-page .gw-step:not(.active):hover::before{background:#fce4ed}
+.gw-page .gw-step:focus-visible{outline:2px solid #a32651;outline-offset:2px;z-index:2}
+.gw-page .gw-stepnum,.gw-page .gw-step.active .gw-stepnum{display:block;background:transparent!important;border-radius:0;width:auto;height:auto;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#807783;line-height:1.1}
+.gw-page .gw-step.active .gw-stepnum{color:#fff}
+.gw-page .gw-steptext{font-size:clamp(12px,1.05vw,15px);font-weight:750;color:inherit;white-space:normal;word-break:keep-all;line-height:1.3}
+.gw-page .gw-steptext .gw-role{font-size:10px;line-height:1;color:#807783;font-weight:500;margin-top:4px}
+.gw-page .gw-step.active .gw-role{color:#fff0f4}
+.gw-page:has(#gsstate-work[data-state="success"]):has(#gsstate-other:is([data-state="success"],[data-state="none"])) .gw-step:first-child .gw-stepnum::after{content:' ✓';font-weight:800}
+.gw-submission .gw-submit-panel{margin:0;padding:clamp(18px,2.4vw,36px);border:1px solid #ebe5e9;border-radius:16px;background:#fff;box-shadow:0 6px 22px rgba(74,35,55,.035)}
+.gw-submission .gw-two-uploads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,26px);margin:0;align-items:stretch}
+.gw-submission .gw-two-uploads>.gw-upload-card{display:grid;grid-template-rows:auto 1fr auto;min-width:0;background:transparent;border:0;border-radius:0;padding:0;gap:11px}
+.gw-submission .gw-upload-card h3{font-size:17px;letter-spacing:-.035em;font-weight:750;margin:0;color:#2e2930}
+.gw-submission .gs-dropzone{position:relative;box-sizing:border-box;margin:0;min-height:235px;height:100%;padding:27px 15px;gap:7px;border:2px dashed #dfb5c4;border-radius:13px;background:#fff;align-items:center;justify-content:center;cursor:pointer}
+.gw-submission .gs-dropzone:hover,.gw-submission .gs-dropzone:focus-within,.gw-submission .gs-dropzone.gs-dragover{border-color:#f23e77;background:#fff5f9}
+.gw-submission .gs-dropzone-icon{font-size:32px;line-height:1;color:#d63a69;margin:0 0 9px}
+.gw-submission .gs-dropzone-label{font-size:15px;font-weight:700;color:#302a31}
+.gw-submission .gs-dropzone-hint{font-size:12px;color:#827780;font-weight:500}
+.gw-submission .gs-file-format{font-size:11px;font-weight:500;color:#9c9199;letter-spacing:.045em}
+.gw-submission .gs-dropzone-selected{font-size:12px;font-weight:600;overflow-wrap:anywhere;margin-top:6px;color:#a63454}
+.gw-submission .gs-file-state{margin-top:2px}
+.gw-submission .gs-upload-feedback{font-size:12px;min-height:0;margin:0;color:#777078;text-align:center;line-height:1.55}
+.gw-submission .gs-upload-feedback:empty{display:none}
+.gw-submission .gs-upload-feedback[data-state="error"],.gw-submission .gs-upload-feedback[role="alert"]{color:#a92c33}
+.gw-submission .gs-upload-feedback[data-state="success"]{color:#17683c}
+.gw-submission .gs-dropzone.gs-success{border-color:#45a477;background:#f2fcf5}
+.gw-submission .gs-dropzone.gs-pending{border-color:#e0a44d;background:#fffcf5}
+.gw-submission .gs-dropzone.gs-error{border-color:#cf5b4d;background:#fff7f6}
+.gw-submission .gw-none-row{display:flex;justify-content:flex-end;margin:16px 0 0}
+.gw-submission .gw-none-row label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;cursor:pointer;color:#635963}
+.gw-submission .gw-none-row input{appearance:auto;min-height:0!important;width:17px;height:17px;margin:0;padding:0;accent-color:#ff3b75}
+.gw-submission .gw-upload-actions{border:0!important;background:transparent!important;display:flex;justify-content:center;align-items:center;padding:0;margin:28px 0 0;gap:0}
+.gw-submission #gsSubmitAllButton{display:flex;align-items:center;justify-content:center;gap:10px;width:75%;max-width:640px;min-width:0;min-height:62px;padding:15px 18px;background:linear-gradient(110deg,#ed3269,#ff3b75);color:white;border:0;border-radius:12px;font-size:17px;font-weight:750;letter-spacing:-.025em;box-shadow:0 5px 15px rgba(238,51,105,.17);transition:filter .15s,transform .15s}
+.gw-submission #gsSubmitAllButton:hover:not(:disabled){filter:brightness(.96);transform:translateY(-1px)}
+.gw-submission #gsSubmitAllButton:focus-visible{outline:3px solid #f6a7c0;outline-offset:3px}
+.gw-submission #gsSubmitAllButton:disabled{opacity:.55;cursor:wait}
+.gw-submission .gw-submit-status{display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;margin-top:16px;text-align:center;font-size:12px;color:#80747c;overflow-wrap:anywhere}
+.gw-submission #gs-sub-status{margin:0;font-size:12px;line-height:1.5}
+.gw-submission .gw-refresh-link{background:none;border:0;padding:3px 0;color:#885267;text-decoration:underline;text-underline-offset:3px;font-weight:600;cursor:pointer;font-size:12px}
+@media(max-width:900px){.gw-page .gw-steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:6px}.gw-page .gw-step:nth-child(4)::before{clip-path:polygon(0 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,0 100%);border-radius:7px 0 0 7px}.gw-page .gw-step:nth-child(4){padding-left:10px}}
+@media(max-width:560px){.gw-submission .gw-two-uploads{grid-template-columns:1fr}.gw-submission #gsSubmitAllButton{width:100%;font-size:15px}.gw-submission .gs-dropzone{min-height:190px}.gw-page .gw-step{min-height:65px;padding:8px 14px 8px 20px}.gw-page .gw-steptext{font-size:12px}.gw-page .gw-stepnum{font-size:11px}.gw-page .gw-steptext .gw-role{font-size:9px}}
+</style>
+
 </body>
 </html>
