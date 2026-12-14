@@ -354,6 +354,12 @@ body.g-locked{background:#f7f5f4}
 .guidance-booking-table td:nth-child(9) button,.guidance-booking-table td:nth-child(10) button{font-size:10.5px!important;min-height:26px!important;padding:4px 2px!important;white-space:nowrap;}
 /* 테이블을 카드로 바꾸지 않고 모든 행을 동일한 표 형태로 표시합니다. */
 </style>
+
+<style id="gaApprovalStyles">
+.ga-request-entry{width:100%;margin-top:24px;border-top:1px solid #eadfe3;padding-top:19px;display:grid;gap:10px;color:#6f6268;font-size:13px;text-align:center}
+.ga-secondary{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:42px;padding:9px 14px;border:1px solid #dec1ca;border-radius:9px;background:white;color:#922b47;font-size:14px;font-weight:650;cursor:pointer}.ga-secondary:hover{background:#fff2f6}.ga-secondary:disabled{opacity:.5;cursor:not-allowed}
+.ga-request-panel{width:100%;text-align:left;margin-top:18px;padding:20px;border:1px solid #ead7de;border-radius:14px;background:#fff8fa;box-sizing:border-box}.ga-request-panel[hidden],.ga-request-entry[hidden],#gaRequestForm[hidden],#teacherLoginGateButton[hidden]{display:none!important}.ga-request-panel h3{font-size:19px;color:#87243f;font-weight:750;margin:0 0 8px}.ga-request-panel p{font-size:13px;line-height:1.6;margin:8px 0;color:#51444a}.ga-email{overflow-wrap:anywhere;font-weight:650}.ga-request-panel label{display:block;font-weight:650;font-size:13px;margin:13px 0 6px}.ga-request-panel input{width:100%;box-sizing:border-box;border:1px solid #d4c6cc;padding:11px;border-radius:8px;background:white;font-size:16px;margin-bottom:12px}.ga-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ga-actions button{flex:1;font-size:12px}.ga-admin-panel{border:1px solid #eadbe0;border-radius:14px;padding:20px;margin-bottom:20px;background:#fff}.ga-admin-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px}.ga-admin-head h3{font-size:19px;font-weight:750;color:#76253e}.ga-admin-panel p{font-size:13px;line-height:1.6}.ga-admin-panel table{width:100%;border-collapse:collapse;font-size:14px}.ga-admin-panel th,.ga-admin-panel td{padding:10px 9px;border-bottom:1px solid #eee6e9;text-align:left;overflow-wrap:anywhere}.ga-admin-panel th{background:#faf5f7;font-size:13px}.ga-admin-panel .ga-approve{background:#9b2d4a;color:#fff;border-color:#9b2d4a}.ga-admin-panel .ga-approve:hover{background:#7d203a}.ga-admin-panel .ga-row-actions{display:flex;gap:6px;flex-wrap:wrap}.ga-admin-panel .ga-row-actions button{min-height:34px;font-size:12px}.ga-admin-panel h4{font-weight:700;font-size:15px;margin:18px 0 8px}.ga-admin-scroll{overflow:auto}.ga-admin-panel .ga-count{color:#962c48;font-weight:750}
+</style>
 </head>
 <body class="g-locked bg-white text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-brand-purple/20">
 
@@ -410,6 +416,13 @@ body.g-locked{background:#f7f5f4}
         <div id="teacherLoginGateMessage" class="g-gate-message" role="status" aria-live="polite">교사 계정 확인 중입니다.</div>
         <button type="button" class="g-gate-button" id="teacherLoginGateButton" onclick="opCloudLogin()" disabled><i class="fa-brands fa-google" aria-hidden="true"></i> Google 계정으로 로그인</button>
         <p class="g-login-help"><i class="fa-solid fa-lock" aria-hidden="true"></i> 관리자가 승인한 Google 계정만 접속할 수 있습니다.</p>
+        <div class="ga-request-entry" id="gaRequestEntry"><span>처음 방문하신 선생님이신가요?</span><button type="button" id="gaRequestStart" class="ga-secondary" onclick="opCloudLogin()" disabled><i class="fa-solid fa-user-plus" aria-hidden="true"></i> 교사 계정 승인 요청</button></div>
+        <section id="gaRequestPanel" class="ga-request-panel" hidden aria-label="교사 계정 승인 요청">
+          <h3 id="gaRequestTitle">관리자 승인이 필요합니다</h3><p id="gaRequestDescription"></p><p id="gaRequestEmail" class="ga-email"></p>
+          <form id="gaRequestForm" onsubmit="gaSubmitRequest(event)"><label for="gaRequestName">교사 성명</label><input id="gaRequestName" maxlength="50" minlength="2" required autocomplete="name" placeholder="실제 성명을 입력하세요"><button type="submit" class="g-gate-button" id="gaRequestSubmit">승인 요청 보내기</button></form>
+          <p id="gaRequestFeedback" role="status" aria-live="polite"></p>
+          <div class="ga-actions"><button type="button" class="ga-secondary" onclick="gaRefreshApproval()">승인 상태 확인</button><button type="button" class="ga-secondary" onclick="opCloudLogout()">다른 계정으로 로그인</button></div>
+        </section>
       </div>
     </div>
   </div>
@@ -565,7 +578,7 @@ body.g-locked{background:#f7f5f4}
         {tab: 'guidance', label: '지도 일지'},
         {tab: 'admin', label: '교사 관리자 전용'},
       ];
-      nav.innerHTML = menuItems.map(item => `
+      nav.innerHTML = menuItems.filter(item=>item.tab!=='admin'||opCloudIdentity?.role==='admin').map(item => `
         <button type="button" onclick="switchTeacherTab('${item.tab}')"
           class="g-school-nav-item ${state.teacherTab === item.tab ? 'is-active' : ''}"
           ${state.teacherTab === item.tab ? 'aria-current="page"' : ''}>
@@ -578,12 +591,8 @@ body.g-locked{background:#f7f5f4}
     }
     function switchTeacherTab(tabName) {
       if(!opCloudReady || !opCloudIdentity){opUpdateGate();return;}
-      if (tabName === 'admin') {
-        const inputPwd = prompt('관리자 전용 비밀번호를 입력해 주세요:');
-        if (inputPwd !== ADMIN_PASSWORD) {
-          alert('비밀번호가 올바르지 않습니다.');
-          return;
-        }
+      if (tabName === 'admin' && opCloudIdentity?.role!=='admin') {
+        alert('관리자로 승인된 계정만 사용할 수 있습니다.');return;
       }
       // 예전 개별 지도 일지 메뉴로 접속하더라도 새 단일 화면으로 연결합니다.
       if (['guidanceSubmit','guidanceAdmin','logVerifier'].includes(tabName)) {
@@ -1812,6 +1821,7 @@ body.g-locked{background:#f7f5f4}
     let opCloudReady = false;
     let opCloudMessage = '서버 저장을 사용하려면 교사 인증 및 별도 보안 DB 설정이 필요합니다.';
     let gAuthFirstReady = false;
+    let gaApprovalInfo = null;
     function opUpdateGate(){
       const approved=!!(opCloudReady&&opCloudIdentity);
       document.body.classList.toggle('g-locked',!approved);
@@ -1821,6 +1831,7 @@ body.g-locked{background:#f7f5f4}
       const btn=document.getElementById('teacherLoginGateButton');
       if(msg){msg.textContent=opCloudMessage||'교육청 교사 계정으로 로그인하세요.';msg.classList.toggle('is-error',/오류|실패|거부|승인 정보/.test(opCloudMessage||''));}
       if(btn)btn.disabled=!window.guidanceCloud;
+      gaRenderGate();
     }
     function opUpdateHeaderAuth(){
       const name=document.getElementById('guidanceHeaderIdentity');
@@ -1849,7 +1860,7 @@ body.g-locked{background:#f7f5f4}
     function opCloudViewChanged(status){
       const previousUid=opCloudIdentity?.uid||null;
       const wasApproved=!!(opCloudReady&&opCloudIdentity);
-      opCloudReady=!!status?.ready;opCloudIdentity=status?.identity||null;opCloudMessage=status?.message||'';
+      opCloudReady=!!status?.ready;opCloudIdentity=status?.identity||null;opCloudMessage=status?.message||'';gaApprovalInfo=status?.approvalInfo||null;
       const approved=!!(opCloudReady&&opCloudIdentity);
       if(!approved || (previousUid && previousUid!==opCloudIdentity?.uid))gClearTeacherSession();
       if(opCloudIdentity?.name)opGuidanceTeacher=opCloudIdentity.name;
@@ -1861,6 +1872,46 @@ body.g-locked{background:#f7f5f4}
         syncDatabase();
       }else if(approved&&state.teacherTab==='guidance')renderGuidanceWorkflow();
     }
+
+    function gaRenderGate(){
+      const q=gaApprovalInfo, panel=document.getElementById('gaRequestPanel'), entry=document.getElementById('gaRequestEntry');
+      if(!panel||!entry)return;
+      const show=!!q&&!opCloudReady;
+      panel.hidden=!show;entry.hidden=show;
+      const start=document.getElementById('gaRequestStart');start.disabled=!window.guidanceCloud;
+      document.getElementById('teacherLoginGateButton').hidden=show;
+      if(!show){document.getElementById('gaRequestName').value='';document.getElementById('gaRequestFeedback').textContent='';return;}
+      const text={new:['관리자 승인이 필요합니다','성명을 입력하고 승인 요청을 보내 주세요.'],pending:['승인 요청이 접수되었습니다','관리자 승인 후 ‘승인 상태 확인’을 누르면 접속할 수 있습니다.'],rejected:['승인 요청이 반려되었습니다','관리자에게 문의하거나 성명을 확인한 후 다시 요청해 주세요.'],approved:['승인 정보 확인 필요','관리자에게 문의하거나 승인 상태를 다시 확인해 주세요.'],blocked:['계정 접근 권한 확인 필요','이미 등록된 계정입니다. 관리자에게 등록 정보를 확인해 달라고 요청해 주세요.']}[q.status]||['승인 정보 확인 필요','관리자에게 문의해 주세요.'];
+      document.getElementById('gaRequestTitle').textContent=text[0];document.getElementById('gaRequestDescription').textContent=text[1];document.getElementById('gaRequestEmail').textContent=q.email;
+      document.getElementById('gaRequestForm').hidden=!['new','rejected'].includes(q.status);
+      document.getElementById('gaRequestName').value=q.name||'';
+    }
+    async function gaRefreshApproval(){try{await window.guidanceCloud.refreshApproval();}catch(e){alert('승인 확인 실패: '+(e.code||e.message));}}
+    async function gaSubmitRequest(event){event.preventDefault();const btn=document.getElementById('gaRequestSubmit'), feedback=document.getElementById('gaRequestFeedback');btn.disabled=true;feedback.textContent='요청을 접수하는 중입니다…';try{await window.guidanceCloud.requestApproval(document.getElementById('gaRequestName').value);feedback.textContent='승인 요청을 저장했습니다.';}catch(e){feedback.textContent='요청 실패: '+(e.code||e.message);}finally{btn.disabled=false;}}
+    function gaMountAdmin(main){
+      if(opCloudIdentity?.role!=='admin')return;
+      const panel=document.createElement('section');panel.className='ga-admin-panel';panel.innerHTML='<div class="ga-admin-head"><h3>교사 계정 승인 관리 <span class="ga-count" id="gaPendingCount"></span></h3><button type="button" class="ga-secondary" id="gaRefreshList">새로고침</button></div><p>학교 교사 명단과 성명·Google 계정을 확인한 후 승인해 주세요. 신규 계정은 일반 교사 권한으로 등록됩니다.</p><p id="gaAdminStatus" role="status" aria-live="polite"></p><div id="gaAdminLists"></div>';
+      main.prepend(panel);
+      panel.querySelector('#gaRefreshList').onclick=()=>gaLoadAdmin(panel);
+      void gaLoadAdmin(panel);
+    }
+    async function gaLoadAdmin(panel){
+      if(!panel.isConnected||opCloudIdentity?.role!=='admin')return;
+      const status=panel.querySelector('#gaAdminStatus'), lists=panel.querySelector('#gaAdminLists'), refresh=panel.querySelector('#gaRefreshList');
+      refresh.disabled=true;status.textContent='서버에서 승인 목록을 불러오는 중입니다…';lists.replaceChildren();
+      try{
+        const result=await window.guidanceCloud.listApprovals();if(!panel.isConnected||opCloudIdentity?.role!=='admin')return;
+        const pending=result.requests.filter(r=>r.status==='pending');panel.querySelector('#gaPendingCount').textContent='· 대기 '+pending.length+'건';
+        const table=(title,headers,rows)=>{const h=document.createElement('h4');h.textContent=title;lists.append(h);const wrap=document.createElement('div');wrap.className='ga-admin-scroll';const t=document.createElement('table'),head=t.createTHead().insertRow(),body=t.createTBody();headers.forEach(s=>{const th=document.createElement('th');th.textContent=s;head.append(th);});if(!rows.length){const cell=body.insertRow().insertCell();cell.colSpan=headers.length;cell.textContent='해당 계정이 없습니다.';}for(const values of rows){const tr=body.insertRow();for(const v of values){const td=tr.insertCell();if(v instanceof Node)td.append(v);else td.textContent=String(v??'');}}wrap.append(t);lists.append(wrap);};
+        const action=r=>{const box=document.createElement('div');box.className='ga-row-actions';for(const [decision,label] of [['approved','승인'],['rejected','거절']]){const b=document.createElement('button');b.type='button';b.className='ga-secondary'+(decision==='approved'?' ga-approve':'');b.textContent=label;b.onclick=async()=>{if(!confirm(r.name+' ('+r.email+') 계정의 요청을 '+label+'하시겠습니까?'))return;for(const x of box.querySelectorAll('button'))x.disabled=true;try{await window.guidanceCloud.reviewApproval(r.uid,decision,r);await gaLoadAdmin(panel);}catch(e){status.textContent='처리 실패: '+(e.code||e.message);for(const x of box.querySelectorAll('button'))x.disabled=false;}};box.append(b);}return box;};
+        const time=t=>t?.toDate?.().toLocaleString('ko-KR')||'확인 필요';
+        table('승인 대기 요청',['성명','Google 계정','요청 일시','관리'],pending.map(r=>[r.name,r.email,time(r.requestedAt),action(r)]));
+        table('등록된 교사 계정',['성명','Google 계정','권한','승인 상태'],result.accounts.map(r=>[r.name,r.email,r.role==='admin'?'관리자':'교사',r.approved===true?'승인됨':'미승인']));
+        table('반려된 요청',['성명','Google 계정','처리 일시'],result.requests.filter(r=>r.status==='rejected').map(r=>[r.name,r.email,time(r.reviewedAt)]));
+        status.textContent='서버 조회 완료';
+      }catch(e){status.textContent='조회 실패: '+(e.code||e.message)+' · guidance-secure 규칙 게시 여부를 확인하세요.';}finally{refresh.disabled=false;}
+    }
+
     window.opCloudViewChanged=opCloudViewChanged;
     function opCloudStatus(){return opCloudReady&&opCloudIdentity ? '서버 저장 가능 · '+opCloudIdentity.name : opCloudMessage;}
     function opCloudLogin(){
@@ -2324,6 +2375,7 @@ body.g-locked{background:#f7f5f4}
     function renderTeacherAdminView() {
       const main = document.getElementById('mainContent');
       if (!main) return;
+      if(!opCloudReady||opCloudIdentity?.role!=='admin'){main.replaceChildren();return;}
 
       const studentRowsHtml = STUDENT_LIST.map((s, i) => `
         <tr class="border-b border-slate-100 hover:bg-slate-50 text-xs">
@@ -2468,21 +2520,6 @@ body.g-locked{background:#f7f5f4}
             </div>
           </div>
 
-          <div class="bg-slate-100 p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-            <div class="space-y-1">
-              <h4 class="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap">
-                <i class="fa-solid fa-key text-slate-700"></i> 교사 관리자 비밀번호 변경
-              </h4>
-              <p class="text-[11px] sm:text-xs text-slate-600 whitespace-nowrap">담당 교사가 변경되는 경우 새 비밀번호로 직접 지정할 수 있습니다.</p>
-            </div>
-            <div class="flex items-center space-x-2 self-end sm:self-auto whitespace-nowrap">
-              <input type="password" id="newAdminPwdInput" placeholder="새 비밀번호 입력" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-brand-purple bg-white w-36">
-              <button onclick="changeAdminPassword()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm transition-all whitespace-nowrap">
-                비밀번호 변경
-              </button>
-            </div>
-          </div>
-
           <div class="bg-amber-50/60 p-4 sm:p-5 rounded-2xl border border-amber-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div class="space-y-1">
               <h4 class="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap">
@@ -2502,6 +2539,7 @@ body.g-locked{background:#f7f5f4}
           </div>
         </section>
       `;
+      gaMountAdmin(main);
     }
 
     function enableTeacherEdit(id) {
