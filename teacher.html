@@ -2263,11 +2263,11 @@ body.g-locked{background:#f7f5f4}
       main.innerHTML=`<div class="opg gw-submission"><section class="opg-panel gw-submit-panel" aria-label="1단계 자료 제출">
       <div class="opg-subgrid gw-two-uploads">
         <div class="gw-upload-card"><h3>① 교사 근무상황표</h3>
-          <label class="gs-dropzone" data-drop="work" tabindex="0" role="button" aria-label="근무상황표 파일 선택 또는 끌어놓기"><span class="gs-dropzone-icon"><i class="fa-solid fa-file-excel" aria-hidden="true"></i></span><span class="gs-dropzone-label">파일을 끌어 놓으세요</span><span class="gs-dropzone-hint">또는 클릭하여 선택</span><span class="gs-file-format">XLSX · XLS · CSV</span><span class="gs-dropzone-selected" id="gsselected-work">선택된 파일 없음</span><span class="gs-file-state" id="gsstate-work" data-state="empty" aria-live="polite">○ 미제출</span><input id="gsfile-work" type="file" accept=".xlsx,.xls,.csv" aria-label="교사 근무상황표 파일"></label>
+          <label class="gs-dropzone" data-drop="work" tabindex="0" role="button" aria-label="근무상황표 파일 선택 또는 끌어놓기"><span class="gs-document-preview" aria-hidden="true"><svg viewBox="0 0 146 132" width="146" height="132"><rect class="gs-doc-shadow" x="30" y="11" width="92" height="113" rx="8"/><path class="gs-doc-paper" d="M29 5H91L115 29V113Q115 119 109 119H29Q23 119 23 113V11Q23 5 29 5Z"/><path class="gs-doc-fold" d="M91 5V29H115"/><rect class="gs-doc-banner" x="32" y="35" width="74" height="23" rx="3"/><text class="gs-doc-ext" x="69" y="51" text-anchor="middle">DOC</text><g class="gs-doc-grid"><path d="M33 65H105V105H33Z M33 75H105 M33 85H105 M33 95H105 M57 65V105 M81 65V105"/></g><g class="gs-doc-lines"><path d="M34 68H103 M34 77H103 M34 86H95 M34 95H103 M34 104H76"/></g><g class="gs-doc-check"><circle cx="114" cy="111" r="18"/><path d="M105 111l6 6 11-12"/></g></svg></span><span class="gs-dropzone-icon"><i class="fa-solid fa-file-excel" aria-hidden="true"></i></span><span class="gs-dropzone-label">파일을 끌어 놓으세요</span><span class="gs-dropzone-hint">또는 클릭하여 선택</span><span class="gs-file-format">XLSX · XLS · CSV</span><span class="gs-dropzone-selected" id="gsselected-work">선택된 파일 없음</span><span class="gs-file-state" id="gsstate-work" data-state="empty" aria-live="polite">○ 미제출</span><input id="gsfile-work" type="file" accept=".xlsx,.xls,.csv" aria-label="교사 근무상황표 파일"></label><div class="gs-file-actions" data-actions="work"><button type="button" data-file-change="work">파일 변경</button><button type="button" data-file-clear="work">선택 취소</button></div>
           <p class="gs-upload-feedback" id="gsfeedback-work" aria-live="polite"></p>
         </div>
         <div class="gw-upload-card"><h3>② 다른 지도 일지</h3>
-          <label class="gs-dropzone" data-drop="other" tabindex="0" role="button" aria-label="방과후·교과 지도 일지 파일 선택 또는 끌어놓기"><span class="gs-dropzone-icon"><i class="fa-solid fa-copy" aria-hidden="true"></i></span><span class="gs-dropzone-label">파일을 끌어 놓으세요</span><span class="gs-dropzone-hint">또는 클릭하여 선택 · 여러 파일 가능</span><span class="gs-file-format">HWP · HWPX · PDF</span><span class="gs-dropzone-selected" id="gsselected-other">선택된 파일 없음</span><span class="gs-file-state" id="gsstate-other" data-state="empty" aria-live="polite">○ 미제출</span><input id="gsfile-other" type="file" accept=".hwp,.hwpx,.pdf" multiple aria-label="다른 지도 일지 파일"></label>
+          <label class="gs-dropzone" data-drop="other" tabindex="0" role="button" aria-label="방과후·교과 지도 일지 파일 선택 또는 끌어놓기"><span class="gs-document-preview" aria-hidden="true"><svg viewBox="0 0 146 132" width="146" height="132"><rect class="gs-doc-shadow" x="30" y="11" width="92" height="113" rx="8"/><path class="gs-doc-paper" d="M29 5H91L115 29V113Q115 119 109 119H29Q23 119 23 113V11Q23 5 29 5Z"/><path class="gs-doc-fold" d="M91 5V29H115"/><rect class="gs-doc-banner" x="32" y="35" width="74" height="23" rx="3"/><text class="gs-doc-ext" x="69" y="51" text-anchor="middle">DOC</text><g class="gs-doc-grid"><path d="M33 65H105V105H33Z M33 75H105 M33 85H105 M33 95H105 M57 65V105 M81 65V105"/></g><g class="gs-doc-lines"><path d="M34 68H103 M34 77H103 M34 86H95 M34 95H103 M34 104H76"/></g><g class="gs-doc-check"><circle cx="114" cy="111" r="18"/><path d="M105 111l6 6 11-12"/></g></svg></span><span class="gs-dropzone-icon"><i class="fa-solid fa-copy" aria-hidden="true"></i></span><span class="gs-dropzone-label">파일을 끌어 놓으세요</span><span class="gs-dropzone-hint">또는 클릭하여 선택 · 여러 파일 가능</span><span class="gs-file-format">HWP · HWPX · PDF</span><span class="gs-dropzone-selected" id="gsselected-other">선택된 파일 없음</span><span class="gs-file-state" id="gsstate-other" data-state="empty" aria-live="polite">○ 미제출</span><input id="gsfile-other" type="file" accept=".hwp,.hwpx,.pdf" multiple aria-label="다른 지도 일지 파일"></label><div class="gs-file-actions" data-actions="other"><button type="button" data-file-change="other">파일 변경</button><button type="button" data-file-clear="other">선택 취소</button></div>
           <p class="gs-upload-feedback" id="gsfeedback-other" aria-live="polite"></p>
         </div>
       </div>
@@ -3440,6 +3440,7 @@ body.g-locked{background:#f7f5f4}
     const input=document.getElementById('gsfile-'+type), text=document.getElementById('gsselected-'+type);
     if(!input||!text)return;
     const files=Array.from(input.files||[]);
+    window.gangilDocumentPreview?.(type,files.map(f=>f.name));
     text.textContent=files.length?(files.length===1?files[0].name:files.length+'개 파일 선택: '+files.map(x=>x.name).join(', ')):'선택된 파일 없음';
     if(files.length){
       if(type==='other'){const none=document.getElementById('gsNoOtherCheck');if(none)none.checked=false;}
@@ -3476,7 +3477,7 @@ body.g-locked{background:#f7f5f4}
     const zone=e.target.closest?.('.gs-dropzone');if(!zone)return;
     e.preventDefault();zone.classList.remove('gs-dragover');
     const type=zone.dataset.drop,input=zone.querySelector('input[type=file]');
-    if(!input||!accepted[type])return;
+    if(!input||input.disabled||!accepted[type])return;
     const files=Array.from(e.dataTransfer?.files||[]);
     if(!files.length)return;
     if(type!=='other'&&files.length>1){alert('이 항목은 파일 하나만 선택할 수 있습니다.');return;}
@@ -3542,6 +3543,50 @@ body.g-locked{background:#f7f5f4}
 .gw-submission .gw-refresh-link{background:none;border:0;padding:3px 0;color:#885267;text-decoration:underline;text-underline-offset:3px;font-weight:600;cursor:pointer;font-size:12px}
 @media(max-width:900px){.gw-page .gw-steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:6px}.gw-page .gw-step:nth-child(4)::before{clip-path:polygon(0 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,0 100%);border-radius:7px 0 0 7px}.gw-page .gw-step:nth-child(4){padding-left:10px}}
 @media(max-width:560px){.gw-submission .gw-two-uploads{grid-template-columns:1fr}.gw-submission #gsSubmitAllButton{width:100%;font-size:15px}.gw-submission .gs-dropzone{min-height:190px}.gw-page .gw-step{min-height:65px;padding:8px 14px 8px 20px}.gw-page .gw-steptext{font-size:12px}.gw-page .gw-stepnum{font-size:11px}.gw-page .gw-steptext .gw-role{font-size:9px}}
+</style>
+
+<script>
+/* Visual document illustration only; the file is not opened or parsed. */
+(function(){
+  window.gangilDocumentPreview=function(type,names){
+    const zone=document.querySelector('.gs-dropzone[data-drop="'+type+'"]');if(!zone)return;
+    const list=Array.isArray(names)?names.filter(Boolean):[];
+    const extensions=[...new Set(list.map(n=>String(n).split('.').pop().toUpperCase()))];
+    const ext=extensions.length===1?extensions[0]:extensions.length>1?'FILES':type==='work'?'XLSX':'DOC';
+    zone.dataset.documentType=['XLSX','XLS','CSV'].includes(ext)?'sheet':ext==='PDF'?'pdf':'doc';
+    const extText=zone.querySelector('.gs-doc-ext');if(extText)extText.textContent=ext;
+    zone.classList.toggle('gs-has-file',list.length>0);
+    const card=zone.closest('.gw-upload-card');if(card)card.classList.toggle('gs-has-selection',!!zone.querySelector('input[type=file]')?.files?.length);
+  };
+  document.addEventListener('click',function(e){
+    const change=e.target.closest?.('[data-file-change]'),clear=e.target.closest?.('[data-file-clear]');
+    if(!change&&!clear)return;
+    const type=(change||clear).dataset[change?'fileChange':'fileClear'];
+    const input=document.getElementById('gsfile-'+type);if(!input||input.disabled)return;
+    if(change){input.click();return;}
+    input.value='';input.dispatchEvent(new Event('change',{bubbles:true}));
+    const zone=input.closest('.gs-dropzone');zone?.classList.remove('gs-success','gs-pending','gs-error');
+    const state=document.getElementById('gsstate-'+type);if(state){state.dataset.state='empty';state.textContent='○ 미제출';}
+    const feedback=document.getElementById('gsfeedback-'+type);if(feedback)feedback.textContent='';
+    window.gangilSubmissions?.refresh(false);
+  });
+})();
+</script>
+<style id="gangil-document-preview-c">
+.gw-submission .gs-document-preview{display:none;line-height:0;margin-bottom:5px;--doc-accent:#2c8258;--doc-grid:#c0dbc9;--doc-tint:#edf8f1}
+.gw-submission .gs-dropzone[data-document-type="pdf"] .gs-document-preview{--doc-accent:#b74a55;--doc-grid:#e3c1c6;--doc-tint:#fff2f4}
+.gw-submission .gs-dropzone[data-document-type="doc"] .gs-document-preview{--doc-accent:#476fa6;--doc-grid:#c6d5e8;--doc-tint:#eff5fc}
+.gw-submission .gs-doc-shadow{fill:#dee1e5;opacity:.7}.gw-submission .gs-doc-paper{fill:#fff;stroke:#c9d2d6;stroke-width:1.3}.gw-submission .gs-doc-fold{fill:var(--doc-tint);stroke:#c9d2d6;stroke-width:1.2}.gw-submission .gs-doc-banner{fill:var(--doc-accent)}.gw-submission .gs-doc-ext{fill:#fff;font-size:11px;font-weight:800;letter-spacing:1px}.gw-submission .gs-doc-grid{fill:var(--doc-tint);stroke:var(--doc-grid);stroke-width:1}.gw-submission .gs-doc-lines{display:none;fill:none;stroke:var(--doc-grid);stroke-width:3;stroke-linecap:round}.gw-submission .gs-dropzone:not([data-document-type="sheet"]) .gs-doc-grid{display:none}.gw-submission .gs-dropzone:not([data-document-type="sheet"]) .gs-doc-lines{display:block}
+.gw-submission .gs-doc-check{display:none}.gw-submission .gs-doc-check circle{fill:#229653;stroke:#fff;stroke-width:3}.gw-submission .gs-doc-check path{fill:none;stroke:white;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.gw-submission .gs-dropzone.gs-has-file,.gw-submission .gs-dropzone:has(.gs-file-state[data-state="success"]){border-style:solid;background:#f7f8fa;border-color:#dce0e5;gap:5px}
+.gw-submission .gs-dropzone.gs-has-file .gs-document-preview,.gw-submission .gs-dropzone:has(.gs-file-state[data-state="success"]) .gs-document-preview{display:block}
+.gw-submission .gs-dropzone.gs-has-file :is(.gs-dropzone-icon,.gs-dropzone-label,.gs-dropzone-hint,.gs-file-format),.gw-submission .gs-dropzone:has(.gs-file-state[data-state="success"]) :is(.gs-dropzone-icon,.gs-dropzone-label,.gs-dropzone-hint,.gs-file-format){display:none}
+.gw-submission .gs-dropzone.gs-has-file .gs-dropzone-selected,.gw-submission .gs-dropzone:has(.gs-file-state[data-state="success"]) .gs-dropzone-selected{font-size:14px;color:#303139;line-height:1.45;max-width:95%;font-weight:650}
+.gw-submission .gs-dropzone:has(.gs-file-state[data-state="success"]){background:#f0faf3;border-color:#a7d7b9}.gw-submission .gs-dropzone:has(.gs-file-state[data-state="success"]) .gs-doc-check{display:block}
+.gw-submission .gs-dropzone.gs-has-file:has(.gs-file-state[data-state="error"]){background:#fff5f4;border-color:#dba29d}.gw-submission .gs-dropzone.gs-has-file:has(.gs-file-state[data-state="uploading"]){background:#f1f6fd;border-color:#b8cbe8}
+.gw-submission .gs-file-actions{display:none;justify-content:center;gap:10px;flex-wrap:wrap}.gw-submission .gs-has-selection .gs-file-actions{display:flex}.gw-submission .gs-file-actions button{background:#fff;border:1px solid #dce0e5;border-radius:7px;color:#65616a;font-size:12px;font-weight:600;padding:7px 14px;cursor:pointer}.gw-submission .gs-file-actions button:hover{border-color:#e28ba8;color:#a82c52}.gw-submission .gs-file-actions button:disabled{opacity:.5;cursor:wait}
+.gw-submission .gw-two-uploads>.gw-upload-card{grid-template-rows:auto minmax(235px,1fr) auto auto}.gw-submission .gs-dropzone{min-height:250px}.gw-submission .gs-dropzone.gs-dragover{border-color:#ff3b75!important;background:#fff1f6!important}
+@media(max-width:560px){.gw-submission .gs-dropzone{min-height:220px}.gw-submission .gw-two-uploads>.gw-upload-card{grid-template-rows:auto minmax(220px,1fr) auto auto}}
 </style>
 
 </body>
