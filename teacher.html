@@ -1789,7 +1789,7 @@ body.g-locked{background:#f7f5f4}
         const num=i+1, active=num===guidanceWorkflowStep;
         return `<button type="button" class="gw-step ${active?'active':''}" onclick="setGuidanceStep(${num})" aria-current="${active?'step':'false'}"><span class="gw-stepnum">${String(num).padStart(2,'0')}</span><span class="gw-steptext">${label}<small class="gw-role">${role}</small></span></button>`;
       }).join('');
-      const stepNote={1:'교사 근무상황표와 겹칠 수 있는 다른 지도 일지를 제출합니다. 면접 지도 기록은 4단계에서 직접 확인합니다.',2:'',3:'제출 자료와 실제 지도 기록의 시간 중복을 확인합니다. 전체 자동 검토 및 결과 배부는 아직 연동 전입니다.',4:'면접 예약을 실제 실시 여부와 비교하고 지도 내용을 작성·수정합니다. 수정 이력은 서버에 누적됩니다.',5:'관리자 전체 재검증과 인쇄 승인 기능은 서버 연동 전이므로 비활성화되어 있습니다.',6:'학교 지도 일지 서식의 인쇄 미리보기입니다. 최종 승인 인쇄 기능은 아직 잠겨 있습니다.'}[guidanceWorkflowStep];
+      const stepNote={1:'교사 근무상황표와 겹칠 수 있는 다른 지도 일지를 제출합니다. 면접 지도 기록은 4단계에서 직접 확인합니다.',2:'',3:'예약 일정과 제출 자료 및 학생 출결을 대조합니다. 기타 지도 일지 분석과 실제 실시 확인은 아직 완료되지 않았습니다.',4:'면접 예약을 실제 실시 여부와 비교하고 지도 내용을 작성·수정합니다. 수정 이력은 서버에 누적됩니다.',5:'관리자 전체 재검증과 인쇄 승인 기능은 서버 연동 전이므로 비활성화되어 있습니다.',6:'학교 지도 일지 서식의 인쇄 미리보기입니다. 최종 승인 인쇄 기능은 아직 잠겨 있습니다.'}[guidanceWorkflowStep];
       return `<div class="gw-page"><header class="gw-head"><div><h1>지도 일지</h1>${guidanceWorkflowStep<=2?'':'<p>자료 제출부터 검토 · 수정 · 인쇄까지 한 곳에서 관리합니다.</p>'}</div></header><nav class="gw-steps" aria-label="지도 일지 6단계">${steps}</nav>${guidanceWorkflowStep<=2?'':`<section class="gw-stage-intro"><strong>${guidanceWorkflowStep}단계 · ${tabs[guidanceWorkflowStep-1][0]}</strong><p>${stepNote}</p></section>`}${content}</div>`;
     }
     function renderGuidanceWorkflow(){
@@ -3434,7 +3434,7 @@ body.g-locked{background:#f7f5f4}
   </script>
   <style>.opg-subgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));margin:12px 0 22px}.opg-subgrid>div{border:1px solid #dfd9d2;border-radius:12px;background:#faf9f6;padding:18px}.opg-subgrid h3{font-size:17px;font-weight:700;margin-bottom:8px}.opg-subgrid input[type=file]{max-width:100%;display:block;margin:14px 0;padding:8px;border:1px solid #e1dcd5;border-radius:7px;background:white}</style>
   <script type="module" src="./guidance_cloud_secure.js"></script>
-  <script type="module" src="./guidance_submissions.js?v=step3-precheck-1"></script>
+  <script type="module" src="./guidance_submissions.js?v=step3-review-ui-2"></script>
 
 <script>
 /* Drag/drop is only an alternative to choosing files. It never uploads automatically. */
