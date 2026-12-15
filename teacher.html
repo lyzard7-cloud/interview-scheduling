@@ -1811,7 +1811,7 @@ body.g-locked{background:#f7f5f4}
       inside=inside.replace(/<section class="opg-hero">[\s\S]*?<\/section>/,'');
       main.innerHTML=guidanceWorkflowShell(inside);
       if(step===1) setTimeout(()=>window.gangilSubmissions?.refresh(false),0);
-      if(step===4)setTimeout(()=>window.gangilSubmissions?.mountMyReview(document.getElementById("gs-my-review")),0);
+      if(step===4)setTimeout(()=>window.gangilSubmissions?.mountMyReview(document.getElementById("gs-my-review"),()=>opBookings()),0);
       if(step===3&&admin)setTimeout(()=>window.gangilSubmissions?.mountReview(document.getElementById("gs-review")),0);
       if(step===2) setTimeout(()=>{const panel=document.getElementById('gsd-dashboard');if(panel)window.gangilSubmissions?.mountDashboard(panel,admin?opTeacherNames():[]);},0);
     }
