@@ -2290,7 +2290,7 @@ body.g-locked{background:#f7f5f4}
         </div>
       </div>
       <div class="gw-none-row"><label for="gsNoOtherCheck"><input id="gsNoOtherCheck" type="checkbox"> 다른 지도 일지 해당 없음</label></div>
-      <div class="gw-upload-actions"><button class="opg-btn" id="gsSubmitAllButton" type="button" onclick="window.gangilSubmissions ? window.gangilSubmissions.submitAll() : alert('자료 제출 모듈을 불러오지 못했습니다. 새로고침해 주세요.')"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> 선택한 파일 한 번에 제출</button></div>
+      <section id="gs-overtime" style="border:1px solid #ead5dd;border-radius:12px;padding:18px;margin:18px 0;background:white"></section><div class="gw-upload-actions"><button class="opg-btn" id="gsSubmitAllButton" type="button" onclick="window.gangilSubmissions ? window.gangilSubmissions.submitAll() : alert('자료 제출 모듈을 불러오지 못했습니다. 새로고침해 주세요.')"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> 선택한 파일 한 번에 제출</button></div>
       <div class="gw-submit-status"><p id="gs-sub-status" role="status" aria-live="polite">제출 상태 확인 중…</p><button class="gw-refresh-link" type="button" onclick="window.gangilSubmissions?.refresh(false)">상태 새로고침</button></div>
       </section></div>`;
     }
@@ -3448,7 +3448,7 @@ body.g-locked{background:#f7f5f4}
   </script>
   <style>.opg-subgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));margin:12px 0 22px}.opg-subgrid>div{border:1px solid #dfd9d2;border-radius:12px;background:#faf9f6;padding:18px}.opg-subgrid h3{font-size:17px;font-weight:700;margin-bottom:8px}.opg-subgrid input[type=file]{max-width:100%;display:block;margin:14px 0;padding:8px;border:1px solid #e1dcd5;border-radius:7px;background:white}</style>
   <script type="module" src="./guidance_cloud_secure.js"></script>
-  <script type="module" src="./guidance_submissions.js?v=step4-c-popup-1"></script>
+  <script type="module" src="./guidance_submissions.js?v=step4-overtime-1"></script>
 
 <script>
 /* Drag/drop is only an alternative to choosing files. It never uploads automatically. */
