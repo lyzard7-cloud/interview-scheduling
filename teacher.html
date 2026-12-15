@@ -3624,6 +3624,21 @@ body.g-locked{background:#f7f5f4}
 @media(min-width:561px) and (max-width:999px){.gw-submission .gw-two-uploads>.gw-upload-card:last-child{grid-column:1/-1}}
 .gw-submission .gs-ot-card{min-width:0;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px 12px;border:2px dashed #dfb5c4;border-radius:13px;background:white;text-align:center;box-sizing:border-box}
 .gw-submission .gs-ot-card[data-saved="true"]{border:2px solid #a7d7b9;background:#f0faf3}.gw-submission .gs-ot-card[data-saved="false"]{background:#fffafc}.gs-ot-card .ot-icon{font-size:44px;color:#c95b80;line-height:1}.gs-ot-card[data-saved="true"] .ot-icon{color:#229653}.gs-ot-card .ot-entry{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.gs-ot-card input[type=date]{width:145px;min-width:0;padding:7px;border:1px solid #d9d3d8;border-radius:7px;font:inherit;background:white}.gs-ot-card .ot-btn{border:1px solid #e0b6c5;background:white;color:#a63454;border-radius:7px;padding:8px 12px;font-weight:650;cursor:pointer}.gs-ot-card [data-ot-save]{background:#ed3269;color:white;border-color:#ed3269}.gs-ot-card [data-ot-list]{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-height:105px;overflow:auto;width:100%;font-size:12px}.gs-ot-card [data-ot-list] button{border:0;background:transparent;color:#a63454;cursor:pointer}.gs-ot-card .ot-confirm{display:flex;align-items:center;gap:6px;font-size:12px;color:#635963;text-align:left}.gs-ot-card .ot-confirm input{appearance:auto;width:16px;height:16px;min-height:0;padding:0;margin:0;accent-color:#ed3269}.gs-ot-card [data-ot-status]{font-size:12px;color:#82606c}.gs-ot-card[data-saved="true"] [data-ot-status]{color:#17683c}.gs-ot-card button:disabled{opacity:.5;cursor:wait}
+
+/* Keep all submission card boundaries aligned; reserve shared footer rows. */
+@media(min-width:1000px){
+ .gw-submission .gw-two-uploads>.gw-upload-card{grid-row:span 4;grid-template-rows:subgrid}
+ .gw-submission .gw-two-uploads>.gw-upload-card>.gs-dropzone,
+ .gw-submission .gw-two-uploads>.gw-upload-card>.gs-ot-card{grid-row:2;height:auto;align-self:stretch}
+ .gw-submission .gw-upload-card>.gs-upload-feedback{grid-row:3}
+ .gw-submission .gw-upload-card>.gs-file-actions{grid-row:4}
+}
+@media(max-width:999px){
+ .gw-submission .gs-ot-card{height:250px;min-height:250px;align-self:start}
+}
+@media(max-width:560px){
+ .gw-submission .gs-ot-card{height:220px;min-height:220px}
+}
 </style>
 
 <style>
