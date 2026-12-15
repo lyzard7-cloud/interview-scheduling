@@ -1803,7 +1803,7 @@ body.g-locked{background:#f7f5f4}
         if(admin)main.innerHTML=`<section class="gsd-dashboard" id="gs-review"><div class="gsd-head"><div><h2>일정 검토</h2><p>예약 기준 사전 검토 · 원본 비공개</p></div><button type="button" class="gsd-refresh" data-review>전체 일정 검토</button></div><div data-results>검토 버튼을 눌러 주세요.</div></section>`;
         else main.innerHTML='<section class="opg-panel"><h3>전체 일정 검토</h3><p class="opg-info">관리자 검토 단계입니다. 교사별 검토 결과는 4단계에서 확인할 수 있습니다. 작성 중인 지도 기록은 4단계에서 확인하세요.</p></section>';
       }
-      else if(step===4){renderGuidanceOperational();main.insertAdjacentHTML("afterbegin",'<section class="gsd-dashboard" id="gs-my-review" style="margin-bottom:16px"></section>');}
+      else if(step===4){main.innerHTML='<section class="gsd-dashboard" id="gs-my-review" style="margin-bottom:16px"></section>';}
       else if(step===5)main.innerHTML='<section class="opg-panel"><h3>최종 인쇄 승인</h3><p class="opg-info">현재 전체 교사의 일정 충돌 검증, 수정 완료 확인, 재검증 및 승인 기록 저장이 구현되지 않았습니다. 이 단계에서는 최종 인쇄를 승인할 수 없습니다.</p><button class="opg-btn" type="button" disabled>전체 재검증 및 인쇄 승인 (준비 중)</button></section>';
       else main.innerHTML='<section class="opg-panel"><h3>학교 양식 인쇄</h3><p class="opg-info">아래 미리보기는 관리자의 최종 승인을 받은 공식 지도 일지가 아닙니다. 승인 완료 후 실제 출력 기능을 연결할 예정입니다.</p><div class="opg-layout"><button class="opg-btn secondary" type="button" onclick="opPrintGuidancePreview()">검증 전 서식 미리보기</button><button class="opg-btn" type="button" disabled>최종 지도 일지 인쇄 (승인 전)</button><button class="opg-btn secondary" type="button" onclick="setGuidanceStep(4)">지도 기록 수정하기</button></div></section>';
       let inside=main.innerHTML;
@@ -3448,7 +3448,7 @@ body.g-locked{background:#f7f5f4}
   </script>
   <style>.opg-subgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));margin:12px 0 22px}.opg-subgrid>div{border:1px solid #dfd9d2;border-radius:12px;background:#faf9f6;padding:18px}.opg-subgrid h3{font-size:17px;font-weight:700;margin-bottom:8px}.opg-subgrid input[type=file]{max-width:100%;display:block;margin:14px 0;padding:8px;border:1px solid #e1dcd5;border-radius:7px;background:white}</style>
   <script type="module" src="./guidance_cloud_secure.js"></script>
-  <script type="module" src="./guidance_submissions.js?v=step4-delivery-1"></script>
+  <script type="module" src="./guidance_submissions.js?v=step4-joint-editor-1"></script>
 
 <script>
 /* Drag/drop is only an alternative to choosing files. It never uploads automatically. */
