@@ -167,24 +167,24 @@ window.gangilSubmissions.mountReview=function(panel){
  panel.dataset.reviewMounted='1';
  const out=panel.querySelector('[data-results]'),btn=panel.querySelector('[data-review]');
  if(!out||!btn)return;
- let rows=[],filter='all',selected=null,generation=0;
+ let rows=[],daily=[],filter='all',selected=null,generation=0;
  const auth=getAuth(getApp('gangilGuidanceCloud')),uid=auth.currentUser?.uid;
  const alive=()=>panel.isConnected&&!!uid&&auth.currentUser?.uid===uid;
  const labels={ok:'충돌 없음',bad:'일정 충돌',wait:'확인 필요'};
- const kinds=['A','B','attendance','other'];
- const names=['교사 A 근무상황','교사 B 근무상황','학생 출결','기타 지도 일지'];
+ const kinds=['A','B','attendance','other','limit'];
+ const names=['교사 A 근무상황','교사 B 근무상황','학생 출결','기타 지도 일지','일일 한도'];
  const list=(r,k)=>Array.isArray(r[k])?r[k].filter(x=>typeof x==='string'):[];
  function state(r,kind){
   const issues=list(r,'issues'),pending=list(r,'pending');
-  const match=s=>kind==='A'?/교사 A 근무/.test(s):kind==='B'?/교사 B 근무/.test(s):kind==='attendance'?/학생.*출결|미래 출결/.test(s):/기타 지도/.test(s);
+  const match=s=>kind==='A'?/교사 A 근무/.test(s):kind==='B'?/교사 B 근무/.test(s):kind==='attendance'?/학생.*출결|미래 출결/.test(s):kind==='limit'?/일일 지도 한도/.test(s):/기타 지도/.test(s);
   const bad=issues.filter(match),wait=pending.filter(match);
   if(kind==='A'||kind==='B'){
    wait.push(...pending.filter(s=>/근무상황표 조회 기간/.test(s)));
    if(!(r.teachers||[])[kind==='A'?0:1])wait.push('담당 교사 확인 필요');
   }
-  if(kind==='other'&&!wait.length&&!bad.length)wait.push('기타 지도 일지 자동 분석 미완료 또는 해당 없음 신고 확인 필요');
+  if((kind==='other'||kind==='limit')&&!wait.length&&!bad.length&&!(r.teachers||[]).every(n=>daily.some(d=>d.name===n&&d.date===r.date&&d.complete)))wait.push('전체 기타 지도 자료 확인 필요');
   // Server currently supports the full time comparison only for periods 6–8.
-  if(!r.date||![6,7,8].includes(Number(r.period)))wait.push('예약 일시 확인 필요');
+  if(!r.date||![6,7,8,9,10].includes(Number(r.period)))wait.push('예약 일시 확인 필요');
   if(!Array.isArray(r.issues)||!Array.isArray(r.pending))wait.push('서버 검토 결과 확인 필요');
   return {status:bad.length?'bad':wait.length?'wait':'ok',reasons:[...new Set([...bad,...wait])]};
  }
@@ -193,10 +193,10 @@ window.gangilSubmissions.mountReview=function(panel){
  const overall=r=>({status:isBad(r)?'bad':'wait',reasons:[...new Set([...list(r,'issues'),...list(r,'pending'),'실제 지도 실시 확인 필요'])]});
  const icon=k=>`<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">${k==='ok'?'<circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m5.7 10 2.8 2.8 5.7-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>':`<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/>${k==='bad'?'<path d="m7 7 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>':'<path d="M10 5.5v5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="13.6" r=".95" fill="currentColor"/>'}`}</svg>`;
  const css=`<style>
- #gs-review .gr-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+ #gs-review .gr-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
  #gs-review .gr-metric{padding:12px 15px;text-align:left;background:#fff;border:1px solid #e7e7e7;border-radius:10px;color:#4b4b4b;min-width:0;font-size:14px}
  #gs-review .gr-metric strong{display:block;font-size:25px;font-weight:750;line-height:1.3;margin-top:4px;font-variant-numeric:tabular-nums;color:#252525}
- #gs-review .gr-metric[data-gr-filter=conflict] strong{color:#d64245}#gs-review .gr-metric[data-gr-filter=pending] strong{color:#b27c21}#gs-review .gr-metric[data-gr-filter=done] strong{color:#19804d}
+ #gs-review .gr-metric[data-gr-filter=limit] strong,#gs-review .gr-metric[data-gr-filter=conflict] strong{color:#d64245}#gs-review .gr-metric[data-gr-filter=pending] strong{color:#b27c21}#gs-review .gr-metric[data-gr-filter=done] strong{color:#19804d}
  #gs-review .gr-metric[aria-pressed=true]{background:#fafafa;border-color:#d7d7d7}#gs-review .gr-metric:hover{background:#fafafa}
  #gs-review .gr-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;color:#2b2b2b}
  #gs-review .gr-table th,#gs-review .gr-table td{padding:8px 4px;text-align:center;border-bottom:1px solid #ededed;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -210,9 +210,9 @@ window.gangilSubmissions.mountReview=function(panel){
  </style>`;
  function draw(){
   if(!alive())return;
-  const n=rows.filter(isBad).length;
-  const visible=rows.map((r,i)=>({r,i})).filter(({r})=>filter==='all'||filter==='conflict'&&isBad(r)||filter==='pending'&&!isBad(r));
-  out.innerHTML=css+`<div class="gr-metrics">${[['all','전체',rows.length],['conflict','일정 충돌',n],['pending','확인 필요',rows.length-n],['done','검증 완료',0]].map(([k,l,v])=>`<button type="button" class="gr-metric" data-gr-filter="${k}" aria-pressed="${filter===k}">${l}<strong>${v}</strong></button>`).join('')}</div><p class="gsd-note">예약 기준 사전 검토 · 학생 출결 연동 · 기타 일지 분석 및 실제 실시 확인은 미완료</p><div class="gr-wrap"><table class="gr-table"><colgroup>${[9,6,20,16,16,10,12,11].map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${['날짜','교시','학생','교사 A','교사 B','출결','기타 일지','결과'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${visible.length?visible.map(({r,i})=>`<tr><td title="${esc(r.date)}">${esc(short(r.date))}</td><td>${esc(r.period)}</td><td title="${esc(r.num+' '+r.student)}">${esc(r.num)} ${esc(r.student)}</td>${kinds.map((k,j)=>{const s=state(r,k),name=j<2?(r.teachers||[])[j]||'미배정':'';return `<td>${name?`<span title="${esc(name)}">${esc(name)}</span> `:''}<button type="button" class="gr-mark gr-${s.status}" data-gr-row="${i}" data-gr-kind="${j}" aria-label="${names[j]}: ${labels[s.status]}" title="${labels[s.status]}">${icon(s.status)}</button></td>`;}).join('')}<td><button type="button" class="gr-result gr-${isBad(r)?'bad':'wait'}" data-gr-row="${i}" data-gr-kind="4" title="전체 확인 사항 (예약 중복 포함)">${isBad(r)?'충돌':'확인 필요'}</button></td></tr>`).join(''):'<tr><td colspan="8" class="gr-empty">해당 일정이 없습니다.</td></tr>'}</tbody></table></div><div class="gr-legend">${Object.keys(labels).map(k=>`<span><span class="gr-${k}">${icon(k)}</span>${labels[k]}</span>`).join('')}</div><section class="gr-detail" data-gr-detail hidden tabindex="-1" aria-live="polite"></section>`;
+  const n=rows.filter(isBad).length;const over=r=>list(r,'issues').some(s=>s.includes('일일 지도 한도 초과'));const exceeded=rows.filter(over).length;
+  const visible=rows.map((r,i)=>({r,i})).filter(({r})=>filter==='all'||filter==='conflict'&&isBad(r)||filter==='pending'&&!isBad(r)||filter==='limit'&&over(r));
+  out.innerHTML=css+`<div class="gr-metrics">${[['all','전체',rows.length],['conflict','일정 충돌',n],['pending','확인 필요',rows.length-n],['limit','한도 초과',exceeded],['done','검증 완료',0]].map(([k,l,v])=>`<button type="button" class="gr-metric" data-gr-filter="${k}" aria-pressed="${filter===k}">${l}<strong>${v}</strong></button>`).join('')}</div><p class="gsd-note">예약 기준 사전 검토 · 학생 출결 연동 · 기타 일지 HWPX 분석 · 실제 실시 확인은 별도 필요</p><div class="gr-wrap"><table class="gr-table"><colgroup>${[8,6,18,15,15,9,10,9,10].map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${['날짜','교시','학생','교사 A','교사 B','출결','기타 일지','일일 한도','결과'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${visible.length?visible.map(({r,i})=>`<tr><td title="${esc(r.date)}">${esc(short(r.date))}</td><td>${esc(r.period)}</td><td title="${esc(r.num+' '+r.student)}">${esc(r.num)} ${esc(r.student)}</td>${kinds.map((k,j)=>{const s=state(r,k),name=j<2?(r.teachers||[])[j]||'미배정':'';return `<td>${name?`<span title="${esc(name)}">${esc(name)}</span> `:''}<button type="button" class="gr-mark gr-${s.status}" data-gr-row="${i}" data-gr-kind="${j}" aria-label="${names[j]}: ${labels[s.status]}" title="${labels[s.status]}">${icon(s.status)}</button></td>`;}).join('')}<td><button type="button" class="gr-result gr-${isBad(r)?'bad':'wait'}" data-gr-row="${i}" data-gr-kind="5" title="전체 확인 사항 (예약 중복 포함)">${over(r)?'한도 초과':isBad(r)?'충돌':'확인 필요'}</button></td></tr>`).join(''):'<tr><td colspan="9" class="gr-empty">해당 일정이 없습니다.</td></tr>'}</tbody></table></div><div class="gr-legend">${Object.keys(labels).map(k=>`<span><span class="gr-${k}">${icon(k)}</span>${labels[k]}</span>`).join('')}</div><section class="gr-detail" data-gr-detail hidden tabindex="-1" aria-live="polite"></section><section class="gr-detail"><h3>교사별 일일 한도 및 기타 일정 확인</h3><p class="gsd-note">모의면접 예약 기준 · 기타 일지에만 있는 날짜 포함 · 미분석 자료는 확인 필요</p><div class="gr-wrap"><table class="gr-table"><thead><tr>${['날짜','교사','모의면접','기타 확인','합계','검토'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${daily.filter(d=>d.status==='bad'||d.overlap).map(d=>`<tr><td>${esc(short(d.date))}</td><td>${esc(d.name)}</td><td>${esc(d.interview)}</td><td>${esc(d.other)}</td><td>${esc(d.total)}${d.complete?'':' 이상'}</td><td class="gr-bad">${d.status==='bad'?'한도 초과':''}${d.overlap?' 시간 중복':''}</td></tr>`).join('')||'<tr><td colspan="6">보고된 초과·중복 없음 (미분석 자료 제외)</td></tr>'}</tbody></table></div></section>`;
  }
  out.onclick=e=>{
   const b=e.target.closest('button');if(!b||!alive())return;
@@ -220,11 +220,11 @@ window.gangilSubmissions.mountReview=function(panel){
   const d=out.querySelector('[data-gr-detail]');
   if(b.hasAttribute('data-gr-close')){d.hidden=true;selected?.focus();selected=null;return;}
   if(b.dataset.grRow===undefined)return;
-  const r=rows[Number(b.dataset.grRow)],j=Number(b.dataset.grKind);if(!r||!d||j<0||j>4)return;
-  const s=j===4?overall(r):state(r,kinds[j]);selected=b;
-  const title=j===4?'전체 확인 사항':names[j];
+  const r=rows[Number(b.dataset.grRow)],j=Number(b.dataset.grKind);if(!r||!d||j<0||j>5)return;
+  const s=j===5?overall(r):state(r,kinds[j]);selected=b;
+  const title=j===5?'전체 확인 사항':names[j];
   d.innerHTML=`<div class="gr-detail-head"><h3>${esc(r.student)} · ${esc(title)}</h3><button type="button" class="gr-close" data-gr-close aria-label="상세 닫기">×</button></div><p class="gsd-note">${esc(r.date)} · ${esc(r.period)}교시</p><p class="gr-${s.status}" style="font-weight:650;margin-top:6px">${labels[s.status]}</p><ul>${(s.reasons.length?s.reasons:['서버 결과에서 해당 항목의 충돌 또는 확인 요청이 보고되지 않았습니다.']).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="gsd-note">원본 자료 및 개인 사유는 공개하지 않습니다. 실제 실시 여부는 별도 확인이 필요합니다.</p>`;
   d.hidden=false;d.focus({preventScroll:true});d.scrollIntoView({block:'nearest',behavior:'smooth'});
  };
- btn.onclick=async()=>{const g=++generation;btn.disabled=true;out.textContent='서버에서 일정 검토 중…';try{const d=await call('reviewGuidanceSchedule',{});if(!alive()||g!==generation)return;rows=Array.isArray(d.rows)?d.rows:[];selected=null;draw();}catch(e){if(alive()&&g===generation)out.textContent='검토 실패: '+e.message;}finally{if(alive()&&g===generation)btn.disabled=false;}};
+ btn.onclick=async()=>{const g=++generation;btn.disabled=true;out.textContent='서버에서 일정 검토 중…';try{const d=await call('reviewGuidanceSchedule',{});if(!alive()||g!==generation)return;rows=Array.isArray(d.rows)?d.rows:[];daily=Array.isArray(d.daily)?d.daily:[];selected=null;draw();}catch(e){if(alive()&&g===generation)out.textContent='검토 실패: '+e.message;}finally{if(alive()&&g===generation)btn.disabled=false;}};
 };
