@@ -1776,6 +1776,7 @@ body.g-locked{background:#f7f5f4}
     function setGuidanceStep(step){
       const n=Number(step);
       if(!Number.isInteger(n)||n<1||n>6)return;
+      if(guidanceWorkflowStep===4&&document.getElementById('gs-my-review')?.jeCanLeave?.()===false)return;
       guidanceWorkflowStep=n;
       state.teacherTab='guidance';
       updateSidebarNavForTeacher();
@@ -3449,7 +3450,7 @@ body.g-locked{background:#f7f5f4}
   </script>
   <style>.opg-subgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));margin:12px 0 22px}.opg-subgrid>div{border:1px solid #dfd9d2;border-radius:12px;background:#faf9f6;padding:18px}.opg-subgrid h3{font-size:17px;font-weight:700;margin-bottom:8px}.opg-subgrid input[type=file]{max-width:100%;display:block;margin:14px 0;padding:8px;border:1px solid #e1dcd5;border-radius:7px;background:white}</style>
   <script type="module" src="./guidance_cloud_secure.js"></script>
-  <script type="module" src="./guidance_submissions.js?v=step4-overtime-calendar-3"></script>
+  <script type="module" src="./guidance_submissions.js?v=step4-paper-drafts-1"></script>
 
 <script>
 /* Drag/drop is only an alternative to choosing files. It never uploads automatically. */
